@@ -6,7 +6,7 @@ bio: " Life, they say, is beautiful. Anie is passionate about creating that
   captivate the mind, and transforming imagination into a reality that resonates
   with you."
 group: contributors
-order: 4
+order: 2
 visible: true
 image: /assets/about/anie.png
 portraitAlt: Portrait of Anie Greatman
