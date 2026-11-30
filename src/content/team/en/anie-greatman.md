@@ -1,6 +1,6 @@
 ---
 name: Anie Greatman
-role: 3D Animator
+role: 3D character creator/Animator
 bio: " Life, they say, is beautiful. Anie is passionate about creating that
   beauty, bringing the inanimate to life, crafting visual experiences that
   captivate the mind, and transforming imagination into a reality that resonates
