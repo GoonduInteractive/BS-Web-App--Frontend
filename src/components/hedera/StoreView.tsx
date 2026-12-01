@@ -83,7 +83,7 @@ function FilterGroup<V extends string>({
   onChange: (value: V | null) => void;
 }) {
   const chip = (active: boolean) =>
-    `font-body focus-visible:outline-signal h-9 cursor-pointer rounded-md border px-3.5 text-body-sm leading-none transition-colors duration-150 ease-gate focus-visible:outline-2 focus-visible:outline-offset-2 ${
+    `font-body focus-visible:outline-signal h-9 cursor-pointer border px-3.5 text-body-sm leading-none transition-colors duration-150 ease-gate focus-visible:outline-2 focus-visible:outline-offset-2 ${
       active ? "bg-menu-fg border-menu-fg text-ink" : "border-menu-fg/35 text-menu-fg hover:bg-menu-fg/10"
     }`;
   return (

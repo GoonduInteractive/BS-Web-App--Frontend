@@ -4,9 +4,11 @@ import type { ReactNode } from "react";
 
 import { clsx as cn } from "clsx";
 
-import { CTA, QUIET, TEXT_LINK, TILE } from "@/components/hedera/styles";
+import { HederaArt } from "@/components/hedera/HederaArt";
+import { CTA, PANEL, QUIET, TEXT_LINK, TILE } from "@/components/hedera/styles";
 import { BracketButton } from "@/components/ui/BracketButton";
 import { estimateHbar, hashscanUrl } from "@/lib/api/hedera";
+import type { HederaArtKey } from "@/lib/hedera/art";
 import { formatFiat, formatHbar } from "@/lib/hedera/format";
 import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
@@ -72,6 +74,30 @@ export function HashscanLink({
       {label}
       <ExternalLink aria-hidden className="size-3.5" strokeWidth={1.75} />
     </a>
+  );
+}
+
+/**
+ * A PANEL whose content stops at reading width (a form, a receipt, a wallet
+ * step), which left the card's right half empty on a wide screen (the human,
+ * 2026-12-01). From `xl` the screen's picture fills that side, out to the
+ * card's edges; below `xl` there is no room beside the content, so it is the
+ * plain panel.
+ *
+ * `data-panel-art` tells `HederaFrame` the picture has come down here, so the
+ * one beside the title steps aside: one picture per screen.
+ */
+export function ArtPanel({ art, children }: { art: HederaArtKey; children: ReactNode }) {
+  return (
+    <section
+      data-panel-art
+      className={cn(PANEL, "xl:grid xl:min-h-[28rem] xl:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] xl:gap-12 xl:overflow-hidden")}
+    >
+      <div className="min-w-0">{children}</div>
+      <div className="relative hidden xl:-my-10 xl:-mr-10 xl:block">
+        <HederaArt art={art} variant="panel" />
+      </div>
+    </section>
   );
 }
 

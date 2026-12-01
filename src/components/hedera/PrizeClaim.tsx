@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { AuthField, AuthSelect } from "@/components/auth/AuthField";
-import { HashscanLink, Notice, Stopped } from "@/components/hedera/bits";
+import { ArtPanel, HashscanLink, Notice, Stopped } from "@/components/hedera/bits";
 import { CTA, FIGURE, OUTLINE_BUTTON, PANEL, PANEL_TITLE, QUIET, TILE } from "@/components/hedera/styles";
 import { BracketButton } from "@/components/ui/BracketButton";
 import { usePrizes, useRefreshHedera, useWalletLink } from "@/hooks/useHedera";
@@ -93,10 +93,10 @@ export function PrizeClaim({ messages, locale }: { messages: Messages; locale: L
 
   return (
     <div className="flex flex-col gap-6 md:gap-8">
-      <section className={PANEL}>
+      <ArtPanel art="prize">
         {head}
         {body}
-      </section>
+      </ArtPanel>
       <TournamentDetails prize={prize} messages={messages} locale={locale} />
     </div>
   );

@@ -1158,7 +1158,7 @@
       "steps": {
         "link": {
           "title": "LINK A WALLET",
-          "body": "Connect HashPack, or create a wallet with Google or email. No app to install, no seed phrase."
+          "body": "New to wallets? Create one with just your email, through Magic: no app, no extension, no seed phrase. Already have a HashPack or Magic wallet? Connect it instead."
         },
         "claim": {
           "title": "CLAIM FREE EXCLUSIVES",
@@ -1238,15 +1238,30 @@
       "intro": "You only do this once. After that, you sign only when HBAR leaves your wallet.",
       "replaces": "You already have {account} linked. Linking another wallet replaces it; exclusives already sent stay where they are.",
       "back": "Back",
-      "existing": {
-        "title": "I HAVE A HEDERA WALLET",
-        "body": "Connect HashPack and sign one message to prove the wallet is yours.",
-        "cta": "CONNECT HASHPACK"
+      "newDoor": {
+        "tag": "NEW TO WALLETS? START HERE",
+        "title": "CREATE A WALLET WITH YOUR EMAIL",
+        "body": "First time with a Web3 wallet, or don't have one yet? Magic creates a Hedera wallet for you, tied to your email. No app, no extension, no seed phrase.",
+        "cta": "CREATE MY WALLET"
       },
-      "embedded": {
-        "title": "I'M NEW TO HEDERA",
-        "body": "Create a wallet with Google or email. No app to install, no seed phrase.",
-        "cta": "CREATE A WALLET"
+      "existingDoor": {
+        "title": "I HAVE A HEDERA WALLET",
+        "body": "Already have a HashPack or Magic wallet? Connect it and sign one message to prove it's yours.",
+        "cta": "CONNECT MY WALLET"
+      },
+      "choose": {
+        "title": "WHICH WALLET DO YOU USE?",
+        "body": "Pick where your Hedera wallet lives. Either way, you sign one message to prove it's yours."
+      },
+      "providers": {
+        "hashpack": {
+          "name": "HashPack",
+          "body": "The HashPack app or browser extension. Scan a code, or open it on this phone."
+        },
+        "magic": {
+          "name": "Magic",
+          "body": "A wallet you made with Magic. Sign in with the email or Google account it uses."
+        }
       },
       "pairing": {
         "title": "CONNECT HASHPACK",
@@ -1260,13 +1275,20 @@
         "rejected": "The message wasn't signed, so the wallet isn't linked. Try again when you're ready.",
         "timeout": "HashPack didn't answer in time. Check the app is open, then try again."
       },
+      "magic": {
+        "title": "CONNECT MAGIC",
+        "body": "Sign in with the email or Google account your Magic wallet uses.",
+        "signingIn": "Signing in to Magic…",
+        "failed": "Magic couldn't sign you in this time. Try again."
+      },
       "create": {
-        "title": "CREATE A WALLET",
-        "body": "The wallet is yours: its keys stay with you through the wallet provider, never with Goondu.",
+        "title": "CREATE YOUR WALLET",
+        "body": "Enter your email and Magic creates a Hedera wallet tied to it. Its keys stay with you through Magic, never with Goondu.",
         "google": "CONTINUE WITH GOOGLE",
-        "email": "CONTINUE WITH EMAIL",
+        "email": "CONTINUE",
         "emailLabel": "Email address",
         "emailPlaceholder": "you@example.com",
+        "emailHint": "Magic emails you a one-time code to sign in. No password to remember.",
         "or": "or",
         "creating": "Creating your wallet…",
         "failed": "We couldn't create the wallet this time. Try again."
@@ -1348,9 +1370,9 @@
       "intro": "Free to every player with a linked wallet. It goes straight to {account}.",
       "go": "CLAIM IT",
       "associateTitle": "ALLOW THIS COLLECTION",
-      "associateBody": "Before your wallet can receive Beyond Service {family}, approve the collection in HashPack. It's a one-time step per collection, and Hedera charges a small network fee for it.",
-      "associate": "APPROVE IN HASHPACK",
-      "associating": "Waiting for HashPack…",
+      "associateBody": "Before your wallet can receive Beyond Service {family}, approve the collection in {wallet}. It's a one-time step per collection, and Hedera charges a small network fee for it.",
+      "associate": "APPROVE IN {wallet}",
+      "associating": "Waiting for {wallet}…",
       "rejected": "The collection wasn't approved, so nothing was sent. Try again when you're ready.",
       "minting": "Sending it to your wallet…",
       "doneTitle": "IT'S YOURS",

@@ -11,7 +11,7 @@ import { toast } from "@/components/ui/Toaster";
 import { TornDialog } from "@/components/ui/TornDialog";
 import { useRefreshHedera, useWalletLink } from "@/hooks/useHedera";
 import { unlinkWallet } from "@/lib/api/hedera";
-import { formatDay } from "@/lib/hedera/format";
+import { formatDay, walletName } from "@/lib/hedera/format";
 import { connectHref } from "@/lib/hedera/links";
 import type { Messages } from "@/lib/utils/messages";
 
@@ -48,7 +48,7 @@ export function LinkedWalletSettings({ messages, locale }: { messages: Messages;
             <div className="min-w-0">
               <p className={`${FIGURE} text-[1.75rem] tracking-[-0.02em] break-all`}>{wallet.accountId}</p>
               <p className={`${QUIET} mt-2`}>
-                {messages.hedera.hub.linkedWith.replace("{provider}", wallet.provider).replace("{date}", formatDay(wallet.linkedAt))}
+                {messages.hedera.hub.linkedWith.replace("{provider}", walletName(wallet.provider, messages)).replace("{date}", formatDay(wallet.linkedAt))}
               </p>
             </div>
             <div className="flex flex-wrap gap-3">

@@ -16,9 +16,14 @@ export const QUIET = "text-menu-fg/60 font-body text-[0.8125rem] leading-snug";
 
 export const FIGURE = "font-display text-menu-fg leading-none font-semibold";
 
-/** EDIT PROFILE's button, for every second action. */
+/**
+ * The outline button, for every second action. EDIT PROFILE's size and type,
+ * but SQUARE: the button sheet's "square corners throughout, nothing is
+ * rounded" (the human, 2026-12-01: "the buttons shouldn't have any border
+ * curves or radius"). The profile frame's own buttons keep their corners.
+ */
 export const OUTLINE_BUTTON =
-  "border-menu-fg/90 text-menu-fg font-body focus-visible:outline-signal inline-flex h-11 cursor-pointer items-center justify-center gap-2.5 rounded-md border px-4 text-[0.9375rem] leading-none transition-colors duration-150 ease-gate hover:bg-menu-fg/10 focus-visible:outline-2 focus-visible:outline-offset-4 disabled:cursor-default disabled:opacity-50";
+  "border-menu-fg/90 text-menu-fg font-body focus-visible:outline-signal inline-flex h-11 cursor-pointer items-center justify-center gap-2.5 border px-4 text-[0.9375rem] leading-none transition-colors duration-150 ease-gate hover:bg-menu-fg/10 focus-visible:outline-2 focus-visible:outline-offset-4 disabled:cursor-default disabled:opacity-50";
 
 export const TEXT_LINK =
   "text-menu-fg font-body text-body-sm underline underline-offset-4 transition-opacity duration-150 ease-gate hover:opacity-75 focus-visible:outline-signal focus-visible:outline-2 focus-visible:outline-offset-4";

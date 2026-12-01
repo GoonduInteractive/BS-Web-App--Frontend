@@ -118,7 +118,7 @@ export function HbarCheckout({ messages, locale }: { messages: Messages; locale:
     if (!link.data) return;
     setPaying("signing");
     try {
-      await walletFor(link.data.door).pay(link.data.accountId, { to: o.payTo, hbar: o.hbar, memo: o.memo });
+      await walletFor(link.data.provider).pay(link.data.accountId, { to: o.payTo, hbar: o.hbar, memo: o.memo });
       setPaying("idle");
       await refresh();
     } catch (e) {

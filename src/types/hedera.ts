@@ -42,17 +42,21 @@ export type HederaAsset = {
   tokenId: string;
 };
 
-export type WalletDoor = "existing" | "embedded";
+/**
+ * The two wallet providers (the PM, 2026-12-01): HashPack, or Magic - an
+ * embedded wallet behind an email or Google sign-in. A player may already
+ * have a wallet with either, and a new wallet is made with Magic.
+ */
+export type WalletProvider = "hashpack" | "magic";
 
 /** The player's verified wallet, stored on their community account. */
 export type WalletLink = {
   /** Hedera account ID, `0.0.x`. Public on the network. */
   accountId: string;
-  door: WalletDoor;
-  /** HashPack, or the embedded wallet's sign-in: Google or email. */
-  provider: string;
+  /** Who holds the keys, and so who signs for this account: a payment, an approval. */
+  provider: WalletProvider;
   linkedAt: string;
-  /** Embedded wallets are made with automatic token association on. */
+  /** Magic wallets are made with automatic token association on. */
   autoAssociation: boolean;
 };
 

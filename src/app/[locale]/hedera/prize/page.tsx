@@ -30,7 +30,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   if (isHidden("hedera")) return <HiddenSection section="hedera" locale={locale} messages={messages} />;
 
   return (
-    <HederaFrame messages={messages} locale={locale} art="prize" title={messages.hedera.prize.title}>
+    <HederaFrame messages={messages} locale={locale} art="prize" panelArt title={messages.hedera.prize.title}>
       <RequireAuth locale={locale}>
         <Suspense>
           <PrizeClaim messages={messages} locale={locale} />

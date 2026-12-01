@@ -8,7 +8,7 @@ import { HashscanLink, PublicNote } from "@/components/hedera/bits";
 import { FIGURE, OUTLINE_BUTTON, TEXT_LINK } from "@/components/hedera/styles";
 import { HbarIcon } from "@/components/ui/CurrencyIcons";
 import { useHoldings, useWalletLink } from "@/hooks/useHedera";
-import { formatDay, formatHbar } from "@/lib/hedera/format";
+import { formatDay, formatHbar, walletName } from "@/lib/hedera/format";
 import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 
@@ -44,7 +44,7 @@ export function CalabashHbar({ messages, locale }: { messages: Messages; locale:
           <div className="mt-6">
             <p className={`${FIGURE} text-[2rem] tracking-[-0.02em] break-all`}>{wallet.accountId}</p>
             <p className="text-menu-fg/85 font-body text-body-sm mt-3">
-              {t.linkedWith.replace("{provider}", wallet.provider).replace("{date}", formatDay(wallet.linkedAt))}
+              {t.linkedWith.replace("{provider}", walletName(wallet.provider, messages)).replace("{date}", formatDay(wallet.linkedAt))}
             </p>
             <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3">
               <HashscanLink kind="account" value={wallet.accountId} label={messages.hedera.viewOnHashscan} />

@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { Busy, HashscanLink, Notice } from "@/components/hedera/bits";
-import { CTA, PANEL, PANEL_TITLE, QUIET, TEXT_LINK, TILE } from "@/components/hedera/styles";
+import { ArtPanel, Busy, HashscanLink, Notice } from "@/components/hedera/bits";
+import { CTA, PANEL_TITLE, QUIET, TEXT_LINK, TILE } from "@/components/hedera/styles";
 import { BracketButton } from "@/components/ui/BracketButton";
 import { useHbarOrder } from "@/hooks/useHedera";
 import { formatFiat, formatHbar, formatMoment } from "@/lib/hedera/format";
@@ -105,7 +105,7 @@ function Receipt({
   }
 
   return (
-    <section className={PANEL}>
+    <ArtPanel art="order">
       <Icon aria-hidden className={`size-12 ${Icon === CheckCircle2 ? "text-gild" : "text-signal"}`} strokeWidth={1.5} />
       <h2 className="font-display text-menu-fg mt-6 text-[2rem] leading-none font-semibold tracking-[-0.03em] uppercase">{title}</h2>
       <div className="text-menu-fg/85 font-body text-body mt-3 max-w-[38rem]">{children}</div>
@@ -130,6 +130,6 @@ function Receipt({
           {t.store}
         </Link>
       </div>
-    </section>
+    </ArtPanel>
   );
 }

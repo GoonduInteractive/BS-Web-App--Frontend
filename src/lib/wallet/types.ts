@@ -1,29 +1,30 @@
-import type { WalletDoor } from "@/types/hedera";
+import type { WalletProvider } from "@/types/hedera";
 
 /**
  * A wallet, as the website uses one (the doc: wallet signatures happen only in
  * the browser; the player connects once, then signs only when HBAR leaves).
- * Two doors: an existing Hedera wallet through Hedera Wallet Connect
- * (HashPack), or an embedded wallet created with Google or email.
+ * Two providers (the PM, 2026-12-01): HashPack, through Hedera Wallet Connect,
+ * and Magic, an embedded wallet behind an email or Google sign-in. A player
+ * may already have either; a new wallet is made with Magic.
  *
  * Only the mock implements it today (`mock.ts`). The real HashPack connector
  * (`@hashgraph/hedera-wallet-connect`, which needs a WalletConnect project ID)
- * and the embedded provider Sophia picks become two more implementations;
- * the screens don't change.
+ * and Magic (`magic-sdk` with `@magic-ext/hedera`, which needs Goondu's
+ * publishable key) become two more implementations; the screens don't change.
  */
 export type ConnectOptions = {
-  /** Embedded wallets: how the player signs in to the provider. */
+  /** Magic: how the player signs in. */
   method?: "google" | "email";
   email?: string;
-  /** Existing wallets: the pairing URI to draw as a QR code, or open as a deep link. */
+  /** HashPack: the pairing URI to draw as a QR code, or open as a deep link. */
   onPairing?: (uri: string) => void;
 };
 
-export type ConnectedAccount = { accountId: string; provider: string; autoAssociation: boolean };
+export type ConnectedAccount = { accountId: string; autoAssociation: boolean };
 
 export interface WalletConnector {
-  door: WalletDoor;
-  /** Pair with (existing) or create (embedded) the wallet; the account it controls. */
+  provider: WalletProvider;
+  /** Pair with HashPack, or sign in to Magic (which makes the wallet the first time); the account it controls. */
   connect(options: ConnectOptions): Promise<ConnectedAccount>;
   /** Sign the backend's one-time link challenge. */
   signChallenge(accountId: string, challenge: string): Promise<string>;

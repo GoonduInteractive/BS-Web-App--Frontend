@@ -1,7 +1,7 @@
 import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 import { formatPrice } from "@/lib/utils/price";
-import type { FiatPrice } from "@/types/hedera";
+import type { FiatPrice, WalletProvider } from "@/types/hedera";
 
 /** "1,234.5 HBAR": two places at most, grouped as the rest of the site groups numbers. */
 export function formatHbar(amount: number, messages: Messages): string {
@@ -14,6 +14,11 @@ export function formatFiat(price: FiatPrice, locale: Locale, messages: Messages)
   if (price.currency === "NGN") return formatPrice(price.amount, locale, messages.merch.price);
   const grouped = new Intl.NumberFormat("en-NG", { maximumFractionDigits: 2 }).format(price.amount);
   return messages.hedera.usd.replace("{amount}", grouped);
+}
+
+/** "HashPack" or "Magic": a linked wallet's provider, by name. */
+export function walletName(provider: WalletProvider, messages: Messages): string {
+  return messages.hedera.connect.providers[provider].name;
 }
 
 /** "18 Nov 2026". */

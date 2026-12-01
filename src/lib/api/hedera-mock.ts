@@ -36,7 +36,7 @@ import { MOCK_CATALOGUE, MOCK_COLLECTIONS, MOCK_HBAR_DISCOUNT_PCT, MOCK_PRIZES, 
  * `?mock=<scenario>` on any page forces a failure for the rest of the tab -
  * `?mock=off` clears it - so every state the doc asks to design can be seen:
  * down (the Hedera service), rejected (the wallet refuses to sign), timeout
- * (pairing), createfail (embedded wallet), underpaid, expired (quotes last
+ * (pairing), createfail (Magic sign-in), underpaid, expired (quotes last
  * 20s), mintfail, payoutfail, idreject (the team sends an identity check back).
  */
 
@@ -53,7 +53,8 @@ export type MockScenario =
 
 const SCENARIOS: readonly MockScenario[] = ["down", "rejected", "timeout", "createfail", "underpaid", "expired", "mintfail", "payoutfail", "idreject"];
 // v2 (2026-11-23): prizes carry their tournament and the identity-check states; an older state starts again.
-const STATE_KEY = "bs.hedera.mock.v2";
+// v3 (2026-12-01): a link names its provider (HashPack or Magic), not the door it came in by.
+const STATE_KEY = "bs.hedera.mock.v3";
 const SCENARIO_KEY = "bs.hedera.scenario";
 
 const CLAIM_QUEUED_MS = 1_500;
@@ -66,8 +67,8 @@ const REVIEW_MS = 12_000;
 const ID_REJECT_NOTE = "The photo of the ID is too blurry to read. Send it again with every corner in view.";
 const QUOTE_MS = 10 * 60_000;
 const SHORT_QUOTE_MS = 20_000;
-/** What a wallet holds when it is linked: a HashPack user arrives with HBAR, a new embedded wallet with a little. */
-const OPENING_BALANCE = { existing: 2_450.5, embedded: 600 } as const;
+/** What a wallet holds when it is linked: a HashPack user arrives with HBAR, a Magic wallet with a little. */
+const OPENING_BALANCE = { hashpack: 2_450.5, magic: 600 } as const;
 
 /** The forced failure for this tab, from `?mock=` on any page. */
 export function scenario(): MockScenario | null {
@@ -267,7 +268,7 @@ export async function confirmLink(): Promise<WalletLink> {
   const link: WalletLink = { ...state.pending, linkedAt: new Date().toISOString() };
   state.link = link;
   state.pending = null;
-  state.balances[link.accountId] ??= OPENING_BALANCE[link.door];
+  state.balances[link.accountId] ??= OPENING_BALANCE[link.provider];
   state.associated[link.accountId] ??= link.autoAssociation ? Object.values(MOCK_COLLECTIONS) : [];
   write(state);
   return link;

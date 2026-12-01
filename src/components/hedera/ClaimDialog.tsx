@@ -7,6 +7,7 @@ import { BracketButton } from "@/components/ui/BracketButton";
 import { TornDialog } from "@/components/ui/TornDialog";
 import { useClaim, useHoldings, useRefreshHedera, useWalletLink } from "@/hooks/useHedera";
 import { requestClaim } from "@/lib/api/hedera";
+import { walletName } from "@/lib/hedera/format";
 import type { Messages } from "@/lib/utils/messages";
 import { WalletError, walletFor } from "@/lib/wallet";
 import type { HederaAsset } from "@/types/hedera";
@@ -15,8 +16,8 @@ type Phase = "intro" | "associate" | "associating" | "rejected" | "sending" | "f
 
 /**
  * Claiming a free exclusive (the doc's screen 10, flow C), on the paper sheet
- * SHARE YOUR THOUGHTS uses: claim; approve the collection in HashPack if the
- * wallet hasn't (an embedded wallet associates by itself); then the mint
+ * SHARE YOUR THOUGHTS uses: claim; approve the collection in the wallet's own
+ * provider if it hasn't (a Magic wallet associates by itself); then the mint
  * queue, watched until it's confirmed or failed, with a retry.
  */
 export function ClaimDialog({
@@ -38,6 +39,8 @@ export function ClaimDialog({
   const [claimId, setClaimId] = useState<string | null>(null);
   const job = useClaim(claimId);
   const wallet = link.data;
+  // "HashPack" or "Magic": where the player approves the collection.
+  const provider = wallet ? walletName(wallet.provider, messages) : "";
 
   // The mint's own word decides once it's under way.
   const mint = phase === "sending" && claimId ? job.data?.status : undefined;
@@ -72,7 +75,7 @@ export function ClaimDialog({
     if (!wallet) return;
     setPhase("associating");
     try {
-      await walletFor(wallet.door).associate(wallet.accountId, asset.tokenId);
+      await walletFor(wallet.provider).associate(wallet.accountId, asset.tokenId);
       await send();
     } catch (e) {
       setPhase(e instanceof WalletError && e.reason === "rejected" ? "rejected" : "failed");
@@ -116,13 +119,13 @@ export function ClaimDialog({
       ) : phase === "associate" || phase === "associating" || phase === "rejected" ? (
         <>
           <h2 className={`${title} mt-8`}>{t.associateTitle}</h2>
-          <p className={body}>{t.associateBody.replace("{family}", messages.hedera.families[asset.family].toLowerCase())}</p>
+          <p className={body}>{t.associateBody.replace("{family}", messages.hedera.families[asset.family].toLowerCase()).replace("{wallet}", provider)}</p>
           <div className="mt-8 flex flex-col items-center gap-5">
             {phase === "associating" ? (
-              <Busy tone="light">{t.associating}</Busy>
+              <Busy tone="light">{t.associating.replace("{wallet}", provider)}</Busy>
             ) : (
               <BracketButton tone="ink" field="light" onClick={() => void associate()} className="px-4.75 py-4.75 leading-none tracking-normal">
-                {phase === "rejected" ? messages.hedera.retry : t.associate}
+                {phase === "rejected" ? messages.hedera.retry : t.associate.replace("{wallet}", provider.toUpperCase())}
               </BracketButton>
             )}
             {phase === "rejected" ? <Stopped>{t.rejected}</Stopped> : null}

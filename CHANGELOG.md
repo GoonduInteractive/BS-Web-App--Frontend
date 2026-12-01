@@ -15,6 +15,25 @@ blockers live in local working notes and are deliberately not repeated here.
 
 ### Changed
 
+- In the Hedera preview, the first card on Link a Wallet is now only for players with no wallet:
+  create one with your email, through Magic. Players who already have a wallet use I Have a
+  Hedera Wallet, which asks again whether it's HashPack or Magic.
+- In the Hedera preview, linking a wallet leads with Magic, marked "New to wallets? Start here":
+  create a wallet with just your email, or get back one you made with Magic before. HashPack is
+  the smaller choice beside it, for players who already have a Hedera wallet and the app or
+  extension. The extra "which wallet do you use?" step is gone; each choice goes straight in.
+- In the Hedera preview, linking a wallet you already have now asks which wallet it is: HashPack
+  or Magic. HashPack pairs as before; Magic asks you to sign in with the email or Google account
+  the wallet uses. Creating a new wallet is done with Magic, and the screens now say so. Approving
+  a collection names the wallet you linked.
+- In the Hedera preview, the Magic sign-in is one tidy box: your email with its Continue button
+  beside it, a note that Magic emails a one-time code, then Continue with Google under an "or"
+  line. A failed sign-in shows in the box and keeps the email you typed.
+- In the Hedera preview, the outline buttons and the game store's filters have square corners,
+  like every other button on the site.
+- In the Hedera preview, on wide screens, the prize, receipt and wallet-linking panels show the
+  screen's picture in their right half instead of leaving it empty. The picture moves there from
+  beside the page title, so each screen still has one.
 - The plain merch store, the Your Seeds box in the checkout summary, the Calabash tabs on the
   profile, the seed mark and a finished tournament's page are now part of the Hedera preview only.
   With the preview off, the store, checkout, profile and tournaments are as they were. The new

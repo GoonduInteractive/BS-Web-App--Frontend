@@ -15,6 +15,12 @@ import type { Messages } from "@/lib/utils/messages";
  * `art` puts the screen's picture to the right of the title, from `lg` up
  * (`HederaArt`; stand-ins until Sophia's art arrives). The title block then
  * keeps at least the art's height, so the art never runs into the content.
+ *
+ * ONE PICTURE PER SCREEN. From `xl` an `ArtPanel` carries the picture in the
+ * panel's empty right side, and the title's steps aside: always with
+ * `panelArt` (the page's panel always has it: no picture flashing up top
+ * while the panel loads), or whenever an `ArtPanel` is on the page (a step of
+ * the wallet link, after the player picks a door), through `data-panel-art`.
  */
 export function HederaFrame({
   messages,
@@ -23,6 +29,7 @@ export function HederaFrame({
   intro,
   nav = true,
   art,
+  panelArt = false,
   children,
 }: {
   messages: Messages;
@@ -33,12 +40,22 @@ export function HederaFrame({
   nav?: boolean;
   /** The picture beside the title; none on a page that has its own (an exclusive's). */
   art?: HederaArtKey;
+  /** The page's content is an `ArtPanel`, which takes the picture from `xl`. */
+  panelArt?: boolean;
   children: ReactNode;
 }) {
   return (
-    <main className="bg-roster min-h-dvh">
+    <main className="group/hedera bg-roster min-h-dvh">
       <div className="mx-auto w-full max-w-360 px-6 pt-28 pb-24 md:px-20 md:pt-[11.5625rem]">
-        <div className={art ? "relative lg:min-h-[15.5rem] lg:pr-[25rem]" : undefined}>
+        <div
+          className={
+            art
+              ? `relative lg:min-h-[15.5rem] lg:pr-[25rem] xl:group-has-[[data-panel-art]]/hedera:min-h-0 xl:group-has-[[data-panel-art]]/hedera:pr-0 ${
+                  panelArt ? "xl:min-h-0 xl:pr-0" : ""
+                }`
+              : undefined
+          }
+        >
           <header>
             <Chip>{messages.hedera.chip}</Chip>
             <h1 className="font-display text-menu-fg text-h2 mt-5 leading-none font-semibold tracking-[-0.075em] uppercase">
@@ -50,7 +67,11 @@ export function HederaFrame({
           {nav ? <HederaNav messages={messages} locale={locale} className="mt-9" /> : null}
 
           {art ? (
-            <div className="pointer-events-none absolute inset-y-0 -top-6 right-0 hidden w-[23rem] lg:block">
+            <div
+              className={`pointer-events-none absolute inset-y-0 -top-6 right-0 hidden w-[23rem] lg:block xl:group-has-[[data-panel-art]]/hedera:hidden ${
+                panelArt ? "xl:hidden" : ""
+              }`}
+            >
               <HederaArt art={art} variant="header" />
             </div>
           ) : null}

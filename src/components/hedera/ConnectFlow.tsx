@@ -1,36 +1,52 @@
 "use client";
 
-import { ArrowLeft, CheckCircle2, QrCode, Sparkles, Wallet } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Mail, QrCode, Wallet, WandSparkles } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 
-import { AuthField } from "@/components/auth/AuthField";
-import { Busy, PublicNote, Stopped } from "@/components/hedera/bits";
+import { ArtPanel, Busy, PublicNote, Stopped } from "@/components/hedera/bits";
 import { CTA, FIGURE, OUTLINE_BUTTON, PANEL, QUIET, TEXT_LINK, TILE } from "@/components/hedera/styles";
 import { BracketButton } from "@/components/ui/BracketButton";
 import { useRefreshHedera, useWalletLink } from "@/hooks/useHedera";
 import { cancelWalletLink, confirmWalletLink, createLinkChallenge, verifyWalletLink } from "@/lib/api/hedera";
+import { walletName } from "@/lib/hedera/format";
 import { safeNext } from "@/lib/hedera/links";
-import { cn } from "@/lib/utils/cn";
 import type { Messages } from "@/lib/utils/messages";
 import { WalletError, walletFor } from "@/lib/wallet";
 import type { PendingLink } from "@/types/hedera";
 
+/** Magic is reached two ways: making a first wallet (door 1), or connecting one the player already has (door 2). */
+type MagicIntent = "create" | "connect";
+
 type Step =
   | { at: "choose" }
-  | { at: "existing"; phase: "pairing" | "signing" | "checking" | "rejected" | "timeout" | "error"; uri: string | null }
-  | { at: "embedded"; phase: "choose" | "creating" | "failed" | "error" }
+  | { at: "provider" }
+  | { at: "hashpack"; phase: "pairing" | "signing" | "checking" | "rejected" | "timeout" | "error"; uri: string | null }
+  | { at: "magic"; intent: MagicIntent; phase: "choose" | "working" | "failed" | "error" }
   | { at: "confirm"; account: PendingLink; busy: boolean; failed: boolean }
   | { at: "done" };
 
 /**
- * Linking a wallet (the doc's screens 3 to 6, flow B): choose a door; pair
- * HashPack and sign the backend's one-time challenge, or create an embedded
- * wallet with Google or email; see the account ID back and confirm it. Done
- * once - after this the player only signs when HBAR leaves the wallet.
+ * Linking a wallet (the doc's screens 3 to 6, flow B): two doors, IN THIS
+ * ORDER (the PM, 2026-12-01: "assume they are not experienced users... nudge
+ * clueless and new users to use Magic"):
  *
- * The wallet here is the MOCK (`lib/wallet/mock.ts`). The QR on a desktop is
+ * 1. NEW WALLET, the big one, marked as the place to start: only for players
+ *    with no wallet at all (the human, 2026-12-01). Magic makes one from their
+ *    email: no app, no extension, no seed phrase.
+ * 2. I HAVE A HEDERA WALLET, the quieter one beside it, for every wallet that
+ *    already exists: it asks which provider it's with, then pairs HashPack or
+ *    signs in to Magic.
+ *
+ * (Underneath, a Magic sign-in returns the wallet that email already has, or
+ * makes one; door 1 and door 2's Magic differ only in their words.)
+ *
+ * Either way the wallet signs the backend's one-time challenge, and the
+ * player sees the account ID back and confirms it. Done once - after this the
+ * player only signs when HBAR leaves the wallet.
+ *
+ * The wallets here are the MOCK (`lib/wallet/mock.ts`). The QR on a desktop is
  * a placeholder glyph: the real one is drawn from the pairing URI once the
  * HashPack connector is wired. FLAGGED.
  */
@@ -48,40 +64,40 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
     if (live()) setStep({ at: "confirm", account: pending, busy: false, failed: false });
   };
 
-  const startExisting = async () => {
+  const startHashpack = async () => {
     const id = ++run.current;
     const live = () => run.current === id;
-    setStep({ at: "existing", phase: "pairing", uri: null });
-    const wallet = walletFor("existing");
+    setStep({ at: "hashpack", phase: "pairing", uri: null });
+    const wallet = walletFor("hashpack");
     try {
-      const account = await wallet.connect({ onPairing: (uri) => live() && setStep({ at: "existing", phase: "pairing", uri }) });
+      const account = await wallet.connect({ onPairing: (uri) => live() && setStep({ at: "hashpack", phase: "pairing", uri }) });
       if (!live()) return;
-      setStep({ at: "existing", phase: "signing", uri: null });
+      setStep({ at: "hashpack", phase: "signing", uri: null });
       const challenge = await createLinkChallenge();
       const signature = await wallet.signChallenge(account.accountId, challenge);
       if (!live()) return;
-      setStep({ at: "existing", phase: "checking", uri: null });
-      await verify({ ...account, door: "existing" }, signature, live);
+      setStep({ at: "hashpack", phase: "checking", uri: null });
+      await verify({ ...account, provider: "hashpack" }, signature, live);
     } catch (e) {
       if (!live()) return;
       const reason = e instanceof WalletError ? e.reason : "failed";
-      setStep({ at: "existing", phase: reason === "rejected" ? "rejected" : reason === "timeout" ? "timeout" : "error", uri: null });
+      setStep({ at: "hashpack", phase: reason === "rejected" ? "rejected" : reason === "timeout" ? "timeout" : "error", uri: null });
     }
   };
 
-  const startEmbedded = async (method: "google" | "email", email?: string) => {
+  const startMagic = async (intent: MagicIntent, method: "google" | "email", email?: string) => {
     const id = ++run.current;
     const live = () => run.current === id;
-    setStep({ at: "embedded", phase: "creating" });
-    const wallet = walletFor("embedded");
+    setStep({ at: "magic", intent, phase: "working" });
+    const wallet = walletFor("magic");
     try {
       const account = await wallet.connect({ method, email });
       const challenge = await createLinkChallenge();
       const signature = await wallet.signChallenge(account.accountId, challenge);
       if (!live()) return;
-      await verify({ ...account, door: "embedded" }, signature, live);
+      await verify({ ...account, provider: "magic" }, signature, live);
     } catch (e) {
-      if (live()) setStep({ at: "embedded", phase: e instanceof WalletError ? "failed" : "error" });
+      if (live()) setStep({ at: "magic", intent, phase: e instanceof WalletError ? "failed" : "error" });
     }
   };
 
@@ -96,40 +112,75 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
     }
   };
 
-  const restart = () => {
+  /** Leaves a step: anything its wallet was doing is dropped, and so is a challenge the backend issued. */
+  const leave = (to: Step) => {
     run.current++;
     void cancelWalletLink();
-    setStep({ at: "choose" });
+    setStep(to);
   };
+  const restart = () => leave({ at: "choose" });
 
-  const back =
-    step.at === "existing" || step.at === "embedded" ? (
-      <button type="button" onClick={restart} className={`${TEXT_LINK} inline-flex items-center gap-2 no-underline`}>
-        <ArrowLeft aria-hidden className="size-4" strokeWidth={1.75} />
-        {t.back}
-      </button>
-    ) : null;
+  // Back goes up one level: door 2's wallets to its provider choice, everything else to the doors.
+  const up: Step | null =
+    step.at === "hashpack" || (step.at === "magic" && step.intent === "connect")
+      ? { at: "provider" }
+      : step.at === "provider" || step.at === "magic"
+        ? { at: "choose" }
+        : null;
+  const back = up ? (
+    <button type="button" onClick={() => leave(up)} className={`${TEXT_LINK} inline-flex items-center gap-2 no-underline`}>
+      <ArrowLeft aria-hidden className="size-4" strokeWidth={1.75} />
+      {t.back}
+    </button>
+  ) : null;
 
   if (step.at === "choose") {
     return (
       <div className="flex flex-col gap-6">
         {link.data ? <p className="text-menu-fg/85 font-body text-body max-w-[44rem]">{t.replaces.replace("{account}", link.data.accountId)}</p> : null}
-        {/* Linking a wallet they already own is what most players are here for (the team,
-            2026-11-23), so HashPack leads and creating one is the quieter way in beside it. */}
+        {/* A new wallet leads, marked as the place to start; an existing one is the quieter way in
+            beside it (the PM, 2026-12-01). On a phone they stack in the same order. */}
         <div className="grid grid-cols-1 gap-6 md:grid-cols-[1.45fr_1fr] md:gap-8">
-          <Door primary icon={Wallet} title={t.existing.title} body={t.existing.body} cta={t.existing.cta} onClick={() => void startExisting()} />
-          <Door icon={Sparkles} title={t.embedded.title} body={t.embedded.body} cta={t.embedded.cta} onClick={() => setStep({ at: "embedded", phase: "choose" })} />
+          <Door
+            primary
+            icon={WandSparkles}
+            tag={t.newDoor.tag}
+            title={t.newDoor.title}
+            body={t.newDoor.body}
+            cta={t.newDoor.cta}
+            onClick={() => setStep({ at: "magic", intent: "create", phase: "choose" })}
+          />
+          <Door icon={Wallet} title={t.existingDoor.title} body={t.existingDoor.body} cta={t.existingDoor.cta} onClick={() => setStep({ at: "provider" })} />
         </div>
         <PublicNote messages={messages} className="max-w-[40rem]" />
       </div>
     );
   }
 
-  if (step.at === "existing") {
+  if (step.at === "provider") {
+    return (
+      <ArtPanel art="connect">
+        {back}
+        <h2 className="font-display text-menu-fg mt-6 text-[2rem] leading-none font-semibold tracking-[-0.03em] uppercase">{t.choose.title}</h2>
+        <p className="text-menu-fg/85 font-body text-body mt-3 max-w-[36rem]">{t.choose.body}</p>
+        <ul className="mt-8 flex max-w-[36rem] flex-col gap-4">
+          <li>
+            <ProviderOption icon={Wallet} {...t.providers.hashpack} onClick={() => void startHashpack()} />
+          </li>
+          <li>
+            <ProviderOption icon={WandSparkles} {...t.providers.magic} onClick={() => setStep({ at: "magic", intent: "connect", phase: "choose" })} />
+          </li>
+        </ul>
+        <PublicNote messages={messages} className="mt-8 max-w-[36rem]" />
+      </ArtPanel>
+    );
+  }
+
+  if (step.at === "hashpack") {
     const p = t.pairing;
     const stopped = step.phase === "rejected" || step.phase === "timeout" || step.phase === "error";
     return (
-      <section className={PANEL}>
+      <ArtPanel art="connect">
         {back}
         <h2 className="font-display text-menu-fg mt-6 text-[2rem] leading-none font-semibold tracking-[-0.03em] uppercase">{p.title}</h2>
         <div className="mt-8 flex flex-col gap-8 md:flex-row md:items-start md:gap-12">
@@ -154,7 +205,7 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
             {stopped ? (
               <>
                 <Stopped>{step.phase === "rejected" ? p.rejected : step.phase === "timeout" ? p.timeout : messages.hedera.error}</Stopped>
-                <button type="button" onClick={() => void startExisting()} className={`${OUTLINE_BUTTON} mt-5`}>
+                <button type="button" onClick={() => void startHashpack()} className={`${OUTLINE_BUTTON} mt-5`}>
                   {messages.hedera.retry}
                 </button>
               </>
@@ -162,37 +213,35 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
             <PublicNote messages={messages} className="mt-8 max-w-[30rem]" />
           </div>
         </div>
-      </section>
+      </ArtPanel>
     );
   }
 
-  if (step.at === "embedded") {
+  if (step.at === "magic") {
+    // The same sign-in either way; the words follow the door the player came in by.
+    const { intent } = step;
+    const m = intent === "create" ? { ...t.create, busy: t.create.creating } : { ...t.magic, busy: t.magic.signingIn };
     return (
-      <section className={PANEL}>
+      <ArtPanel art="connect">
         {back}
-        <h2 className="font-display text-menu-fg mt-6 text-[2rem] leading-none font-semibold tracking-[-0.03em] uppercase">{t.create.title}</h2>
-        <p className="text-menu-fg/85 font-body text-body mt-3 max-w-[36rem]">{t.create.body}</p>
-        <div className="mt-8 max-w-[26rem]">
-          {step.phase === "creating" ? (
-            <Busy>{t.create.creating}</Busy>
-          ) : (
-            <>
-              {step.phase === "failed" || step.phase === "error" ? (
-                <Stopped className="mb-6">{step.phase === "failed" ? t.create.failed : messages.hedera.error}</Stopped>
-              ) : null}
-              <EmbeddedChoice messages={messages} onGoogle={() => void startEmbedded("google")} onEmail={(email) => void startEmbedded("email", email)} />
-            </>
-          )}
-        </div>
-        <PublicNote messages={messages} className="mt-10 max-w-[30rem]" />
-      </section>
+        <h2 className="font-display text-menu-fg mt-6 text-[2rem] leading-none font-semibold tracking-[-0.03em] uppercase">{m.title}</h2>
+        <p className="text-menu-fg/85 font-body text-body mt-3 max-w-[36rem]">{m.body}</p>
+        <MagicSignIn
+          messages={messages}
+          busy={step.phase === "working" ? m.busy : null}
+          stopped={step.phase === "failed" ? m.failed : step.phase === "error" ? messages.hedera.error : null}
+          onGoogle={() => void startMagic(intent, "google")}
+          onEmail={(email) => void startMagic(intent, "email", email)}
+        />
+        <PublicNote messages={messages} className="mt-8 max-w-[30rem]" />
+      </ArtPanel>
     );
   }
 
   if (step.at === "confirm") {
     const c = t.confirm;
     return (
-      <section className={PANEL}>
+      <ArtPanel art="connect">
         <h2 className="font-display text-menu-fg text-[2rem] leading-none font-semibold tracking-[-0.03em] uppercase">{c.title}</h2>
         <p className="text-menu-fg/85 font-body text-body mt-3 max-w-[36rem]">{c.body}</p>
         <dl className={`${TILE} mt-7 grid max-w-[36rem] grid-cols-1 gap-5 px-6 py-6 sm:grid-cols-[1fr_auto]`}>
@@ -202,7 +251,7 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
           </div>
           <div>
             <dt className={QUIET}>{c.wallet}</dt>
-            <dd className="text-menu-fg font-body text-body mt-2">{step.account.provider}</dd>
+            <dd className="text-menu-fg font-body text-body mt-2">{walletName(step.account.provider, messages)}</dd>
           </div>
         </dl>
         <PublicNote messages={messages} className="mt-6 max-w-[36rem]" />
@@ -215,12 +264,12 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
             {c.no}
           </button>
         </div>
-      </section>
+      </ArtPanel>
     );
   }
 
   return (
-    <section className={PANEL}>
+    <ArtPanel art="connect">
       <CheckCircle2 aria-hidden className="text-gild size-12" strokeWidth={1.5} />
       <h2 className="font-display text-menu-fg mt-6 text-[2rem] leading-none font-semibold tracking-[-0.03em] uppercase">{t.done.title}</h2>
       <p className="text-menu-fg/85 font-body text-body mt-3 max-w-[36rem]">{t.done.body}</p>
@@ -232,17 +281,51 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
           {t.done.hub}
         </Link>
       </div>
-    </section>
+    </ArtPanel>
   );
 }
 
 /**
- * One way in. The `primary` one (Connect HashPack) carries the red bracket
- * button and the gold mark; the other is quieter: an outline button and a
- * plain mark, so the two never read as equal choices.
+ * One provider on door 2's "which wallet do you use?" step: the whole row is
+ * the button. Square and outlined, like the checkout's delivery choices; the
+ * two are equal, so both carry the gold mark.
+ */
+function ProviderOption({ icon: Icon, name, body, onClick }: { icon: typeof Wallet; name: string; body: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="group border-menu-fg/33 hover:border-menu-fg/70 hover:bg-menu-fg/5 focus-visible:outline-signal ease-gate flex w-full cursor-pointer items-center gap-5 border px-5 py-5 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
+      <span className="bg-gild grid size-11 shrink-0 place-items-center rounded-sm">
+        <Icon aria-hidden className="text-ink size-5.5" strokeWidth={1.75} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="font-display text-menu-fg block text-[1.5rem] leading-none font-semibold tracking-[-0.02em] uppercase">{name}</span>
+        <span className="text-menu-fg/70 font-body text-body-sm mt-1.5 block leading-snug">{body}</span>
+      </span>
+      <ArrowRight
+        aria-hidden
+        className="text-menu-fg ease-gate size-5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0"
+        strokeWidth={1.75}
+      />
+    </button>
+  );
+}
+
+/**
+ * One way in. The `primary` one (a new wallet, with Magic) carries the red
+ * bracket button, the gold mark and the "start here" tag; the other (a wallet
+ * you already have) is quieter: an outline button and a plain mark, so the
+ * two never read as equal choices.
+ * Lucide stands in for each provider's logo until the logos are delivered.
+ *
+ * Template strings, not `cn()`: tailwind-merge reads `text-body` as a colour
+ * and would drop the body's own colour beside it.
  */
 function Door({
   icon: Icon,
+  tag,
   title,
   body,
   cta,
@@ -250,6 +333,8 @@ function Door({
   primary = false,
 }: {
   icon: typeof Wallet;
+  /** A short label beside the mark, saying who this door is for. */
+  tag?: string;
   title: string;
   body: string;
   cta: string;
@@ -257,19 +342,23 @@ function Door({
   primary?: boolean;
 }) {
   return (
-    <section className={cn(PANEL, "flex flex-col", !primary && "bg-pitch/60 border-menu-fg/12 border")}>
-      <span className={cn("grid size-11 place-items-center rounded-sm", primary ? "bg-gild" : "border-menu-fg/35 border")}>
-        <Icon aria-hidden className={cn("size-5.5", primary ? "text-ink" : "text-menu-fg")} strokeWidth={1.75} />
-      </span>
+    <section className={`${PANEL} flex flex-col ${primary ? "" : "bg-pitch/60 border-menu-fg/12 border"}`}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <span className={`grid size-11 place-items-center rounded-sm ${primary ? "bg-gild" : "border-menu-fg/35 border"}`}>
+          <Icon aria-hidden className={`size-5.5 ${primary ? "text-ink" : "text-menu-fg"}`} strokeWidth={1.75} />
+        </span>
+        {tag ? (
+          <span className="border-gild/70 text-gild font-body inline-flex items-center border px-2.5 py-1.5 text-[0.75rem] leading-none tracking-[0.08em] uppercase">
+            {tag}
+          </span>
+        ) : null}
+      </div>
       <h2
-        className={cn(
-          "font-display text-menu-fg mt-7 leading-none font-semibold tracking-[-0.03em] uppercase",
-          primary ? "text-[2.25rem]" : "text-[1.5rem]",
-        )}
+        className={`font-display text-menu-fg mt-7 leading-none font-semibold tracking-[-0.03em] uppercase ${primary ? "text-[2.25rem]" : "text-[1.5rem]"}`}
       >
         {title}
       </h2>
-      <p className={cn("font-body mt-3 flex-1", primary ? "text-menu-fg/85 text-body" : "text-menu-fg/70 text-body-sm")}>{body}</p>
+      <p className={`font-body mt-3 flex-1 ${primary ? "text-menu-fg/85 text-body" : "text-menu-fg/70 text-body-sm"}`}>{body}</p>
       <div className="mt-8">
         {primary ? (
           <BracketButton onClick={onClick} className={CTA}>
@@ -285,34 +374,97 @@ function Door({
   );
 }
 
-function EmbeddedChoice({ messages, onGoogle, onEmail }: { messages: Messages; onGoogle: () => void; onEmail: (email: string) => void }) {
+/**
+ * Magic's sign-in, in one box (the human, 2026-12-01: "come up with a better
+ * ui for it"). No frame draws it; it borrows the sign-in frame's order and
+ * fills: the email first, its red button joined to the field; an "or" rule;
+ * then Google in the frame's coal social-button fill. Square throughout, like
+ * the site's buttons. Busy, the box holds the status line in place of the
+ * form; a failure sits at its top, the email still filled in.
+ *
+ * The sign-in frame's Google "G" is not in the repo, so the button is words
+ * only until the mark is delivered. FLAGGED.
+ */
+function MagicSignIn({
+  messages,
+  busy,
+  stopped,
+  onGoogle,
+  onEmail,
+}: {
+  messages: Messages;
+  /** The status line while Magic works, or null. */
+  busy: string | null;
+  /** Why the last try stopped, or null. */
+  stopped: string | null;
+  onGoogle: () => void;
+  onEmail: (email: string) => void;
+}) {
   const t = messages.hedera.connect.create;
+  const id = useId();
   const [email, setEmail] = useState("");
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (email.includes("@")) onEmail(email.trim());
+    const address = email.trim();
+    if (address.includes("@")) onEmail(address);
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <BracketButton onClick={onGoogle} className={CTA}>
-        {t.google}
-      </BracketButton>
-      <p className={`${QUIET} uppercase`}>{t.or}</p>
-      <form onSubmit={submit} className="flex flex-col gap-4">
-        <AuthField
-          label={t.emailLabel}
-          type="email"
-          autoComplete="email"
-          required
-          placeholder={t.emailPlaceholder}
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        <button type="submit" className={`${OUTLINE_BUTTON} self-start`}>
-          {t.email}
-        </button>
-      </form>
+    <div className="border-smoke mt-8 max-w-[30rem] border px-5 py-6 sm:px-7 sm:py-7">
+      {busy ? (
+        <Busy className="py-6">{busy}</Busy>
+      ) : (
+        <>
+          {stopped ? <Stopped className="mb-5">{stopped}</Stopped> : null}
+          <form onSubmit={submit}>
+            <label htmlFor={id} className="text-menu-fg font-body block text-[0.8125rem] leading-[1.2]">
+              {t.emailLabel}
+            </label>
+            <div className="mt-2.5 flex flex-col gap-3 sm:flex-row sm:gap-0">
+              <input
+                id={id}
+                type="email"
+                autoComplete="email"
+                required
+                placeholder={t.emailPlaceholder}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                aria-describedby={`${id}-hint`}
+                className="border-smoke text-menu-fg placeholder:text-menu-fg/45 font-body focus-visible:border-menu-fg/70 focus-visible:outline-signal h-12 min-w-0 border bg-transparent sm:flex-1 px-4 text-[0.9375rem] focus-visible:outline-2 focus-visible:-outline-offset-1 sm:border-r-0"
+              />
+              <button
+                type="submit"
+                className="bg-signal hover:bg-ember text-menu-fg font-body focus-visible:outline-signal ease-gate group inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2.5 px-5 text-[0.9375rem] leading-none transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                {t.email}
+                <ArrowRight
+                  aria-hidden
+                  className="ease-gate size-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0"
+                  strokeWidth={1.75}
+                />
+              </button>
+            </div>
+            <p id={`${id}-hint`} className={`${QUIET} mt-3 flex gap-2`}>
+              <Mail aria-hidden className="mt-px size-4 shrink-0" strokeWidth={1.75} />
+              {t.emailHint}
+            </p>
+          </form>
+
+          <p className="my-6 flex items-center gap-4">
+            <span aria-hidden className="bg-menu-fg/15 h-px flex-1" />
+            <span className={`${QUIET} tracking-[0.08em] uppercase`}>{t.or}</span>
+            <span aria-hidden className="bg-menu-fg/15 h-px flex-1" />
+          </p>
+
+          <button
+            type="button"
+            onClick={onGoogle}
+            className="bg-coal border-smoke hover:border-menu-fg/70 hover:bg-ash text-menu-fg font-body focus-visible:outline-signal ease-gate inline-flex h-12 w-full cursor-pointer items-center justify-center border px-5 text-[0.9375rem] leading-none transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            {t.google}
+          </button>
+        </>
+      )}
     </div>
   );
 }
