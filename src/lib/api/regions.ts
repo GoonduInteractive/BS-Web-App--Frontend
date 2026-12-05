@@ -18,11 +18,12 @@ import { apiGet } from "./client";
  */
 const apiRegion = z.object({ id: z.string(), name: z.string(), slug: z.string() });
 
-const GLOBAL = "global";
+/** The slug of the backend's "every region" region. */
+export const GLOBAL_REGION = "global";
 
 export async function getActiveRegions(): Promise<readonly ActiveRegion[]> {
   const regions = await apiGet("/v1/regions", z.array(apiRegion));
-  return regions.filter((r) => r.slug !== GLOBAL).map((r) => ({ slug: r.slug, name: r.name }));
+  return regions.filter((r) => r.slug !== GLOBAL_REGION).map((r) => ({ slug: r.slug, name: r.name }));
 }
 
 /**
@@ -32,12 +33,13 @@ export async function getActiveRegions(): Promise<readonly ActiveRegion[]> {
 export type SignUpRegion = { id: string; slug: string; name: string };
 
 /**
- * The regions offered on Create Account. GLOBAL STAYS, LAST: for a player
- * outside every listed region, which is what the API offers it for. FLAGGED.
+ * The regions Create Account knows. It no longer asks (human, 2026-12-05): it
+ * takes an invite's region from this list, else Global. The list is offered as
+ * a picker only if it has no Global. Global stays last for that case.
  */
 export async function getSignUpRegions(): Promise<readonly SignUpRegion[]> {
   const regions = await apiGet("/v1/regions", z.array(apiRegion));
-  const place = regions.filter((r) => r.slug !== GLOBAL);
-  const global = regions.filter((r) => r.slug === GLOBAL);
+  const place = regions.filter((r) => r.slug !== GLOBAL_REGION);
+  const global = regions.filter((r) => r.slug === GLOBAL_REGION);
   return [...place, ...global].map((r) => ({ id: r.id, slug: r.slug, name: r.name }));
 }

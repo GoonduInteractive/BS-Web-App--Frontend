@@ -48,6 +48,8 @@ blockers live in local working notes and are deliberately not repeated here.
 
 ### Changed
 
+- Create Account no longer asks for a region. A new player starts in Global, or in the region
+  their invite link names, and can change it in Edit Profile.
 - On the live service, the Hedera pages open for every signed-in player. A game account no
   longer has to be connected first.
 - HBAR quotes now hold for 30 minutes, as the Hedera service holds them.
