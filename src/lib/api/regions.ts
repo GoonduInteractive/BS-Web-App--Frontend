@@ -33,9 +33,9 @@ export async function getActiveRegions(): Promise<readonly ActiveRegion[]> {
 export type SignUpRegion = { id: string; slug: string; name: string };
 
 /**
- * The regions Create Account knows. It no longer asks (human, 2026-12-05): it
- * takes an invite's region from this list, else Global. The list is offered as
- * a picker only if it has no Global. Global stays last for that case.
+ * The regions a player can be in, Global last. Edit Profile offers them all;
+ * Create Account leaves Global out, because `/v1/auth/create` refuses it
+ * (2026-12-05).
  */
 export async function getSignUpRegions(): Promise<readonly SignUpRegion[]> {
   const regions = await apiGet("/v1/regions", z.array(apiRegion));

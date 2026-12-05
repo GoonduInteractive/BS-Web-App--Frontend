@@ -388,6 +388,9 @@ blockers live in local working notes and are deliberately not repeated here.
 
 ### Fixed
 
+- New players can create an account again. Create Account asks for a region once more (Lagos,
+  Abuja and the rest); starting everyone in Global was refused by the service. Global is no longer
+  offered at sign-up.
 - Game store pictures uploaded through the admin load, instead of stopping the page with an
   error.
 - A long title on a news cover with the torn band no longer runs over the author line. The
