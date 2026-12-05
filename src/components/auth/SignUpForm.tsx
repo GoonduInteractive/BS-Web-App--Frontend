@@ -13,7 +13,7 @@ import { usePageTransition } from "@/components/transition/TransitionProvider";
 import { useAuthSubmit } from "@/hooks/useAuthSubmit";
 import { useRedirectIfSignedIn } from "@/hooks/useRedirectIfSignedIn";
 import { signUp } from "@/lib/api/auth";
-import type { SignUpRegion } from "@/lib/api/regions";
+import { GLOBAL_REGION, type SignUpRegion } from "@/lib/api/regions";
 import { authHref } from "@/lib/utils/auth-links";
 import { readInviteRegion, readReferral } from "@/lib/utils/invite";
 import type { Messages } from "@/lib/utils/messages";
@@ -34,17 +34,18 @@ export const PASSWORD_MIN = 8;
  * marketing cannot be assumed. Both links open in a new tab so the form is not
  * lost. FLAGGED: no frame draws the boxes.
  *
- * REGION IS THE API'S, NOT THE FRAME'S (2026-10-23): `/v1/auth/create`
- * requires it. It sits under the email, drawn like the fields around it; the
- * regions are the ones admins manage. FLAGGED: no frame.
+ * REGION IS NOT ASKED (human, 2026-12-05). `/v1/auth/create` requires one,
+ * and the picker held players up, so the account is made in an invite's
+ * region, else in Global. The player can change it in Edit Profile. The picker
+ * comes back only if the API lists no Global, so sign-up can never be left
+ * without a region to send.
  *
  * FROM AN INVITE (`lib/utils/invite.ts`, 2026-11-19): `?ref=` is the inviting
  * player's referral code and `?region=` the region they're bringing friends
  * to. The code shows FIXED, a read-only Referral Code, and goes with the
- * account as `referral_code`. The region STARTS on the invite's and stays a
- * choice (the team, 2026-11-23: a friend may live elsewhere). A code that
- * isn't a username, or a region that isn't offered, is ignored and the form
- * is the ordinary one.
+ * account as `referral_code`. The region is used without being shown. A code
+ * that isn't a username, or a region that isn't offered, is ignored and the
+ * form is the ordinary one.
  */
 export function SignUpForm({ messages, locale, regions }: { messages: Messages; locale: string; regions: readonly SignUpRegion[] }) {
   const t = messages.auth;
@@ -53,12 +54,12 @@ export function SignUpForm({ messages, locale, regions }: { messages: Messages; 
   const referral = readReferral(params.get("ref"));
   const { navigate } = usePageTransition();
   const { pending, error, run } = useAuthSubmit();
-  // The invite's region is where the picker starts; the player can change it.
+  const globalRegion = regions.find((r) => r.slug === GLOBAL_REGION);
   const [form, setForm] = useState(() => ({
     firstName: "",
     lastName: "",
     email: "",
-    regionId: readInviteRegion(params.get("region"), regions)?.id ?? "",
+    regionId: readInviteRegion(params.get("region"), regions)?.id ?? globalRegion?.id ?? "",
     password: "",
   }));
   const [marketingOptIn, setMarketingOptIn] = useState(false);
@@ -113,15 +114,21 @@ export function SignUpForm({ messages, locale, regions }: { messages: Messages; 
               required
             />
           </div>
-          <AuthSelect
-            label={t.fields.region}
-            placeholder={t.placeholders.region}
-            options={regions.map((r) => ({ value: r.id, label: r.name }))}
-            value={form.regionId}
-            onChange={set("regionId")}
-            required
-          />
-          {referral ? <AuthField label={t.fields.referral} value={referral} readOnly aria-readonly /> : null}
+          {globalRegion ? null : (
+            <AuthSelect
+              label={t.fields.region}
+              placeholder={t.placeholders.region}
+              options={regions.map((r) => ({ value: r.id, label: r.name }))}
+              value={form.regionId}
+              onChange={set("regionId")}
+              required
+            />
+          )}
+          {referral ? (
+            <div className={globalRegion ? "sm:col-span-2" : undefined}>
+              <AuthField label={t.fields.referral} value={referral} readOnly aria-readonly />
+            </div>
+          ) : null}
           <div className="sm:col-span-2">
             <PasswordField
               label={t.fields.password}
