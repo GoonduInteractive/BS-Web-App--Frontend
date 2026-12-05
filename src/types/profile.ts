@@ -1,9 +1,8 @@
+import type { SeedsBalance } from "@/types/seeds";
+
 /**
- * The player profile.
- *
- * NO ACCOUNT SYSTEM EXISTS. This is the shape a profile will have, served by a
- * mock adapter and switched by the same `getViewerState()` flag the points
- * panels use. Nothing here is authenticated, stored, or sent anywhere.
+ * The player profile: the signed-in player's, from `GET /v1/player/profile`
+ * (`lib/api/player.ts`).
  */
 
 /** One row of the tournament strip, in the order the frame draws them. */
@@ -16,27 +15,55 @@ export type StandingStat = {
 };
 
 export type TournamentStanding = {
-  /** Key into `messages.profile.tournaments`. */
-  nameKey: string;
+  /** The tournament's name, as the API gives it. */
+  name: string;
+  /** Its slug, for See Details. */
+  slug: string;
+  /** Whether the site has a page for it: a finished one has none (`lib/api/tournaments.ts`). */
+  hasPage: boolean;
   stats: readonly StandingStat[];
-  /** Points to the next rank. Rendered as a sentence beneath the strip. */
-  toNextRank: number;
+  /**
+   * Points to the next rank IN THIS TOURNAMENT, rendered as a sentence beneath
+   * the strip. The API sends no such figure per tournament yet, so it is null.
+   */
+  toNextRank: number | null;
 };
 
 export type Profile = {
   name: string;
   handle: string;
   avatar: string;
-  level: number;
-  winRate: number;
-  loss: number;
+  /** Null when the API hasn't one yet: the card prints a dash. */
+  level: number | null;
+  winRate: number | null;
+  loss: number | null;
   /** Present only once the player is placed in a tournament. */
   rank?: number;
   location: string;
   gamePoints: number;
-  claimablePoints: number;
-  /** Null when the player is in no tournament - the frame's first state. */
-  standing: TournamentStanding | null;
+  /** Their Seeds: the Calabash is what the CALABASH tile shows. */
+  seeds: SeedsBalance;
+  /** The game player ID their account is linked to; null until it is. */
+  playGamesId: string | null;
+  /**
+   * Their game account, as the API matches it by email (`game_account_status`
+   * and `game_username`, since 2026-12-05): `linked`; `notFound`, it looked and
+   * no game account uses their email yet; `unchecked`, it hasn't looked.
+   */
+  gameAccount: { status: "linked" | "notFound" | "unchecked"; username: string | null };
+  /** The email they signed up with: the one their game account has to use. */
+  email: string;
+  /**
+   * Live: whether they have a verified Hedera wallet linked (the API's
+   * `has_linked_wallet`, which answers without a game account). Absent in the
+   * mock, where the badge asks the wallet itself.
+   */
+  walletLinked?: boolean;
+  /**
+   * Every tournament the player is in, running ones first. Empty when they are
+   * in none - the frame's first state.
+   */
+  standings: readonly TournamentStanding[];
 };
 
 /**
@@ -53,4 +80,6 @@ export type SavedAddress = {
   zip: string;
   state: string;
   lgaId: string;
+  /** How they last received an order; the form starts there. */
+  method?: "homeDelivery" | "pickup";
 };

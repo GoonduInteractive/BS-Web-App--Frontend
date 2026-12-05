@@ -1,6 +1,9 @@
 import { Scene } from "@/components/competition/Scene";
+import { LazyTournamentHbarPrizes } from "@/components/hedera/lazy";
 import { TornDivider } from "@/components/ui/TornDivider";
+import { getTournamentPrize } from "@/lib/api/hedera";
 import { daysUntil } from "@/lib/api/tournaments";
+import { HEDERA_ON } from "@/lib/hedera/mode";
 import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 import type { Tournament } from "@/types/tournament";
@@ -51,7 +54,7 @@ export function TournamentFacts({
   if (tournament.status === "active" && tournament.endsAt) {
     facts.push({ label: f.ends, value: date(tournament.endsAt) });
   }
-  facts.push({ label: f.region, value: t.regions[tournament.region] });
+  facts.push({ label: f.region, value: tournament.region });
   if (tournament.participants !== undefined) {
     facts.push({
       label: f.participants,
@@ -61,7 +64,10 @@ export function TournamentFacts({
       ),
     });
   }
-  if (tournament.format) facts.push({ label: f.format, value: t.formats[tournament.format] });
+  if (tournament.format) facts.push({ label: f.format, value: tournament.format });
+  // Cash, HBAR or both, per tournament (the Hedera doc), only while the Hedera section is on.
+  const prize = HEDERA_ON ? getTournamentPrize(tournament) : null;
+  if (prize) facts.push({ label: messages.hedera.tournament.label, value: messages.hedera.tournament.fact[prize.type] });
 
   return (
     <section>
@@ -82,6 +88,8 @@ export function TournamentFacts({
           </div>
         ))}
       </Scene>
+      {/* Loaded only while the Hedera section is on (`components/hedera/lazy.tsx`). */}
+      {prize && prize.type !== "cash" && prize.hbar.length > 0 ? <LazyTournamentHbarPrizes hbar={prize.hbar} messages={messages} locale={locale} /> : null}
     </section>
   );
 }
