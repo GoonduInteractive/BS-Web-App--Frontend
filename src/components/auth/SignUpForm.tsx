@@ -35,10 +35,11 @@ export const PASSWORD_MIN = 8;
  * lost. FLAGGED: no frame draws the boxes.
  *
  * REGION IS ASKED, AND GLOBAL IS NOT OFFERED (2026-12-05). `/v1/auth/create`
- * requires a region, and it refuses Global with 404 "Provided region does not
- * exist" even though `/v1/regions` lists it. Sending Global by default broke
- * every sign-up on production the same day, so the picker is back, with the
- * real regions only. Edit Profile still offers Global, from the same list.
+ * requires a region. Sending Global by default got 404 "Provided region does
+ * not exist" on production; the cause turned out to be the region list itself
+ * (dev ids from `/v1/regions`, see `lib/api/regions.ts`), and production has
+ * no Global anyway. So the picker stays, with the real regions only. Edit
+ * Profile still offers Global when the backend has one.
  *
  * FROM AN INVITE (`lib/utils/invite.ts`, 2026-11-19): `?ref=` is the inviting
  * player's referral code and `?region=` the region they're bringing friends
