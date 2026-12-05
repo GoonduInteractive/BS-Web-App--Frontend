@@ -1,16 +1,24 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import dynamic from "next/dynamic";
+
 import { LogOutButton } from "@/components/profile/LogOutButton";
 import { PlayGamesPanel } from "@/components/profile/PlayGamesPanel";
 import { ProfileInvite } from "@/components/profile/ProfileInvite";
 import { TournamentRankings } from "@/components/profile/TournamentRankings";
 import { EditGlyph, NigeriaFlag } from "@/components/profile/ProfileGlyphs";
+import { Calabash } from "@/components/calabash/Calabash";
+import { LazyCalabashHbar } from "@/components/hedera/lazy";
 import { SupportNote } from "@/components/ui/SupportNote";
+import { HEDERA_ON } from "@/lib/hedera/mode";
 import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 import type { Profile } from "@/types/profile";
 import { isRemoteImage } from "@/lib/utils/remote-image";
+
+/** Loaded only while the Hedera section is on: off, the profile carries none of its code. */
+const ProfileWalletBadge = dynamic(() => import("@/components/hedera/ProfileWalletBadge").then((m) => m.ProfileWalletBadge));
 
 /**
  * The player profile card. Figma: `context/design/12-player-profile/`,
@@ -65,6 +73,7 @@ export function ProfileCard({
               <p className="text-menu-fg/85 font-body text-body mt-3 leading-none">
                 {profile.handle}
               </p>
+              {HEDERA_ON ? <ProfileWalletBadge messages={messages} locale={locale} linked={profile.walletLinked} /> : null}
             </div>
 
             <Link
@@ -101,25 +110,46 @@ export function ProfileCard({
 
       <hr className="border-menu-fg/9 mt-8 md:mt-16.5" />
 
-      <div className="mt-8 grid grid-cols-1 gap-5.5 md:mt-[3.875rem] lg:grid-cols-[30.9%_67.7%] lg:justify-between lg:gap-0">
-        <div className="flex flex-col gap-5.5">
-          {/* Seeds, the community's own points: the game keeps a separate economy, so its points
-              aren't shown here (the team, 2026-11-17). The usable Seeds are what's in the Calabash,
-              the wallet, with any on hold under them; the Legacy is everything ever earned. */}
-          <PointsTile
-            label={t.usableSeeds}
-            value={profile.seeds.calabash}
-            note={profile.seeds.pending > 0 ? t.pendingNote.replace("{count}", count(profile.seeds.pending)) : undefined}
+      {HEDERA_ON ? (
+        <>
+          {/* The Calabash, the same as on the Hedera hub (the human, 2026-11-23): Usable Seeds,
+              Legacy Seeds and HBAR, each on its own tab saying what it is. Seeds are the
+              community's own points: the game keeps a separate economy, so its points aren't
+              shown here (the team, 2026-11-17). Full width, then the rankings under it.
+              HEDERA BUILD ONLY (the human, 2026-11-26): with the switch off the profile is the
+              two Seeds tiles beside the rankings, below. */}
+          <Calabash
+            messages={messages}
+            locale={locale}
+            hbar={<LazyCalabashHbar messages={messages} locale={locale} />}
+            className="mt-8 md:mt-14"
           />
-          <PointsTile label={t.legacySeeds} value={profile.seeds.legacy} note={t.legacyNote} />
-        </div>
 
-        <TournamentRankings standings={profile.standings} messages={messages} locale={locale} />
-      </div>
+          <div className="mt-8 md:mt-10">
+            <TournamentRankings standings={profile.standings} messages={messages} locale={locale} />
+          </div>
+        </>
+      ) : (
+        <div className="mt-8 grid grid-cols-1 gap-5.5 md:mt-[3.875rem] lg:grid-cols-[30.9%_67.7%] lg:justify-between lg:gap-0">
+          <div className="flex flex-col gap-5.5">
+            {/* Seeds, the community's own points: the game keeps a separate economy, so its points
+                aren't shown here (the team, 2026-11-17). The usable Seeds are what's in the Calabash,
+                the wallet, with any on hold under them; the Legacy is everything ever earned. */}
+            <PointsTile
+              label={t.usableSeeds}
+              value={profile.seeds.calabash}
+              note={profile.seeds.pending > 0 ? t.pendingNote.replace("{count}", count(profile.seeds.pending)) : undefined}
+            />
+            <PointsTile label={t.legacySeeds} value={profile.seeds.legacy} note={t.legacyNote} />
+          </div>
+
+          <TournamentRankings standings={profile.standings} messages={messages} locale={locale} />
+        </div>
+      )}
 
       <ProfileInvite messages={messages} locale={locale} />
 
-      <PlayGamesPanel playGamesId={profile.playGamesId} messages={messages} />
+      <PlayGamesPanel playGamesId={profile.playGamesId} gameAccount={profile.gameAccount} email={profile.email} messages={messages} />
 
       {/* Support on the left, Log Out moved to the right (`new-updates/Player
           profile.png`, 2026-09-26). A stack on the phone, Log Out last. */}

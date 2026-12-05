@@ -8,6 +8,8 @@
  * stays a key, because the site, not the record, says what each one reads.
  */
 
+import type { TournamentPrizeType } from "@/types/hedera";
+
 /**
  * Where a tournament is in its life, as the frames label it. The featured card
  * reads REGISTRATION OPEN; the active cards read ACTIVE, OPEN and COMING SOON.
@@ -17,7 +19,8 @@
  * ENDS and offers details, an OPEN one prints when it STARTS and offers
  * registration, and a COMING SOON one has no dates yet and no call to action.
  */
-export type TournamentStatus = "registrationOpen" | "active" | "open" | "comingSoon";
+/** `completed`: only on its own page, reached from a prize won in it; the lists leave it out. */
+export type TournamentStatus = "registrationOpen" | "active" | "open" | "comingSoon" | "completed";
 
 export type Tournament = {
   /** The API's id - what an entry fee is paid against. */
@@ -49,6 +52,13 @@ export type Tournament = {
   fee?: number;
   /** Places taken and places available. */
   slots?: { taken: number; total: number };
+  /**
+   * How it pays (`prize_paid_in`, since 2026-12-05): cash, HBAR or both, and
+   * the HBAR per place, 1st first, as the API works it out (`payout_hbar`).
+   * Absent when the API doesn't say. The HBAR per place comes with the
+   * tournament's own page only; the lists leave it empty.
+   */
+  prize?: { type: TournamentPrizeType; hbar: readonly number[] };
   /** The detail page's content. Absent means the tournament has no page yet. */
   detail?: TournamentDetail;
 };

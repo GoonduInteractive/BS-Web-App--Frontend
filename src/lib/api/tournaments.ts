@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import type { Locale } from "@/lib/utils/locales";
 import { getMessages, type Messages } from "@/lib/utils/messages";
+import { HEDERA_ON } from "@/lib/hedera/mode";
 import { formatPrice } from "@/lib/utils/price";
 import type {
   BracketRound,
@@ -25,8 +26,9 @@ import { ApiError, apiGet, fromMinor, publicHandle } from "./client";
  *
  * WHAT THE SITE SHOWS OF THE API'S STATUSES: registration open, active and
  * coming soon. Drafts are an admin's; COMPLETED AND CANCELLED ONES ARE LEFT OUT
- * of the lists and have no page - no frame draws a finished tournament, and
- * there is no copy for one. FLAGGED.
+ * of the lists. A completed one keeps its page (COMPLETED, no registration),
+ * since a prize won in it links there (2026-11-23); a cancelled one has none.
+ * No frame draws a finished tournament. FLAGGED.
  *
  * WHICH ONE IS FEATURED: the one an admin marked `featured`, else the first
  * with registration open, else the first listed. An open tournament reads
@@ -65,6 +67,8 @@ const apiTournament = z.object({
   player_slots: z.number().nullish(),
   entries: z.coerce.number().default(0),
   region: z.object({ name: z.string(), slug: z.string() }).nullish(),
+  // How it pays (since 2026-12-05): cash, HBAR or both.
+  prize_paid_in: z.enum(["cash", "hbar", "cash_hbar"]).nullish(),
 });
 type ApiTournament = z.output<typeof apiTournament>;
 
@@ -98,6 +102,8 @@ const apiDetail = apiTournament.extend({
     .array(z.object({ key: z.string(), label: z.string(), state: z.string(), started_at: z.unknown().optional(), ended_at: z.unknown().optional() }))
     .default([]),
   current_matchups: z.array(apiMatch).default([]),
+  // Each place's HBAR share, a decimal string the API works out to the tinybar; null with no HBAR pool.
+  prize_splits: z.array(z.object({ position: z.number(), payout_hbar: z.string().nullish() })).default([]),
 });
 
 const apiBracket = z.object({
@@ -131,12 +137,20 @@ function statusOf(status: string, slot: Slot): TournamentStatus | null {
       return "active";
     case "coming_soon":
       return "comingSoon";
+    // A finished one keeps its page, so a prize won in it can lead there (the human,
+    // 2026-11-23); the lists and the featured slot still leave it out.
+    // HEDERA BUILD ONLY (the human, 2026-11-26): off, a finished one has no page, as before.
+    case "completed":
+      return HEDERA_ON && slot === "page" ? "completed" : null;
     default:
       return null;
   }
 }
 
 const shown = (t: ApiTournament) => statusOf(t.status, "card") !== null;
+
+/** The API's `prize_paid_in` as the site's three words. */
+const PRIZE_TYPE = { cash: "cash", hbar: "hbar", cash_hbar: "both" } as const;
 
 function fromApi(t: ApiTournament, slot: Slot, locale: Locale, messages: Messages): Tournament | null {
   const status = statusOf(t.status, slot);
@@ -160,6 +174,7 @@ function fromApi(t: ApiTournament, slot: Slot, locale: Locale, messages: Message
     ...(t.mode && { format: t.mode }),
     ...(t.is_paid && t.fee_minor ? { fee: fromMinor(t.fee_minor) } : {}),
     ...(t.player_slots != null && { slots: { taken: t.entries, total: t.player_slots } }),
+    ...(t.prize_paid_in && { prize: { type: PRIZE_TYPE[t.prize_paid_in], hbar: [] } }),
     detail: { stages: [] },
   };
 }
@@ -274,7 +289,15 @@ async function liveTournament(slug: string, locale: Locale): Promise<Tournament 
         },
       }),
   };
-  return { ...tournament, detail: page };
+  // HBAR per place, 1st first, when it pays any.
+  const hbar = [...detail.prize_splits]
+    .sort((a, b) => a.position - b.position)
+    .flatMap((s) => (s.payout_hbar && Number(s.payout_hbar) > 0 ? [Number(s.payout_hbar)] : []));
+  return {
+    ...tournament,
+    ...(tournament.prize && tournament.prize.type !== "cash" && { prize: { type: tournament.prize.type, hbar } }),
+    detail: page,
+  };
 }
 
 /* ------------------------------------------------------------------------ */

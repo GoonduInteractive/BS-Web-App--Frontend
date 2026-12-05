@@ -9,7 +9,7 @@ import { LIBRARY } from "@/components/comics/ReadButton";
 import { CART, useCart } from "@/components/merch/CartProvider";
 import { EmptyCart } from "@/components/merch/CartView";
 import { CheckoutForm, type CheckoutDetails } from "@/components/merch/CheckoutForm";
-import { CheckoutSummary } from "@/components/merch/CheckoutSummary";
+import { CheckoutSummary, type PayWith } from "@/components/merch/CheckoutSummary";
 import { OrderConfirmed, type ConfirmState, type OrderSummary } from "@/components/merch/OrderConfirmed";
 import { MY_CODES, MY_SEEDS, useMyRewardCodes, useMySeeds, useRewardTiers } from "@/hooks/useSeeds";
 import { ApiError } from "@/lib/api/client";
@@ -28,6 +28,10 @@ import {
   type PlacedOrder,
   type ShippingDetails,
 } from "@/lib/api/store";
+import { HEDERA_LIVE, HEDERA_ON } from "@/lib/hedera/mode";
+import { useHbarDiscount } from "@/hooks/useHbarDiscount";
+import { RedeemDialog } from "@/components/merch/RedeemDialog";
+import type { RewardTier } from "@/types/seeds";
 import { authHref } from "@/lib/utils/auth-links";
 import { entryTotal, resolveCartLines } from "@/lib/utils/cart-entry";
 import { needsShipping } from "@/lib/utils/comic-sales";
@@ -172,6 +176,11 @@ export function CheckoutView({
   // On the way to Paystack: the page is still here until the browser has left it.
   const [leaving, setLeaving] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
+  // HBAR beside Paystack (the Hedera doc), only while the Hedera section is on.
+  const [payWith, setPayWith] = useState<PayWith>("paystack");
+  // Live, HBAR is a payment rail like Paystack: the order says `hbar` and NOWPayments takes it.
+  const hbarGateway = HEDERA_LIVE && payWith === "hbar";
+  const hbarDiscountPct = useHbarDiscount();
 
   // Online chapters ship nothing; only a garment or a printed comic needs a delivery method and address.
   const { lines, clear } = useCart();
@@ -188,9 +197,12 @@ export function CheckoutView({
   const discount = code
     ? { pct: code.discountPct, cap: tiers.data?.find((tier) => tier.discountPct === code.discountPct)?.capNaira ?? null }
     : null;
-  // No code yet, but Seeds enough for one: say where codes come from.
+  // No code yet, but Seeds enough for one: say where codes come from. Switch off only: in the
+  // Hedera build the summary's YOUR SEEDS box does that job.
   const cheapest = tiers.data?.[0]?.cost;
-  const codeHint = !usableCodes.length && cheapest !== undefined && (seeds.data?.calabash ?? 0) >= cheapest;
+  const codeHint = !HEDERA_ON && !usableCodes.length && cheapest !== undefined && (seeds.data?.calabash ?? 0) >= cheapest;
+  // A reward redeemed from the summary's YOUR SEEDS; each opening is one attempt (`key`).
+  const [redeeming, setRedeeming] = useState<{ tier: RewardTier; attempt: number } | null>(null);
 
   const savedInfo = useQuery({ queryKey: SHIPPING_INFO, queryFn: getShippingInfo, enabled: status === "signed-in" });
   const prefill = toSaved(savedInfo.data ?? null, lgasByState);
@@ -227,7 +239,7 @@ export function CheckoutView({
   const pay = useMutation({
     mutationFn: (orderId: string) => {
       const back = `${window.location.origin}/${locale}/merch/checkout?order=${encodeURIComponent(orderId)}`;
-      return payForOrder(orderId, back);
+      return payForOrder(orderId, back, hbarGateway ? "nowpayments" : undefined);
     },
     onSuccess: (url) => {
       setLeaving(true);
@@ -237,13 +249,21 @@ export function CheckoutView({
   });
 
   const place = useMutation({
-    mutationFn: placeOrder,
+    mutationFn: (input: Parameters<typeof placeOrder>[0]) => placeOrder({ ...input, paymentMethod: hbarGateway ? "hbar" : "paystack" }),
     onSuccess: (order, { discountCode }) => {
       writeUnpaid(order.id);
       // The code is spent with the order.
       if (discountCode) {
         void queries.invalidateQueries({ queryKey: MY_CODES });
         void queries.invalidateQueries({ queryKey: MY_SEEDS });
+      }
+      // HBAR, mock: the order is placed as ever, then paid on the mock Hedera checkout. Live it is an
+      // HBAR order paid at the gateway (`hbarGateway`), the same way back as Paystack.
+      if (HEDERA_ON && !HEDERA_LIVE && payWith === "hbar") {
+        clear();
+        setLeaving(true);
+        router.push(`/${locale}/hedera/checkout?order=${encodeURIComponent(order.id)}`);
+        return;
       }
       pay.mutate(order.id, {
         // The order exists now and the cart is gone: only its payment needs trying again.
@@ -406,13 +426,24 @@ export function CheckoutView({
           setPlaceError(null);
         }}
         discount={discount}
+        // The player's Seeds, in the summary (moved off the store page, the team, 2026-11-23).
+        // HEDERA BUILD ONLY (the human, 2026-11-26): off, they stay on the store page.
+        seeds={HEDERA_ON && status === "signed-in" ? (seeds.data ?? null) : null}
         codeHint={codeHint}
+        tiers={tiers.data ?? []}
+        onRedeem={(tier) => setRedeeming((r) => ({ tier, attempt: (r?.attempt ?? 0) + 1 }))}
         busy={busy}
+        payWith={HEDERA_ON ? payWith : undefined}
+        onPayWithChange={HEDERA_ON ? setPayWith : undefined}
+        hbarDiscountPct={hbarDiscountPct}
         onPlaceOrder={() => {
           setPlaceError(null);
           submit();
         }}
       />
+      {redeeming ? (
+        <RedeemDialog key={redeeming.attempt} tier={redeeming.tier} messages={messages} locale={locale} onClose={() => setRedeeming(null)} />
+      ) : null}
 
       <OrderConfirmed
         messages={messages}

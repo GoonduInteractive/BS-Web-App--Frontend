@@ -24,11 +24,23 @@ const initReply = z.object({
 });
 
 /** Where to send the player: Paystack's checkout, or back to `callbackUrl` when nothing is owed. */
-export async function startPayment(purpose: "order" | "tournament_entry", productId: string, callbackUrl: string): Promise<string> {
+/**
+ * `provider`: the payment rail. Paystack unless asked; `nowpayments` is HBAR
+ * (the API applies the HBAR discount the admin sets on the Hedera engine).
+ */
+export type PaymentProvider = "paystack" | "nowpayments";
+
+export async function startPayment(
+  purpose: "order" | "tournament_entry",
+  productId: string,
+  callbackUrl: string,
+  provider?: PaymentProvider,
+): Promise<string> {
   const reply = await authedRequest("POST", "/v1/payments/init", initReply, {
     product_id: productId,
     callback_url: callbackUrl,
     purpose,
+    ...(provider && { provider }),
   });
   if (reply.free) return callbackUrl;
   const checkoutPage = reply.payment_url ?? reply.authorization_url;

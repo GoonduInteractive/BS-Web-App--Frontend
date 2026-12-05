@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { ApiError, apiGet, fromMinor } from "./client";
-import { startPayment } from "./payments";
+import { startPayment, type PaymentProvider } from "./payments";
 import { authedRequest } from "./session";
 import type { DeliveryMethod } from "./shipping";
 
@@ -201,10 +201,19 @@ export const isPaid = (o: PlacedOrder) => !["pending_payment", "cancelled"].incl
  * saves it as the player's details for next time. `discountCode` is a Seeds
  * code (`redeemReward`), one per order; the API takes the discount off.
  */
-export async function placeOrder({ shipping, discountCode }: { shipping?: ShippingDetails; discountCode?: string }): Promise<PlacedOrder> {
+/** `paymentMethod`: `hbar` when the player chose to pay in HBAR (live Hedera build), else Paystack. */
+export async function placeOrder({
+  shipping,
+  discountCode,
+  paymentMethod = "paystack",
+}: {
+  shipping?: ShippingDetails;
+  discountCode?: string;
+  paymentMethod?: "paystack" | "hbar";
+}): Promise<PlacedOrder> {
   return toOrder(
     await authedRequest("POST", "/v1/orders/checkout", order, {
-      payment_method: "paystack",
+      payment_method: paymentMethod,
       ...(shipping && { shipping: toApiShipping(shipping) }),
       ...(discountCode && { discount_code: discountCode }),
     }),
@@ -224,6 +233,6 @@ export async function getOrderSummary(id: string): Promise<PlacedOrder> {
  * checkout, or straight back for a free order, which the API has already
  * fulfilled (`startPayment`).
  */
-export function payForOrder(orderId: string, callbackUrl: string): Promise<string> {
-  return startPayment("order", orderId, callbackUrl);
+export function payForOrder(orderId: string, callbackUrl: string, provider?: PaymentProvider): Promise<string> {
+  return startPayment("order", orderId, callbackUrl, provider);
 }
