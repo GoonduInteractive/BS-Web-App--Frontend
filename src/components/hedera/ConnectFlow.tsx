@@ -3,17 +3,18 @@
 import { ArrowLeft, ArrowRight, CheckCircle2, Mail, QrCode, Wallet, WandSparkles } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
-import { ArtPanel, Busy, PublicNote, Stopped } from "@/components/hedera/bits";
+import { ArtPanel, Busy, Notice, PublicNote, Stopped } from "@/components/hedera/bits";
+import { PairingCode } from "@/components/hedera/PairingCode";
 import { CTA, FIGURE, OUTLINE_BUTTON, PANEL, QUIET, TEXT_LINK, TILE } from "@/components/hedera/styles";
 import { BracketButton } from "@/components/ui/BracketButton";
 import { useRefreshHedera, useWalletLink } from "@/hooks/useHedera";
-import { cancelWalletLink, confirmWalletLink, createLinkChallenge, verifyWalletLink } from "@/lib/api/hedera";
+import { createLinkChallenge, linkWallet } from "@/lib/api/hedera";
 import { walletName } from "@/lib/hedera/format";
 import { safeNext } from "@/lib/hedera/links";
 import type { Messages } from "@/lib/utils/messages";
-import { WalletError, walletFor } from "@/lib/wallet";
+import { WALLETS_READY, WalletError, walletFor, type Pairing } from "@/lib/wallet";
 import type { PendingLink } from "@/types/hedera";
 
 /** Magic is reached two ways: making a first wallet (door 1), or connecting one the player already has (door 2). */
@@ -22,9 +23,10 @@ type MagicIntent = "create" | "connect";
 type Step =
   | { at: "choose" }
   | { at: "provider" }
-  | { at: "hashpack"; phase: "pairing" | "signing" | "checking" | "rejected" | "timeout" | "error"; uri: string | null }
+  /** `pairing`: the code once WalletConnect has one; `extension`: pairing through the browser extension instead. */
+  | { at: "hashpack"; phase: "pairing" | "rejected" | "timeout" | "error"; pairing: Pairing | null; extension: boolean }
   | { at: "magic"; intent: MagicIntent; phase: "choose" | "working" | "failed" | "error" }
-  | { at: "confirm"; account: PendingLink; busy: boolean; failed: boolean }
+  | { at: "confirm"; account: PendingLink; phase: "ready" | "signing" | "checking" | "rejected" | "mismatch" | "failed" }
   | { at: "done" };
 
 /**
@@ -42,13 +44,16 @@ type Step =
  * (Underneath, a Magic sign-in returns the wallet that email already has, or
  * makes one; door 1 and door 2's Magic differ only in their words.)
  *
- * Either way the wallet signs the backend's one-time challenge, and the
- * player sees the account ID back and confirms it. Done once - after this the
- * player only signs when HBAR leaves the wallet.
+ * Either way the player sees the account ID the wallet answered with and
+ * confirms it; ONLY THEN is the backend's challenge issued, signed and
+ * verified, in one go (the backend dev, 2026-12-04: it expires quickly, and a
+ * new one sets an already verified link back to pending, so it's never asked
+ * for ahead of time). Done once - after this the player only signs when HBAR
+ * leaves the wallet.
  *
- * The wallets here are the MOCK (`lib/wallet/mock.ts`). The QR on a desktop is
- * a placeholder glyph: the real one is drawn from the pairing URI once the
- * HashPack connector is wired. FLAGGED.
+ * The wallets are `lib/wallet`'s: HashPack and Magic live, the mock ones in
+ * mock mode. Live without both keys (`WALLETS_READY`), the page says linking
+ * isn't on yet rather than failing at the first step.
  */
 export function ConnectFlow({ messages, locale }: { messages: Messages; locale: string }) {
   const t = messages.hedera.connect;
@@ -59,29 +64,31 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
   // A flow left part-way (Back) must not land on a later screen when its wallet answers.
   const run = useRef(0);
 
-  const verify = async (account: PendingLink, signature: string, live: () => boolean) => {
-    const pending = await verifyWalletLink(account, signature);
-    if (live()) setStep({ at: "confirm", account: pending, busy: false, failed: false });
-  };
+  // Each wallet's code loads while the player reads the step that leads to it, so pressing
+  // HashPack shows its code at once, and Magic's Google window opens on the press (a popup
+  // opened seconds later is blocked).
+  useEffect(() => {
+    if (!WALLETS_READY) return;
+    if (step.at === "provider") void walletFor("hashpack").prepare().catch(() => undefined);
+    if (step.at === "magic") void walletFor("magic").prepare().catch(() => undefined);
+  }, [step.at]);
 
-  const startHashpack = async () => {
+  if (!WALLETS_READY) return <Notice icon={Wallet} title={t.unavailable.title} body={t.unavailable.body} />;
+
+  const startHashpack = async (via?: "extension") => {
     const id = ++run.current;
     const live = () => run.current === id;
-    setStep({ at: "hashpack", phase: "pairing", uri: null });
-    const wallet = walletFor("hashpack");
+    setStep({ at: "hashpack", phase: "pairing", pairing: null, extension: via === "extension" });
     try {
-      const account = await wallet.connect({ onPairing: (uri) => live() && setStep({ at: "hashpack", phase: "pairing", uri }) });
-      if (!live()) return;
-      setStep({ at: "hashpack", phase: "signing", uri: null });
-      const challenge = await createLinkChallenge();
-      const signature = await wallet.signChallenge(account.accountId, challenge);
-      if (!live()) return;
-      setStep({ at: "hashpack", phase: "checking", uri: null });
-      await verify({ ...account, provider: "hashpack" }, signature, live);
+      const account = await walletFor("hashpack").connect({
+        via,
+        onPairing: (pairing) => live() && setStep({ at: "hashpack", phase: "pairing", pairing, extension: false }),
+      });
+      if (live()) setStep({ at: "confirm", account: { ...account, provider: "hashpack" }, phase: "ready" });
     } catch (e) {
       if (!live()) return;
       const reason = e instanceof WalletError ? e.reason : "failed";
-      setStep({ at: "hashpack", phase: reason === "rejected" ? "rejected" : reason === "timeout" ? "timeout" : "error", uri: null });
+      setStep({ at: "hashpack", phase: reason === "rejected" ? "rejected" : reason === "timeout" ? "timeout" : "error", pairing: null, extension: false });
     }
   };
 
@@ -89,33 +96,50 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
     const id = ++run.current;
     const live = () => run.current === id;
     setStep({ at: "magic", intent, phase: "working" });
-    const wallet = walletFor("magic");
     try {
-      const account = await wallet.connect({ method, email });
-      const challenge = await createLinkChallenge();
-      const signature = await wallet.signChallenge(account.accountId, challenge);
-      if (!live()) return;
-      await verify({ ...account, provider: "magic" }, signature, live);
+      const account = await walletFor("magic").connect({ method, email });
+      if (live()) setStep({ at: "confirm", account: { ...account, provider: "magic" }, phase: "ready" });
     } catch (e) {
-      if (live()) setStep({ at: "magic", intent, phase: e instanceof WalletError ? "failed" : "error" });
+      if (!live()) return;
+      // Closing Magic's own code or Google window is a "no": back to the form, nothing to report.
+      const reason = e instanceof WalletError ? e.reason : null;
+      setStep({ at: "magic", intent, phase: reason === "rejected" ? "choose" : reason ? "failed" : "error" });
     }
   };
 
+  /** "Yes, link it": the challenge is issued now, signed by the wallet, and verified. */
   const confirm = async (account: PendingLink) => {
-    setStep({ at: "confirm", account, busy: true, failed: false });
+    const id = ++run.current;
+    const at = (phase: Extract<Step, { at: "confirm" }>["phase"]) => {
+      if (run.current === id) setStep({ at: "confirm", account, phase });
+    };
+    at("signing");
     try {
-      await confirmWalletLink();
+      const challenge = await createLinkChallenge();
+      const signature = await walletFor(account.provider).signChallenge(account.accountId, challenge);
+      at("checking");
+      await linkWallet(account, signature);
       await refresh();
-      setStep({ at: "done" });
-    } catch {
-      setStep({ at: "confirm", account, busy: false, failed: true });
+      if (run.current === id) setStep({ at: "done" });
+    } catch (e) {
+      const reason = e instanceof WalletError ? e.reason : "failed";
+      at(reason === "rejected" ? "rejected" : reason === "mismatch" ? "mismatch" : "failed");
     }
   };
 
-  /** Leaves a step: anything its wallet was doing is dropped, and so is a challenge the backend issued. */
+  /**
+   * Leaves a step: anything its wallet was doing is dropped. Leaving a pairing
+   * ends it; leaving "is this your wallet?" signs out of that wallet, so the
+   * next try can pick another account.
+   */
   const leave = (to: Step) => {
     run.current++;
-    void cancelWalletLink();
+    if (step.at === "hashpack" || step.at === "confirm") {
+      const provider = step.at === "confirm" ? step.account.provider : "hashpack";
+      void walletFor(provider)
+        .disconnect()
+        .catch(() => undefined);
+    }
     setStep(to);
   };
   const restart = () => leave({ at: "choose" });
@@ -178,30 +202,42 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
 
   if (step.at === "hashpack") {
     const p = t.pairing;
+    const { pairing } = step;
     const stopped = step.phase === "rejected" || step.phase === "timeout" || step.phase === "error";
     return (
       <ArtPanel art="connect">
         {back}
         <h2 className="font-display text-menu-fg mt-6 text-[2rem] leading-none font-semibold tracking-[-0.03em] uppercase">{p.title}</h2>
         <div className="mt-8 flex flex-col gap-8 md:flex-row md:items-start md:gap-12">
-          {/* Desktop: the pairing code to scan. Phone: open HashPack on this phone. */}
+          {/* Desktop: the pairing code to scan (the glyph, faint, until WalletConnect has one).
+              Phone: WalletConnect's own sheet, which opens HashPack on this phone. */}
           <figure className="hidden shrink-0 md:block">
             <div aria-label={p.code} role="img" className="bg-menu-fg grid size-56 place-items-center rounded-lg">
-              <QrCode aria-hidden className={`text-ink size-44 ${step.phase === "pairing" ? "" : "opacity-25"}`} strokeWidth={1} />
+              {pairing ? (
+                <PairingCode uri={pairing.uri} className="text-ink size-52" />
+              ) : (
+                <QrCode aria-hidden className="text-ink size-44 opacity-25" strokeWidth={1} />
+              )}
             </div>
             <figcaption className={`${QUIET} mt-3 max-w-56`}>{p.scan}</figcaption>
           </figure>
           <div className="md:hidden">
             <p className="text-menu-fg/85 font-body text-body">{p.openBody}</p>
-            <button type="button" className={`${OUTLINE_BUTTON} mt-4`} disabled={step.phase !== "pairing"}>
+            <button type="button" onClick={() => pairing?.openWallet()} className={`${OUTLINE_BUTTON} mt-4`} disabled={!pairing}>
               {p.open}
             </button>
           </div>
 
           <div className="min-w-0 flex-1 md:pt-2">
-            {step.phase === "pairing" ? <Busy>{p.waiting}</Busy> : null}
-            {step.phase === "signing" ? <Busy>{p.signing}</Busy> : null}
-            {step.phase === "checking" ? <Busy>{p.checking}</Busy> : null}
+            {step.phase === "pairing" ? <Busy>{step.extension ? p.extensionWaiting : p.waiting}</Busy> : null}
+            {/* HashPack's extension in this browser: pair there instead of scanning. */}
+            {step.phase === "pairing" && pairing?.extension ? (
+              <div className="mt-5 hidden md:block">
+                <button type="button" onClick={() => void startHashpack("extension")} className={OUTLINE_BUTTON}>
+                  {p.extension}
+                </button>
+              </div>
+            ) : null}
             {stopped ? (
               <>
                 <Stopped>{step.phase === "rejected" ? p.rejected : step.phase === "timeout" ? p.timeout : messages.hedera.error}</Stopped>
@@ -240,6 +276,10 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
 
   if (step.at === "confirm") {
     const c = t.confirm;
+    const { phase } = step;
+    // Signing waits on the player in HashPack, so they may still start again; checking is the backend's.
+    const signing = phase === "signing";
+    const checking = phase === "checking";
     return (
       <ArtPanel art="connect">
         <h2 className="font-display text-menu-fg text-[2rem] leading-none font-semibold tracking-[-0.03em] uppercase">{c.title}</h2>
@@ -255,12 +295,16 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
           </div>
         </dl>
         <PublicNote messages={messages} className="mt-6 max-w-[36rem]" />
-        {step.failed ? <Stopped className="mt-6">{messages.hedera.error}</Stopped> : null}
+        {signing ? <Busy className="mt-6">{step.account.provider === "magic" ? c.linking : t.pairing.signing}</Busy> : null}
+        {checking ? <Busy className="mt-6">{t.pairing.checking}</Busy> : null}
+        {phase === "rejected" ? <Stopped className="mt-6">{t.pairing.rejected}</Stopped> : null}
+        {phase === "mismatch" ? <Stopped className="mt-6">{messages.hedera.mismatch.replace("{account}", step.account.accountId)}</Stopped> : null}
+        {phase === "failed" ? <Stopped className="mt-6">{messages.hedera.error}</Stopped> : null}
         <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-5">
-          <BracketButton onClick={() => void confirm(step.account)} disabled={step.busy} aria-busy={step.busy || undefined} className={CTA}>
+          <BracketButton onClick={() => void confirm(step.account)} disabled={signing || checking} aria-busy={signing || checking || undefined} className={CTA}>
             {c.yes}
           </BracketButton>
-          <button type="button" onClick={restart} disabled={step.busy} className={TEXT_LINK}>
+          <button type="button" onClick={restart} disabled={checking} className={TEXT_LINK}>
             {c.no}
           </button>
         </div>

@@ -66,7 +66,7 @@ export function TournamentFacts({
   }
   if (tournament.format) facts.push({ label: f.format, value: tournament.format });
   // Cash, HBAR or both, per tournament (the Hedera doc), only while the Hedera section is on.
-  const prize = HEDERA_ON ? getTournamentPrize(tournament.slug) : null;
+  const prize = HEDERA_ON ? getTournamentPrize(tournament) : null;
   if (prize) facts.push({ label: messages.hedera.tournament.label, value: messages.hedera.tournament.fact[prize.type] });
 
   return (
@@ -89,7 +89,7 @@ export function TournamentFacts({
         ))}
       </Scene>
       {/* Loaded only while the Hedera section is on (`components/hedera/lazy.tsx`). */}
-      {prize && prize.type !== "cash" ? <LazyTournamentHbarPrizes hbar={prize.hbar} messages={messages} locale={locale} /> : null}
+      {prize && prize.type !== "cash" && prize.hbar.length > 0 ? <LazyTournamentHbarPrizes hbar={prize.hbar} messages={messages} locale={locale} /> : null}
     </section>
   );
 }

@@ -12,6 +12,7 @@ import type { HederaArtKey } from "@/lib/hedera/art";
 import { formatFiat, formatHbar } from "@/lib/hedera/format";
 import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
+import { isRemoteImage } from "@/lib/utils/remote-image";
 import type { AssetRarity, HederaAsset } from "@/types/hedera";
 
 /*
@@ -169,6 +170,8 @@ export function AssetArt({
         src={asset.image}
         alt={asset.imageAlt}
         fill
+        // An admin's upload is a link to the backend's storage, which next.config doesn't list.
+        unoptimized={isRemoteImage(asset.image)}
         priority={priority}
         sizes={sizes}
         className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
@@ -212,9 +215,14 @@ export function AssetPrice({
       </div>
     );
   }
+  // No estimate from the backend: the price it's set in is the figure, and the checkout quotes the HBAR.
+  const hbar = estimateHbar(asset);
+  if (hbar === null) {
+    return <p className={cn("font-display text-menu-fg leading-none font-semibold", big)}>{formatFiat(asset.price, locale, messages)}</p>;
+  }
   return (
     <div>
-      <p className={cn("font-display text-menu-fg leading-none font-semibold", big)}>{formatHbar(estimateHbar(asset.price), messages)}</p>
+      <p className={cn("font-display text-menu-fg leading-none font-semibold", big)}>{formatHbar(hbar, messages)}</p>
       <p className={cn(QUIET, "mt-1.5")}>{t.approx.replace("{amount}", formatFiat(asset.price, locale, messages))}</p>
     </div>
   );

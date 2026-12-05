@@ -929,9 +929,18 @@
       "title": "TODO ig: BEYOND SERVICE GAME ACCOUNT",
       "body": "TODO ig: Connect your Beyond Service game account to sync your data. It's how we know this community account and your game account are the same player, so the Seeds you earn from playing reach you here.",
       "connect": "TODO ig: CONNECT GAME ACCOUNT",
+      "emailHint": "TODO ig: Your game account has to use {email}, the email you signed up with here.",
+      "notFound": "TODO ig: No game account uses {email} yet. Download Beyond Service, sign up in the game with {email}, then come back and tap I HAVE DOWNLOADED THE GAME.",
+      "download": "TODO ig: DOWNLOAD THE GAME",
+      "check": "TODO ig: I HAVE DOWNLOADED THE GAME",
+      "checking": "TODO ig: CHECKING…",
+      "stillNotFound": "TODO ig: Checked just now: nothing yet. Make sure you signed up in the game with {email}, this exact email.",
+      "unavailable": "TODO ig: We couldn't reach the game just now. Try again in a few minutes.",
+      "playInstead": "TODO ig: Signed up in the game with a different email? Connect with Google Play Games",
       "connected": "TODO ig: Connected as {id}",
       "disconnect": "TODO ig: Disconnect",
       "linked": "TODO ig: Game account connected",
+      "linkedAs": "TODO ig: Game account connected: {name}",
       "unlinked": "TODO ig: Game account disconnected",
       "cancelled": "TODO ig: Connecting your game account was cancelled.",
       "failed": "TODO ig: Couldn't connect your game account. Try again in a moment."
@@ -1126,6 +1135,7 @@
     "viewOnHashscan": "TODO ig: View on HashScan",
     "error": "TODO ig: Something went wrong. Try again in a moment.",
     "retry": "TODO ig: TRY AGAIN",
+    "mismatch": "TODO ig: Your wallet answered for a different account. Switch it to {account}, the one linked here, and try again.",
     "down": {
       "title": "TODO ig: HEDERA ISN'T ANSWERING",
       "body": "TODO ig: We can't reach Hedera right now, so balances and exclusives may be out of date. Your matches aren't affected. Try again in a few minutes."
@@ -1270,7 +1280,9 @@
         "open": "TODO ig: OPEN HASHPACK",
         "openBody": "TODO ig: Open HashPack on this phone and approve the connection.",
         "waiting": "TODO ig: Waiting for HashPack…",
-        "signing": "TODO ig: Approve the message in HashPack to prove the wallet is yours.",
+        "extension": "TODO ig: USE THE HASHPACK EXTENSION",
+        "extensionWaiting": "TODO ig: Approve the connection in the HashPack extension…",
+        "signing": "TODO ig: Approve the message in HashPack to prove the wallet is yours. It's a message, not a transaction: nothing is sent and it costs nothing.",
         "checking": "TODO ig: Signed. Checking it…",
         "rejected": "TODO ig: The message wasn't signed, so the wallet isn't linked. Try again when you're ready.",
         "timeout": "TODO ig: HashPack didn't answer in time. Check the app is open, then try again."
@@ -1299,7 +1311,8 @@
         "account": "TODO ig: Account ID",
         "wallet": "TODO ig: Wallet",
         "yes": "TODO ig: YES, LINK IT",
-        "no": "TODO ig: No, start again"
+        "no": "TODO ig: No, start again",
+        "linking": "TODO ig: Linking your wallet…"
       },
       "done": {
         "title": "TODO ig: WALLET LINKED",
@@ -1307,6 +1320,11 @@
         "claim": "TODO ig: CLAIM FREE EXCLUSIVES",
         "hub": "TODO ig: Go to your hub",
         "continue": "TODO ig: CONTINUE"
+      },
+      "otherWallet": "TODO ig: Hedera wallet",
+      "unavailable": {
+        "title": "TODO ig: WALLET LINKING ISN'T ON YET",
+        "body": "TODO ig: Linking a wallet from this site is coming soon. Check back shortly."
       }
     },
     "store": {
@@ -1329,6 +1347,10 @@
       "empty": {
         "title": "TODO ig: NOTHING HERE",
         "body": "TODO ig: No exclusives match those filters."
+      },
+      "signInToSee": {
+        "title": "TODO ig: SIGN IN TO SEE THE STORE",
+        "body": "TODO ig: The store shows what each player can buy and claim, so it opens once you're signed in."
       }
     },
     "asset": {
@@ -1345,7 +1367,8 @@
       "owned": "TODO ig: It's in your wallet and unlocked in the game.",
       "minting": "TODO ig: On its way to your wallet…",
       "soldOut": "TODO ig: Every one of this edition has been sold.",
-      "estimate": "TODO ig: Quoted in HBAR when you check out."
+      "estimate": "TODO ig: Quoted in HBAR when you check out.",
+      "missing": "TODO ig: This exclusive isn't on the store."
     },
     "exclusives": {
       "meta": {
@@ -1404,7 +1427,7 @@
       "awaiting": "TODO ig: Payment sent. Waiting for it to be confirmed…",
       "expired": {
         "title": "TODO ig: QUOTE EXPIRED",
-        "body": "TODO ig: HBAR's price moves, so a quote only holds for 10 minutes. Get a new one to carry on.",
+        "body": "TODO ig: HBAR's price moves, so a quote only holds for 30 minutes. Get a new one to carry on.",
         "cta": "TODO ig: GET A NEW QUOTE"
       },
       "underpaid": {
@@ -1418,7 +1441,9 @@
         "cta": "TODO ig: LINK A WALLET"
       },
       "unavailable": "TODO ig: This exclusive can't be bought right now.",
-      "nothing": "TODO ig: There's nothing to pay for here."
+      "nothing": "TODO ig: There's nothing to pay for here.",
+      "payByHand": "TODO ig: From your wallet app, send exactly {amount} to {account} with the memo {memo}. Without the memo we can't match the payment to this order.",
+      "watching": "TODO ig: Watching for your payment…"
     },
     "order": {
       "meta": {
@@ -1562,11 +1587,12 @@
       "paystack": "TODO ig: Card, bank or transfer",
       "paystackNote": "TODO ig: Through Paystack.",
       "hbar": "TODO ig: HBAR",
-      "hbarNote": "TODO ig: From your Hedera wallet. You'll get a quote that holds for 10 minutes.",
+      "hbarNote": "TODO ig: From your Hedera wallet. You'll get a quote that holds for 30 minutes.",
       "logoAlt": "Hedera",
       "discount": "TODO ig: {pct}% off when you pay in HBAR",
       "discountRow": "TODO ig: HBAR discount ({pct}%)",
-      "discountNote": "TODO ig: {pct}% off {amount} for paying in HBAR"
+      "discountNote": "TODO ig: {pct}% off {amount} for paying in HBAR",
+      "hbarNoteLive": "TODO ig: You'll finish on the HBAR payment page, paying from any Hedera wallet."
     },
     "tournament": {
       "label": "TODO ig: PRIZES",

@@ -5,14 +5,15 @@ import { useState } from "react";
 import { AssetArt, Busy, HashscanLink, Stopped } from "@/components/hedera/bits";
 import { BracketButton } from "@/components/ui/BracketButton";
 import { TornDialog } from "@/components/ui/TornDialog";
-import { useClaim, useHoldings, useRefreshHedera, useWalletLink } from "@/hooks/useHedera";
-import { requestClaim } from "@/lib/api/hedera";
+import { useClaim, useRefreshHedera, useWalletLink } from "@/hooks/useHedera";
+import { isAssociated, requestClaim } from "@/lib/api/hedera";
 import { walletName } from "@/lib/hedera/format";
 import type { Messages } from "@/lib/utils/messages";
 import { WalletError, walletFor } from "@/lib/wallet";
 import type { HederaAsset } from "@/types/hedera";
 
-type Phase = "intro" | "associate" | "associating" | "rejected" | "sending" | "failed";
+/** `rejected`, `mismatch`, `unassociated`: the approval stopped, and the player stays on it to try again. */
+type Phase = "intro" | "associate" | "associating" | "rejected" | "mismatch" | "unassociated" | "sending" | "failed";
 
 /**
  * Claiming a free exclusive (the doc's screen 10, flow C), on the paper sheet
@@ -33,7 +34,6 @@ export function ClaimDialog({
 }) {
   const t = messages.hedera.claim;
   const link = useWalletLink();
-  const holdings = useHoldings();
   const refresh = useRefreshHedera();
   const [phase, setPhase] = useState<Phase>("intro");
   const [claimId, setClaimId] = useState<string | null>(null);
@@ -58,15 +58,16 @@ export function ClaimDialog({
     }
   };
 
-  // Whether the wallet has the collection is the holdings' to say: a CLAIM pressed before they
-  // arrive waits for them, rather than asking for an approval the wallet already gave.
+  // Whether the wallet has the collection is the backend's to say (it reads the chain): asked when
+  // CLAIM is pressed, rather than asking for an approval the wallet already gave. When it can't
+  // say, a wallet made with automatic association (Magic) goes straight to the claim.
   const [checking, setChecking] = useState(false);
   const claim = async () => {
     if (!wallet || checking) return;
     setChecking(true);
-    const current = holdings.data ?? (await holdings.refetch()).data;
+    const known = asset.tokenId ? await isAssociated(asset.tokenId).catch(() => null) : null;
     setChecking(false);
-    const associated = current ? current.associated.includes(asset.tokenId) : wallet.autoAssociation;
+    const associated = known ?? wallet.autoAssociation;
     if (associated) void send();
     else setPhase("associate");
   };
@@ -78,7 +79,8 @@ export function ClaimDialog({
       await walletFor(wallet.provider).associate(wallet.accountId, asset.tokenId);
       await send();
     } catch (e) {
-      setPhase(e instanceof WalletError && e.reason === "rejected" ? "rejected" : "failed");
+      const reason = e instanceof WalletError ? e.reason : "failed";
+      setPhase(reason === "rejected" ? "rejected" : reason === "mismatch" ? "mismatch" : "unassociated");
     }
   };
 
@@ -116,7 +118,7 @@ export function ClaimDialog({
             </BracketButton>
           </div>
         </>
-      ) : phase === "associate" || phase === "associating" || phase === "rejected" ? (
+      ) : phase === "associate" || phase === "associating" || phase === "rejected" || phase === "mismatch" || phase === "unassociated" ? (
         <>
           <h2 className={`${title} mt-8`}>{t.associateTitle}</h2>
           <p className={body}>{t.associateBody.replace("{family}", messages.hedera.families[asset.family].toLowerCase()).replace("{wallet}", provider)}</p>
@@ -125,10 +127,12 @@ export function ClaimDialog({
               <Busy tone="light">{t.associating.replace("{wallet}", provider)}</Busy>
             ) : (
               <BracketButton tone="ink" field="light" onClick={() => void associate()} className="px-4.75 py-4.75 leading-none tracking-normal">
-                {phase === "rejected" ? messages.hedera.retry : t.associate.replace("{wallet}", provider.toUpperCase())}
+                {phase === "associate" ? t.associate.replace("{wallet}", provider.toUpperCase()) : messages.hedera.retry}
               </BracketButton>
             )}
             {phase === "rejected" ? <Stopped>{t.rejected}</Stopped> : null}
+            {phase === "mismatch" ? <Stopped>{messages.hedera.mismatch.replace("{account}", wallet?.accountId ?? "")}</Stopped> : null}
+            {phase === "unassociated" ? <Stopped>{messages.hedera.error}</Stopped> : null}
           </div>
         </>
       ) : (

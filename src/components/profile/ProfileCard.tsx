@@ -73,7 +73,7 @@ export function ProfileCard({
               <p className="text-menu-fg/85 font-body text-body mt-3 leading-none">
                 {profile.handle}
               </p>
-              {HEDERA_ON ? <ProfileWalletBadge messages={messages} locale={locale} /> : null}
+              {HEDERA_ON ? <ProfileWalletBadge messages={messages} locale={locale} linked={profile.walletLinked} /> : null}
             </div>
 
             <Link
@@ -149,7 +149,7 @@ export function ProfileCard({
 
       <ProfileInvite messages={messages} locale={locale} />
 
-      <PlayGamesPanel playGamesId={profile.playGamesId} messages={messages} />
+      <PlayGamesPanel playGamesId={profile.playGamesId} gameAccount={profile.gameAccount} email={profile.email} messages={messages} />
 
       {/* Support on the left, Log Out moved to the right (`new-updates/Player
           profile.png`, 2026-09-26). A stack on the phone, Log Out last. */}

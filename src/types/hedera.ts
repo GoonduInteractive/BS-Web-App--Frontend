@@ -1,8 +1,8 @@
 /**
  * The Hedera section's contracts, after Sophia's "Hedera on the Website (v2
- * Scope)" (2026-11-09): what the website backend and the Hedera service will
- * send. Served by the mock in `lib/api/hedera-mock.ts` until they exist; when
- * they do, the adapter maps their replies onto these and no screen changes.
+ * Scope)" (2026-11-09). Live, `lib/api/hedera-live.ts` maps the API's
+ * `/v1/hedera/*` replies onto these; in mock mode `lib/api/hedera-mock.ts`
+ * serves them. The screens only ever see these shapes.
  *
  * WHO OWNS WHAT (the doc's table): the asset catalogue is the game backend's,
  * the wallet link the website backend's, ownership, mints, payments and
@@ -40,6 +40,10 @@ export type HederaAsset = {
   saleEndsAt: string | null;
   /** Its HTS token (one collection per family). */
   tokenId: string;
+  /** Live: the backend's HBAR estimate for the price (the checkout quotes exactly). The mock works its own out. */
+  hbarEstimate?: number | null;
+  /** Live: this player has already claimed this free exclusive (it may still be on its way to the wallet). */
+  alreadyClaimed?: boolean;
 };
 
 /**
@@ -53,15 +57,24 @@ export type WalletProvider = "hashpack" | "magic";
 export type WalletLink = {
   /** Hedera account ID, `0.0.x`. Public on the network. */
   accountId: string;
-  /** Who holds the keys, and so who signs for this account: a payment, an approval. */
-  provider: WalletProvider;
+  /**
+   * Who holds the keys, and so who signs for this account: a payment, an
+   * approval. `other`: a wallet the backend linked that is neither (the API
+   * allows it); it signs through WalletConnect, as HashPack does.
+   */
+  provider: WalletProvider | "other";
   linkedAt: string;
   /** Magic wallets are made with automatic token association on. */
   autoAssociation: boolean;
 };
 
-/** An account the backend has verified and is waiting for the player to confirm. */
-export type PendingLink = Omit<WalletLink, "linkedAt">;
+/**
+ * The account a wallet answered with, waiting for the player to say it's
+ * theirs; the challenge is signed after that. `publicKey`: the key the wallet
+ * reports, which the backend needs for a fresh Magic account the Mirror Node
+ * doesn't know yet.
+ */
+export type PendingLink = Omit<WalletLink, "linkedAt"> & { publicKey?: string };
 
 export type ChainStatus = "minting" | "owned" | "failed";
 
@@ -142,11 +155,12 @@ export type HederaPrize = {
   id: string;
   /** The tournament as it was played: the prize page shows it whole, not just the receipt. */
   tournament: string;
-  tournamentSlug: string;
-  region: string;
-  startedAt: string;
-  endedAt: string;
-  players: number;
+  /** Null when the backend doesn't say which tournament page it was: no link is drawn. */
+  tournamentSlug: string | null;
+  region: string | null;
+  startedAt: string | null;
+  endedAt: string | null;
+  players: number | null;
   place: number;
   hbar: number;
   /** Above the identity-check threshold. */
@@ -174,6 +188,13 @@ export type HederaActivity = {
   /** Where the screen links: the order, the prize, or nothing. */
   href: { kind: "order" | "prize"; id: string } | null;
 };
+
+/**
+ * Whether the player can use the section right now. `needsGame`: the API
+ * answers every Hedera call with "No game profile linked" until the player
+ * connects their Beyond Service game account on the profile.
+ */
+export type HederaAccess = { up: boolean; needsGame: boolean };
 
 /** How a tournament pays, set per tournament by an admin. */
 export type TournamentPrizeType = "cash" | "hbar" | "both";

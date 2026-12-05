@@ -1,7 +1,9 @@
 import type {
   ClaimJob,
   ClaimStatus,
+  HederaAccess,
   HederaActivity,
+  HederaAsset,
   HederaHoldings,
   HederaOrder,
   HederaPrize,
@@ -65,7 +67,7 @@ const PAYOUT_MS = 15_000;
 const REVIEW_MS = 12_000;
 /** What the team says when it sends an identity check back (`?mock=idreject`). */
 const ID_REJECT_NOTE = "The photo of the ID is too blurry to read. Send it again with every corner in view.";
-const QUOTE_MS = 10 * 60_000;
+const QUOTE_MS = 30 * 60_000;
 const SHORT_QUOTE_MS = 20_000;
 /** What a wallet holds when it is linked: a HashPack user arrives with HBAR, a Magic wallet with a little. */
 const OPENING_BALANCE = { hashpack: 2_450.5, magic: 600 } as const;
@@ -106,7 +108,6 @@ type StoredOrder = {
 };
 type State = {
   link: WalletLink | null;
-  pending: PendingLink | null;
   challenge: string | null;
   balances: Record<string, number>;
   associated: Record<string, string[]>;
@@ -121,7 +122,6 @@ function fresh(): State {
   const now = new Date().toISOString();
   return {
     link: null,
-    pending: null,
     challenge: null,
     balances: {},
     associated: {},
@@ -227,9 +227,25 @@ const chainStatus = (s: ClaimStatus): OwnedAsset["status"] => (s === "confirmed"
 
 // ------------------------------------------------------------- the "endpoints"
 
-export async function serviceStatus(): Promise<{ up: boolean }> {
+/** The catalogue is fixed data: it reads the same on the server (at build) as in the browser. */
+export async function catalogue(): Promise<readonly HederaAsset[]> {
+  return MOCK_CATALOGUE;
+}
+
+export async function asset(assetId: string): Promise<HederaAsset | null> {
+  return MOCK_CATALOGUE.find((a) => a.id === assetId) ?? null;
+}
+
+/** The mock's player always has a game account; only `?mock=down` stops the section. */
+export async function access(): Promise<HederaAccess> {
   await latency();
-  return { up: scenario() !== "down" };
+  return { up: scenario() !== "down", needsGame: false };
+}
+
+/** Whether the linked wallet has associated a collection, as the chain would record it. */
+export async function associated(tokenId: string): Promise<boolean | null> {
+  const state = read();
+  return state.link ? (state.associated[state.link.accountId] ?? []).includes(tokenId) : null;
 }
 
 export async function walletLink(): Promise<WalletLink | null> {
@@ -249,37 +265,19 @@ export async function linkChallenge(): Promise<string> {
 /** The signature a mock wallet gives for a challenge; the backend checks it. */
 export const mockSignature = (challenge: string) => `sig:${challenge}`;
 
-export async function verifyLink(account: PendingLink, signature: string): Promise<PendingLink> {
+/** Verify: the signature must answer the challenge just issued; then the wallet is linked. */
+export async function link(account: PendingLink, signature: string): Promise<WalletLink> {
   await latency();
   up();
   const state = read();
   if (!state.challenge || signature !== mockSignature(state.challenge)) throw new ApiError(401, "The signature doesn't match the challenge");
-  state.pending = account;
+  const linked: WalletLink = { accountId: account.accountId, provider: account.provider, autoAssociation: account.autoAssociation, linkedAt: new Date().toISOString() };
+  state.link = linked;
   state.challenge = null;
+  state.balances[linked.accountId] ??= OPENING_BALANCE[linked.provider === "magic" ? "magic" : "hashpack"];
+  state.associated[linked.accountId] ??= linked.autoAssociation ? Object.values(MOCK_COLLECTIONS) : [];
   write(state);
-  return account;
-}
-
-export async function confirmLink(): Promise<WalletLink> {
-  await latency();
-  up();
-  const state = read();
-  if (!state.pending) throw new ApiError(409, "Nothing to confirm");
-  const link: WalletLink = { ...state.pending, linkedAt: new Date().toISOString() };
-  state.link = link;
-  state.pending = null;
-  state.balances[link.accountId] ??= OPENING_BALANCE[link.provider];
-  state.associated[link.accountId] ??= link.autoAssociation ? Object.values(MOCK_COLLECTIONS) : [];
-  write(state);
-  return link;
-}
-
-export async function cancelLink(): Promise<void> {
-  await latency();
-  const state = read();
-  state.pending = null;
-  state.challenge = null;
-  write(state);
+  return linked;
 }
 
 export async function unlink(): Promise<void> {

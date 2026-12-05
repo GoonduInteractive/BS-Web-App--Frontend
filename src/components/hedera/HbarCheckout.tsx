@@ -20,7 +20,8 @@ import { formatCountdown, formatFiat, formatHbar } from "@/lib/hedera/format";
 import { connectHref } from "@/lib/hedera/links";
 import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
-import { WalletError, walletFor } from "@/lib/wallet";
+import { isRemoteImage } from "@/lib/utils/remote-image";
+import { WalletError, walletFor, walletReady } from "@/lib/wallet";
 import type { HederaOrder, PaymentItem } from "@/types/hedera";
 
 /** A new HBAR order for an exclusive, or for a merch or comics order already placed. */
@@ -45,10 +46,15 @@ const again = (item: PaymentItem) => (item.kind === "asset" ? { assetId: item.as
  * HBAR checkout (the doc's screen 11, flow D). `?asset=` (an exclusive) or
  * `?order=` (a merch or comics order) makes a payment intent once and puts
  * its `?id=` in the address, so a reload shows the same quote. The quote
- * counts down from 10 minutes; the player approves one payment carrying the
+ * counts down from 30 minutes (what the API holds a quote for); the player approves one payment carrying the
  * order's memo; the gateway confirms it and the receipt takes over. States: no
  * wallet, quote live, quote expired, awaiting payment, confirmed, underpaid,
  * failed.
+ *
+ * LIVE, WHEN THE LINKED WALLET'S KEY ISN'T SET (`walletReady`), the player
+ * pays from their own wallet app: the amount, the treasury and the memo are
+ * all on the screen, and the receipt is read until the backend sees the
+ * payment arrive.
  */
 export function HbarCheckout({ messages, locale }: { messages: Messages; locale: Locale }) {
   const t = messages.hedera.checkout;
@@ -64,7 +70,7 @@ export function HbarCheckout({ messages, locale }: { messages: Messages; locale:
   const order = useHbarOrder(id);
   const now = useSeconds();
   const [problem, setProblem] = useState<"unavailable" | "error" | null>(null);
-  const [paying, setPaying] = useState<"idle" | "signing" | "rejected" | "failed">("idle");
+  const [paying, setPaying] = useState<"idle" | "signing" | "rejected" | "mismatch" | "failed">("idle");
   const started = useRef<string | null>(null);
 
   const open = (created: HederaOrder) => router.replace(`${pathname}?id=${encodeURIComponent(created.id)}`);
@@ -122,7 +128,8 @@ export function HbarCheckout({ messages, locale }: { messages: Messages; locale:
       setPaying("idle");
       await refresh();
     } catch (e) {
-      setPaying(e instanceof WalletError && e.reason === "rejected" ? "rejected" : "failed");
+      const reason = e instanceof WalletError ? e.reason : "failed";
+      setPaying(reason === "rejected" ? "rejected" : reason === "mismatch" ? "mismatch" : "failed");
     }
   };
 
@@ -171,7 +178,7 @@ export function HbarCheckout({ messages, locale }: { messages: Messages; locale:
         <h2 className={PANEL_TITLE}>{t.item}</h2>
         {o.item.kind === "asset" ? (
           <div className="relative mt-6 aspect-[4/5] w-full max-w-60 overflow-hidden rounded-lg bg-ash">
-            <Image src={o.item.image} alt="" aria-hidden fill sizes="240px" className="object-cover object-top" />
+            <Image src={o.item.image} alt="" aria-hidden fill sizes="240px" unoptimized={isRemoteImage(o.item.image)} className="object-cover object-top" />
           </div>
         ) : (
           // A merch order has no picture of its own: the stand-in art fills the slot (`lib/hedera/art.ts`).
@@ -219,6 +226,13 @@ export function HbarCheckout({ messages, locale }: { messages: Messages; locale:
         <div className="mt-8">
           {sent ? (
             <Busy>{t.awaiting}</Busy>
+          ) : !walletReady(link.data.provider) ? (
+            <>
+              <p className="text-menu-fg/85 font-body text-body max-w-[34rem]">
+                {t.payByHand.replace("{amount}", formatHbar(o.hbar, messages)).replace("{account}", o.payTo).replace("{memo}", o.memo)}
+              </p>
+              <Busy className="mt-5">{t.watching}</Busy>
+            </>
           ) : paying === "signing" ? (
             <Busy>{t.paying}</Busy>
           ) : (
@@ -232,6 +246,7 @@ export function HbarCheckout({ messages, locale }: { messages: Messages; locale:
               </div>
               <p className={`${QUIET} mt-4 max-w-[30rem]`}>{t.payNote}</p>
               {paying === "rejected" ? <Stopped className="mt-4">{t.rejected}</Stopped> : null}
+              {paying === "mismatch" ? <Stopped className="mt-4">{messages.hedera.mismatch.replace("{account}", link.data.accountId)}</Stopped> : null}
               {paying === "failed" || o.status === "failed" ? (
                 <div className="mt-4">
                   <Stopped>{t.failed}</Stopped>

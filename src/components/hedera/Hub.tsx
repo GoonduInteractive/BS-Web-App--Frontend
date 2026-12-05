@@ -11,8 +11,8 @@ import { CalabashHbar } from "@/components/hedera/CalabashHbar";
 import { OUTLINE_BUTTON, PANEL, PANEL_TITLE, QUIET, TEXT_LINK } from "@/components/hedera/styles";
 import {
   useCatalogue,
+  useHederaAccess,
   useHederaActivity,
-  useHederaStatus,
   useHoldings,
   usePrizes,
 } from "@/hooks/useHedera";
@@ -29,13 +29,13 @@ import type { Messages } from "@/lib/utils/messages";
  */
 export function Hub({ messages, locale }: { messages: Messages; locale: Locale }) {
   const t = messages.hedera.hub;
-  const status = useHederaStatus();
+  const access = useHederaAccess();
   const holdings = useHoldings();
   const catalogue = useCatalogue();
   const prizes = usePrizes();
   const activity = useHederaActivity();
 
-  const down = status.data?.up === false || holdings.isError;
+  const down = access.data?.up === false || holdings.isError;
   const { held, claimable } = splitExclusives(catalogue.data ?? [], holdings.data);
   const shelf = [...held.map((h) => h.asset), ...claimable].slice(0, 4);
   // The first prize waiting on the player: an identity check to send, or to send again.
@@ -52,7 +52,7 @@ export function Hub({ messages, locale }: { messages: Messages; locale: Locale }
             <button
               type="button"
               onClick={() => {
-                void status.refetch();
+                void access.refetch();
                 void holdings.refetch();
               }}
               className={OUTLINE_BUTTON}

@@ -1,13 +1,17 @@
 "use client";
 
-import { SearchX } from "lucide-react";
+import { LogIn, SearchX } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 import { useAuth } from "@/components/auth/AuthProvider";
 import { AssetCard } from "@/components/hedera/AssetCard";
+import { Notice } from "@/components/hedera/bits";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { useHoldings } from "@/hooks/useHedera";
+import { useCatalogue, useHoldings } from "@/hooks/useHedera";
 import { holdingOf } from "@/lib/hedera/exclusives";
+import { HEDERA_LIVE } from "@/lib/hedera/mode";
+import { authHref } from "@/lib/utils/auth-links";
 import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 import { ASSET_FAMILIES, ASSET_RARITIES, type AssetFamily, type AssetRarity, type HederaAsset } from "@/types/hedera";
@@ -17,15 +21,37 @@ import { ASSET_FAMILIES, ASSET_RARITIES, type AssetFamily, type AssetRarity, typ
  * family and rarity, HBAR first with the naira it's set in. Anyone can browse;
  * buying needs a sign-in and a wallet (the exclusive's own page says which).
  * Signed in with a wallet, what the player already holds says OWNED.
+ *
+ * LIVE THE SHELF IS ONE PLAYER'S: the API answers the store only to a
+ * signed-in player (each item says whether they already claimed it), so the
+ * page is built empty and the shelf is read here; signed out, it asks for a
+ * sign-in. The mock's shelf comes from the page, built ahead.
  */
-export function StoreView({ catalogue, messages, locale }: { catalogue: readonly HederaAsset[]; messages: Messages; locale: Locale }) {
+export function StoreView({ catalogue: built, messages, locale }: { catalogue: readonly HederaAsset[]; messages: Messages; locale: Locale }) {
   const t = messages.hedera;
   const { status } = useAuth();
+  const pathname = usePathname();
+  const live = useCatalogue();
   const holdings = useHoldings();
   const [family, setFamily] = useState<AssetFamily | null>(null);
   const [rarity, setRarity] = useState<AssetRarity | null>(null);
 
+  const catalogue = HEDERA_LIVE ? (live.data ?? []) : built;
   const shown = catalogue.filter((a) => (!family || a.family === family) && (!rarity || a.rarity === rarity));
+
+  if (HEDERA_LIVE && status === "signed-out") {
+    return (
+      <Notice
+        icon={LogIn}
+        title={t.store.signInToSee.title}
+        body={t.store.signInToSee.body}
+        cta={{ href: authHref(locale, "sign-in", pathname), label: messages.auth.signIn.submit }}
+      />
+    );
+  }
+  if (HEDERA_LIVE && !live.data) {
+    return live.isError ? <Notice icon={SearchX} title={t.store.title} body={t.error} /> : <div aria-busy className="h-64" />;
+  }
 
   return (
     <div>

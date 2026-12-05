@@ -28,7 +28,7 @@ import {
   type PlacedOrder,
   type ShippingDetails,
 } from "@/lib/api/store";
-import { HEDERA_ON } from "@/lib/hedera/mode";
+import { HEDERA_LIVE, HEDERA_ON } from "@/lib/hedera/mode";
 import { useHbarDiscount } from "@/hooks/useHbarDiscount";
 import { RedeemDialog } from "@/components/merch/RedeemDialog";
 import type { RewardTier } from "@/types/seeds";
@@ -178,6 +178,8 @@ export function CheckoutView({
   const [payError, setPayError] = useState<string | null>(null);
   // HBAR beside Paystack (the Hedera doc), only while the Hedera section is on.
   const [payWith, setPayWith] = useState<PayWith>("paystack");
+  // Live, HBAR is a payment rail like Paystack: the order says `hbar` and NOWPayments takes it.
+  const hbarGateway = HEDERA_LIVE && payWith === "hbar";
   const hbarDiscountPct = useHbarDiscount();
 
   // Online chapters ship nothing; only a garment or a printed comic needs a delivery method and address.
@@ -237,7 +239,7 @@ export function CheckoutView({
   const pay = useMutation({
     mutationFn: (orderId: string) => {
       const back = `${window.location.origin}/${locale}/merch/checkout?order=${encodeURIComponent(orderId)}`;
-      return payForOrder(orderId, back);
+      return payForOrder(orderId, back, hbarGateway ? "nowpayments" : undefined);
     },
     onSuccess: (url) => {
       setLeaving(true);
@@ -247,7 +249,7 @@ export function CheckoutView({
   });
 
   const place = useMutation({
-    mutationFn: placeOrder,
+    mutationFn: (input: Parameters<typeof placeOrder>[0]) => placeOrder({ ...input, paymentMethod: hbarGateway ? "hbar" : "paystack" }),
     onSuccess: (order, { discountCode }) => {
       writeUnpaid(order.id);
       // The code is spent with the order.
@@ -255,9 +257,9 @@ export function CheckoutView({
         void queries.invalidateQueries({ queryKey: MY_CODES });
         void queries.invalidateQueries({ queryKey: MY_SEEDS });
       }
-      // HBAR: the order is placed as ever, then paid on the Hedera checkout instead of Paystack.
-      // MOCK ONLY for now: the API never hears of the HBAR payment, so the order stays unpaid. FLAGGED.
-      if (HEDERA_ON && payWith === "hbar") {
+      // HBAR, mock: the order is placed as ever, then paid on the mock Hedera checkout. Live it is an
+      // HBAR order paid at the gateway (`hbarGateway`), the same way back as Paystack.
+      if (HEDERA_ON && !HEDERA_LIVE && payWith === "hbar") {
         clear();
         setLeaving(true);
         router.push(`/${locale}/hedera/checkout?order=${encodeURIComponent(order.id)}`);

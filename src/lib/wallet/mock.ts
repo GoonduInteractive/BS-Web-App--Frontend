@@ -18,9 +18,11 @@ export function mockWallet(provider: WalletProvider): WalletConnector {
   return {
     provider,
 
-    async connect({ onPairing }) {
+    async prepare() {},
+
+    async connect({ via, onPairing }) {
       if (hashpack) {
-        onPairing?.(`wc:mock${Date.now().toString(16)}@2?relay-protocol=irn&symKey=mock`);
+        if (via !== "extension") onPairing?.({ uri: `wc:mock${Date.now().toString(16)}@2?relay-protocol=irn&symKey=mock`, extension: false, openWallet: () => {} });
         await wait(3_000);
         if (scenario() === "timeout") throw new WalletError("timeout");
         return { accountId: account("0.0.4817"), autoAssociation: false };
@@ -48,5 +50,7 @@ export function mockWallet(provider: WalletProvider): WalletConnector {
       if (scenario() === "rejected") throw new WalletError("rejected");
       return recordPayment(accountId, memo, hbar);
     },
+
+    async disconnect() {},
   };
 }

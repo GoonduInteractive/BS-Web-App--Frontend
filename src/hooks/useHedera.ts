@@ -5,15 +5,17 @@ import { useCallback } from "react";
 
 import { useAuth } from "@/components/auth/AuthProvider";
 import {
+  getAsset,
   getCatalogue,
   getClaim,
   getHbarOrder,
+  getHederaAccess,
   getHederaActivity,
-  getHederaStatus,
   getHoldings,
   getPrizes,
   getWalletLink,
 } from "@/lib/api/hedera";
+import { HEDERA_LIVE } from "@/lib/hedera/mode";
 
 /**
  * The Hedera section's reads, in the browser, as the signed-in player. Idle
@@ -23,7 +25,8 @@ import {
 export const HEDERA_KEYS = {
   all: ["hedera"] as const,
   catalogue: ["hedera", "catalogue"] as const,
-  status: ["hedera", "status"] as const,
+  asset: (id: string) => ["hedera", "asset", id] as const,
+  access: ["hedera", "access"] as const,
   link: ["hedera", "link"] as const,
   holdings: ["hedera", "holdings"] as const,
   claim: (id: string) => ["hedera", "claim", id] as const,
@@ -32,21 +35,41 @@ export const HEDERA_KEYS = {
   activity: ["hedera", "activity"] as const,
 };
 
+/**
+ * How often something moving is read again. The mock moves in seconds and is
+ * free to ask; live, every read is a call to the API (and some to the Mirror
+ * Node behind it), so no faster than every 4 seconds.
+ */
+const pace = (ms: number) => (HEDERA_LIVE ? Math.max(ms, 4_000) : ms);
+
 function useSignedIn() {
   return useAuth().status === "signed-in";
 }
 
-/** The game store's exclusives (public), for screens that are read in the browser. */
+/**
+ * The game store's exclusives, for screens that are read in the browser.
+ * Live, the store is one player's (the API refuses anyone signed out), so it
+ * waits for a sign-in; the mock's is public.
+ */
 export function useCatalogue() {
-  return useQuery({ queryKey: HEDERA_KEYS.catalogue, queryFn: getCatalogue, staleTime: 5 * 60_000 });
+  const signedIn = useSignedIn();
+  return useQuery({ queryKey: HEDERA_KEYS.catalogue, queryFn: getCatalogue, enabled: !HEDERA_LIVE || signedIn, staleTime: 5 * 60_000 });
 }
 
-export function useHederaStatus() {
-  return useQuery({ queryKey: HEDERA_KEYS.status, queryFn: getHederaStatus, enabled: useSignedIn(), staleTime: 30_000 });
+/** One exclusive, read in the browser (live: its page can't be built ahead, the store being one player's). */
+export function useAsset(assetId: string) {
+  const signedIn = useSignedIn();
+  return useQuery({ queryKey: HEDERA_KEYS.asset(assetId), queryFn: () => getAsset(assetId), enabled: signedIn, staleTime: 60_000 });
 }
 
-export function useWalletLink() {
-  return useQuery({ queryKey: HEDERA_KEYS.link, queryFn: getWalletLink, enabled: useSignedIn() });
+/** Whether the section can be used now: the service up, and (live) a game account linked. */
+export function useHederaAccess() {
+  return useQuery({ queryKey: HEDERA_KEYS.access, queryFn: getHederaAccess, enabled: useSignedIn(), staleTime: 30_000 });
+}
+
+/** `enabled: false` when the answer is known another way (the profile's badge, live). */
+export function useWalletLink({ enabled = true }: { enabled?: boolean } = {}) {
+  return useQuery({ queryKey: HEDERA_KEYS.link, queryFn: getWalletLink, enabled: useSignedIn() && enabled });
 }
 
 /** What the linked wallet holds. Idle without a linked wallet. */
@@ -57,7 +80,7 @@ export function useHoldings() {
     queryFn: getHoldings,
     enabled: !!link.data,
     retry: false,
-    refetchInterval: (q) => (q.state.data?.assets.some((a) => a.status === "minting") ? 1_500 : false),
+    refetchInterval: (q) => (q.state.data?.assets.some((a) => a.status === "minting") ? pace(1_500) : false),
   });
 }
 
@@ -66,7 +89,7 @@ export function useClaim(id: string | null) {
     queryKey: HEDERA_KEYS.claim(id ?? ""),
     queryFn: () => getClaim(id ?? ""),
     enabled: !!id,
-    refetchInterval: (q) => (q.state.data && (q.state.data.status === "queued" || q.state.data.status === "submitted") ? 1_000 : false),
+    refetchInterval: (q) => (q.state.data && (q.state.data.status === "queued" || q.state.data.status === "submitted") ? pace(1_000) : false),
   });
 }
 
@@ -85,8 +108,9 @@ export function useHbarOrder(id: string | null) {
         o.mint === "queued" ||
         o.mint === "submitted" ||
         o.refund?.status === "pending";
-      // Awaiting payment, nothing sent yet: once a second, so the expiry turns over on time.
-      return moving ? 1_200 : o.status === "awaiting" ? 1_000 : false;
+      // Awaiting payment, nothing sent yet: the mock asks once a second, so the expiry turns over on
+      // time; live the countdown runs in the page and the API is asked whether the payment arrived.
+      return moving ? pace(1_200) : o.status === "awaiting" ? pace(1_000) : false;
     },
   });
 }
@@ -97,7 +121,8 @@ export function usePrizes() {
     queryFn: getPrizes,
     enabled: useSignedIn(),
     // Watched while something moves on its own: an identity check being reviewed, a payout being approved.
-    refetchInterval: (q) => (q.state.data?.some((p) => p.status === "pending" || p.status === "reviewing") ? 3_000 : false),
+    refetchInterval: (q) =>
+      q.state.data?.some((p) => p.status === "pending" || p.status === "reviewing") ? (HEDERA_LIVE ? 30_000 : 3_000) : false,
   });
 }
 

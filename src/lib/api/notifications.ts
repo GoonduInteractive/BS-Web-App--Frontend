@@ -1,6 +1,9 @@
 import { z } from "zod";
 
-import { HEDERA_ON } from "@/lib/hedera/mode";
+import { HEDERA_MODE } from "@/lib/hedera/mode";
+
+/** The mock's Hedera notices are merged into the bell; live they are the API's own rows. */
+const HEDERA_MOCK_NOTICES = HEDERA_MODE === "mock";
 import type { PlayerNotification } from "@/types/seeds";
 
 import { authedRequest } from "./session";
@@ -56,12 +59,12 @@ export async function getMyNotifications(): Promise<{ items: readonly PlayerNoti
 }
 
 export async function markNotificationRead(id: string): Promise<void> {
-  if (HEDERA_ON && id.startsWith(HEDERA_PREFIX)) return (await import("./hedera")).readHederaNotices([id]);
+  if (HEDERA_MOCK_NOTICES && id.startsWith(HEDERA_PREFIX)) return (await import("./hedera")).readHederaNotices([id]);
   await authedRequest("PATCH", `/v1/notifications/${encodeURIComponent(id)}/read`, z.unknown());
 }
 
 export async function markAllNotificationsRead(): Promise<void> {
-  if (HEDERA_ON) {
+  if (HEDERA_MOCK_NOTICES) {
     const hedera = await import("./hedera");
     await hedera.readHederaNotices((await hedera.getHederaNotices()).map((n) => n.id));
   }
@@ -69,7 +72,7 @@ export async function markAllNotificationsRead(): Promise<void> {
 }
 
 /**
- * WHILE THE HEDERA SECTION RUNS ON MOCK DATA, its notifications (an identity
+ * WHILE THE HEDERA SECTION RUNS ON MOCK DATA (not live), its notifications (an identity
  * check asked for, sent back or confirmed; a prize sent) come from the mock
  * and are merged in here, so the bell shows the KYC flow (the team,
  * 2026-11-23). Live they are ordinary API rows and this goes. Imported only
@@ -78,7 +81,7 @@ export async function markAllNotificationsRead(): Promise<void> {
 const HEDERA_PREFIX = "hedera-";
 
 async function hederaNotices(): Promise<PlayerNotification[]> {
-  if (!HEDERA_ON) return [];
+  if (!HEDERA_MOCK_NOTICES) return [];
   try {
     return await (await import("./hedera")).getHederaNotices();
   } catch {

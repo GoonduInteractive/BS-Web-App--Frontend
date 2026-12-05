@@ -1,6 +1,7 @@
-import { HEDERA_NETWORK } from "@/lib/hedera/mode";
+import { HEDERA_LIVE, HEDERA_NETWORK } from "@/lib/hedera/mode";
 import type {
   ClaimJob,
+  HederaAccess,
   HederaActivity,
   HederaAsset,
   HederaHoldings,
@@ -13,110 +14,133 @@ import type {
   WalletLink,
 } from "@/types/hedera";
 import type { PlayerNotification } from "@/types/seeds";
+import type { Tournament } from "@/types/tournament";
 
-import * as mock from "./hedera-mock";
-import { MOCK_CATALOGUE, MOCK_HBAR_PRIZES, mockPrizeType, quoteHbar } from "./hedera-mock-data";
+import { MOCK_HBAR_PRIZES, mockPrizeType, quoteHbar } from "./hedera-mock-data";
 
 /**
- * The Hedera section's data: the calls the doc's "Calls between systems" gives
- * the website, through the website backend (which talks to the Hedera
- * service). NONE OF THESE ENDPOINTS EXISTS YET: every function is served by
- * the mock (`hedera-mock.ts`) and only runs while the section is on
- * (`lib/hedera/mode.ts`). Each one names what it will become; the paths are
- * placeholders for Tobi to settle, and swapping one in changes this file only.
+ * The Hedera section's data, the one door the screens use. Live
+ * (`NEXT_PUBLIC_HEDERA_MODE=live`) every call goes to the website backend's
+ * `/v1/hedera/*` through `hedera-live.ts`; in mock mode to the in-browser mock
+ * (`hedera-mock.ts`). The mode is inlined at build, so a live bundle carries
+ * no mock backend and a mock bundle no live one.
  *
- * The catalogue is the game backend's and public, so it can be read on the
- * server at build; everything else is one player's and read in the browser.
+ * Live, everything is one player's, the store included (the API has no
+ * anonymous store), and read in the browser.
  */
 
-// ------------------------------------------------------------------ public
+/** What either back end answers. Each module is checked against it. */
+type Backend = {
+  catalogue(): Promise<readonly HederaAsset[]>;
+  asset(assetId: string): Promise<HederaAsset | null>;
+  access(): Promise<HederaAccess>;
+  walletLink(): Promise<WalletLink | null>;
+  linkChallenge(): Promise<string>;
+  link(account: PendingLink, signature: string): Promise<WalletLink>;
+  unlink(): Promise<void>;
+  holdings(): Promise<HederaHoldings>;
+  associated(tokenId: string): Promise<boolean | null>;
+  requestClaim(assetId: string): Promise<ClaimJob>;
+  claim(claimId: string): Promise<ClaimJob>;
+  createOrder(item: PaymentItem, fiat: HederaOrder["fiat"]): Promise<HederaOrder>;
+  order(orderId: string): Promise<HederaOrder>;
+  prizes(): Promise<HederaPrize[]>;
+  submitIdentity(prizeId: string, check: IdentityCheck): Promise<HederaPrize>;
+  activity(): Promise<HederaActivity[]>;
+  notices(): Promise<PlayerNotification[]>;
+  readNotices(ids: readonly string[]): Promise<void>;
+  hbarDiscountPct(): Promise<number>;
+};
 
-/** GET /v1/hedera/store - the game store's exclusives (the game backend's catalogue). */
-export async function getCatalogue(): Promise<readonly HederaAsset[]> {
-  return MOCK_CATALOGUE;
-}
+const backend = (): Promise<Backend> => (HEDERA_LIVE ? import("./hedera-live") : import("./hedera-mock"));
 
-/** GET /v1/hedera/store/{assetId} */
-export async function getAsset(assetId: string): Promise<HederaAsset | null> {
-  return MOCK_CATALOGUE.find((a) => a.id === assetId) ?? null;
-}
+// ------------------------------------------------------------------ the store
 
-/** The store's HBAR figure for a price: an estimate on the shelf, a quote that expires at checkout. */
-export const estimateHbar = quoteHbar;
+/** GET /v1/hedera/store - the game store's exclusives, for sale and free to claim. Live: [] on the server. */
+export const getCatalogue = async (): Promise<readonly HederaAsset[]> => (await backend()).catalogue();
+
+/** GET /v1/hedera/store/{asset_id}. Live: null on the server. */
+export const getAsset = async (assetId: string): Promise<HederaAsset | null> => (await backend()).asset(assetId);
+
+/** The store's HBAR figure for a price: the backend's estimate live, worked out from the mock rate otherwise. */
+export const estimateHbar = (asset: HederaAsset): number | null =>
+  asset.hbarEstimate !== undefined ? asset.hbarEstimate : asset.price ? quoteHbar(asset.price) : null;
 
 /**
- * A tournament's prize: cash, HBAR or both, with HBAR per place (the doc: set
- * per tournament by an admin). The tournament endpoints don't carry it yet.
+ * A tournament's prize: cash, HBAR or both, with HBAR per place. It comes
+ * with the tournament (`prize_paid_in`, `payout_hbar`, since 2026-12-05).
+ * When the API doesn't say: none live, and in the mock the made-up one, so
+ * the mock tournaments still show every kind.
  */
-export function getTournamentPrize(slug: string): { type: TournamentPrizeType; hbar: readonly number[] } {
-  const type = mockPrizeType(slug);
+export function getTournamentPrize(tournament: Tournament): { type: TournamentPrizeType; hbar: readonly number[] } | null {
+  if (tournament.prize) return tournament.prize;
+  if (HEDERA_LIVE) return null;
+  const type = mockPrizeType(tournament.slug);
   return { type, hbar: type === "cash" ? [] : MOCK_HBAR_PRIZES };
 }
 
 // ----------------------------------------------------- the signed-in player
 
-/** GET /v1/hedera/status - whether the Hedera service answers (the hub's "service down" state). */
-export const getHederaStatus = (): Promise<{ up: boolean }> => mock.serviceStatus();
+/** GET /v1/hedera/hub - whether the section can be used: up, and the player has a game account. */
+export const getHederaAccess = async (): Promise<HederaAccess> => (await backend()).access();
 
-/** GET /v1/player/wallet - the linked wallet, from the community account. Null when none. */
-export const getWalletLink = (): Promise<WalletLink | null> => mock.walletLink();
+/** GET /v1/hedera/wallet - the linked wallet. Null when none. */
+export const getWalletLink = async (): Promise<WalletLink | null> => (await backend()).walletLink();
 
-/** POST /v1/player/wallet/challenge - a single-use challenge for the wallet to sign. */
-export const createLinkChallenge = (): Promise<string> => mock.linkChallenge();
+/**
+ * POST /v1/hedera/wallet/challenge - the message for the wallet to sign. Asked
+ * for only once the player has said "this is my wallet", and signed at once:
+ * it expires quickly, and a new one sets an already verified link back to
+ * pending (the backend dev, 2026-12-04).
+ */
+export const createLinkChallenge = async (): Promise<string> => (await backend()).linkChallenge();
 
-/** POST /v1/player/wallet/verify - the signed challenge; the account comes back to be confirmed. */
-export const verifyWalletLink = (account: PendingLink, signature: string): Promise<PendingLink> => mock.verifyLink(account, signature);
+/** POST /v1/hedera/wallet/verify - the signed challenge: the wallet is linked. */
+export const linkWallet = async (account: PendingLink, signature: string): Promise<WalletLink> => (await backend()).link(account, signature);
 
-/** POST /v1/player/wallet/confirm - the player said "this is my wallet": the link is stored. */
-export const confirmWalletLink = (): Promise<WalletLink> => mock.confirmLink();
+/** DELETE /v1/hedera/wallet - unlink. Exclusives stay in the wallet they were sent to. */
+export const unlinkWallet = async (): Promise<void> => (await backend()).unlink();
 
-/** DELETE /v1/player/wallet/pending - the player said "not my wallet". */
-export const cancelWalletLink = (): Promise<void> => mock.cancelLink();
+/** GET /v1/hedera/wallet + /exclusives - HBAR and exclusives in the linked wallet. */
+export const getHoldings = async (): Promise<HederaHoldings> => (await backend()).holdings();
 
-/** DELETE /v1/player/wallet - unlink. Exclusives stay in the wallet they were sent to. */
-export const unlinkWallet = (): Promise<void> => mock.unlink();
+/** GET /v1/hedera/wallet/association/{token_id} - null when the answer can't be read. */
+export const isAssociated = async (tokenId: string): Promise<boolean | null> => (await backend()).associated(tokenId);
 
-/** GET /v1/hedera/holdings - HBAR and exclusives in the linked wallet (Mirror Node, cached). */
-export const getHoldings = (): Promise<HederaHoldings> => mock.holdings();
+/** POST /v1/hedera/claims - claim a free exclusive. */
+export const requestClaim = async (assetId: string): Promise<ClaimJob> => (await backend()).requestClaim(assetId);
 
-/** POST /v1/hedera/claims - claim a free exclusive; it joins the mint queue. */
-export const requestClaim = (assetId: string): Promise<ClaimJob> => mock.requestClaim(assetId);
+/** Where a claim stands. Live, it's known by its exclusive: confirmed once it's in the wallet. */
+export const getClaim = async (claimId: string): Promise<ClaimJob> => (await backend()).claim(claimId);
 
-/** GET /v1/hedera/claims/{id} */
-export const getClaim = (claimId: string): Promise<ClaimJob> => mock.claim(claimId);
+/** POST /v1/hedera/store/checkout - the exact HBAR quote, the treasury to pay and the memo. */
+export const createHbarOrder = async (item: PaymentItem, fiat: HederaOrder["fiat"]): Promise<HederaOrder> =>
+  (await backend()).createOrder(item, fiat);
 
-/** POST /v1/hedera/orders - a payment intent: the HBAR quote, its expiry and the memo to pay with. */
-export const createHbarOrder = (item: PaymentItem, fiat: HederaOrder["fiat"]): Promise<HederaOrder> => mock.createOrder(item, fiat);
+/** GET /v1/hedera/orders/{order_id} - polled while the payment is awaited and the NFT mints. */
+export const getHbarOrder = async (orderId: string): Promise<HederaOrder> => (await backend()).order(orderId);
 
-/** GET /v1/hedera/orders/{id} - polled while the payment is awaited and the NFT mints. */
-export const getHbarOrder = (orderId: string): Promise<HederaOrder> => mock.order(orderId);
+/** GET /v1/hedera/prizes (+ each /prizes/{payout_id}) - the player's HBAR tournament prizes. */
+export const getPrizes = async (): Promise<HederaPrize[]> => (await backend()).prizes();
 
-/** GET /v1/hedera/prizes - the player's HBAR tournament prizes. */
-export const getPrizes = (): Promise<HederaPrize[]> => mock.prizes();
-
-/** POST /v1/hedera/prizes/{id}/identity - the identity check, above the threshold. */
-export const submitPrizeIdentity = (prizeId: string, check: IdentityCheck): Promise<HederaPrize> => mock.submitIdentity(prizeId, check);
+/** POST /v1/hedera/prizes/{payout_id}/identity - the identity check, above the threshold. */
+export const submitPrizeIdentity = async (prizeId: string, check: IdentityCheck): Promise<HederaPrize> =>
+  (await backend()).submitIdentity(prizeId, check);
 
 /** GET /v1/hedera/activity - purchases, claims, payouts and refunds. */
-export const getHederaActivity = (): Promise<HederaActivity[]> => mock.activity();
+export const getHederaActivity = async (): Promise<HederaActivity[]> => (await backend()).activity();
 
 /**
- * The player's Hedera notifications. Live, these are ordinary rows in
- * `GET /v1/notifications`, written by the backend when a prize needs an
- * identity check, when the team sends one back or confirms it, and when a
- * prize is sent, each with an email too (the team, 2026-11-23). In the mock
- * they are merged into the bell by `lib/api/notifications.ts`.
+ * The player's Hedera notifications in the bell: the mock's, merged in by
+ * `lib/api/notifications.ts`. Live they are ordinary rows in
+ * `GET /v1/notifications`, so this is empty.
  */
-export const getHederaNotices = (): Promise<PlayerNotification[]> => mock.notices();
+export const getHederaNotices = async (): Promise<PlayerNotification[]> => (await backend()).notices();
 
-/** Marks mock Hedera notifications read (live: `PATCH /v1/notifications/{id}/read`). */
-export const readHederaNotices = (ids: readonly string[]): Promise<void> => mock.readNotices(ids);
+export const readHederaNotices = async (ids: readonly string[]): Promise<void> => (await backend()).readNotices(ids);
 
-/**
- * GET /v1/hedera/config - the HBAR checkout discount in percent: what the
- * admin sets on Treasury (2.5% to start). 0 offers none.
- */
-export const getHbarDiscountPct = (): Promise<number> => mock.hbarDiscountPct();
+/** The HBAR checkout discount for merch and comics orders, in percent. 0 offers none. */
+export const getHbarDiscountPct = async (): Promise<number> => (await backend()).hbarDiscountPct();
 
 // ------------------------------------------------------------------ links
 

@@ -8,6 +8,7 @@ import { CALABASH_ID } from "@/components/calabash/id";
 import { SeedsFlag } from "@/components/hedera/SeedsFlag";
 import { nextRewardAt } from "@/components/merch/PointsPanel";
 import { hbarDiscountOff } from "@/hooks/useHbarDiscount";
+import { HEDERA_LIVE } from "@/lib/hedera/mode";
 import { SupportNote } from "@/components/ui/SupportNote";
 import { formatPrice } from "@/lib/utils/price";
 import type { Locale } from "@/lib/utils/locales";
@@ -331,7 +332,11 @@ export function CheckoutSummary({
                       ) : null}
                     </span>
                     <span className="font-body text-body-sm mt-2 block leading-snug">
-                      {option === "paystack" ? messages.hedera.payWith.paystackNote : messages.hedera.payWith.hbarNote}
+                      {option === "paystack"
+                        ? messages.hedera.payWith.paystackNote
+                        : HEDERA_LIVE
+                          ? messages.hedera.payWith.hbarNoteLive
+                          : messages.hedera.payWith.hbarNote}
                     </span>
                     {option === "hbar" && hbarDiscountPct > 0 ? (
                       <span className="font-body text-body-sm mt-1.5 block leading-snug font-semibold">

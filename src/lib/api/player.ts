@@ -37,6 +37,11 @@ const apiProfile = z.object({
   // The player's referral code (spec of 2026-11-20): the same value as the username, set at sign-up.
   referral_code: z.string().nullish(),
   game_player_id: z.string().nullish(),
+  // The game account matched by email (spec of 2026-12-05): drives I HAVE DOWNLOADED THE GAME.
+  game_account_status: z.enum(["linked", "not_found", "never_checked"]).nullish(),
+  game_username: z.string().nullish(),
+  // Drives the profile's "Wallet linked" badge (spec of 2026-12-04).
+  has_linked_wallet: z.boolean().nullish(),
   avatar_url: z.string().nullish(),
   level: z.number().nullish(),
   region: z.object({ name: z.string(), slug: z.string() }).nullish(),
@@ -110,6 +115,12 @@ export async function getMyProfile(): Promise<PlayerProfile> {
     gamePoints: p.game_points,
     seeds: p.seeds ?? { calabash: 0, legacy: 0, pending: 0 },
     playGamesId: p.game_player_id ?? null,
+    gameAccount: {
+      status: p.game_player_id || p.game_account_status === "linked" ? "linked" : p.game_account_status === "not_found" ? "notFound" : "unchecked",
+      username: p.game_username || null,
+    },
+    email: p.email,
+    ...(typeof p.has_linked_wallet === "boolean" && { walletLinked: p.has_linked_wallet }),
     standings: standings(p.tournament_rankings),
     firstName: first,
     lastName: last,
@@ -188,6 +199,21 @@ export async function linkPlayAccount(authCode: string): Promise<{ playGamesId: 
     { auth_code: authCode },
   );
   return { playGamesId: linked.game_player_id, name: linked.display_name };
+}
+
+/**
+ * POST /v1/player/game-account/sync - I HAVE DOWNLOADED THE GAME. The API
+ * looks the player's email up on the game server; when a game account has
+ * appeared since sign-up, it links it, and their Hedera records move to it.
+ * `unavailable`: the game server didn't answer, try later.
+ */
+export async function syncGameAccount(): Promise<{ status: "linked" | "notFound" | "unavailable"; username: string | null }> {
+  const r = await authedRequest(
+    "POST",
+    "/v1/player/game-account/sync",
+    z.object({ status: z.enum(["linked", "not_found", "unavailable"]), game_player_id: z.string().nullish(), username: z.string().nullish() }),
+  );
+  return { status: r.status === "not_found" ? "notFound" : r.status, username: r.username || null };
 }
 
 export async function unlinkPlayAccount(): Promise<void> {

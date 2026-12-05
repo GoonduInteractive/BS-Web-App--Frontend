@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { SiteFooter } from "@/components/chrome/SiteFooter";
 import { HederaArt } from "@/components/hedera/HederaArt";
+import { HederaGate } from "@/components/hedera/HederaGate";
 import { HederaNav } from "@/components/hedera/HederaNav";
 import { Chip } from "@/components/ui/Chip";
 import type { HederaArtKey } from "@/lib/hedera/art";
@@ -77,7 +78,11 @@ export function HederaFrame({
           ) : null}
         </div>
 
-        <div className="mt-10 md:mt-12">{children}</div>
+        <div className="mt-10 md:mt-12">
+          <HederaGate messages={messages} locale={locale}>
+            {children}
+          </HederaGate>
+        </div>
       </div>
 
       <SiteFooter messages={messages} locale={locale} />

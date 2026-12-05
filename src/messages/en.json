@@ -929,9 +929,18 @@
       "title": "BEYOND SERVICE GAME ACCOUNT",
       "body": "Connect your Beyond Service game account to sync your data. It's how we know this community account and your game account are the same player, so the Seeds you earn from playing reach you here.",
       "connect": "CONNECT GAME ACCOUNT",
+      "emailHint": "Your game account has to use {email}, the email you signed up with here.",
+      "notFound": "No game account uses {email} yet. Download Beyond Service, sign up in the game with {email}, then come back and tap I HAVE DOWNLOADED THE GAME.",
+      "download": "DOWNLOAD THE GAME",
+      "check": "I HAVE DOWNLOADED THE GAME",
+      "checking": "CHECKING…",
+      "stillNotFound": "Checked just now: nothing yet. Make sure you signed up in the game with {email}, this exact email.",
+      "unavailable": "We couldn't reach the game just now. Try again in a few minutes.",
+      "playInstead": "Signed up in the game with a different email? Connect with Google Play Games",
       "connected": "Connected as {id}",
       "disconnect": "Disconnect",
       "linked": "Game account connected",
+      "linkedAs": "Game account connected: {name}",
       "unlinked": "Game account disconnected",
       "cancelled": "Connecting your game account was cancelled.",
       "failed": "Couldn't connect your game account. Try again in a moment."
@@ -1126,6 +1135,7 @@
     "viewOnHashscan": "View on HashScan",
     "error": "Something went wrong. Try again in a moment.",
     "retry": "TRY AGAIN",
+    "mismatch": "Your wallet answered for a different account. Switch it to {account}, the one linked here, and try again.",
     "down": {
       "title": "HEDERA ISN'T ANSWERING",
       "body": "We can't reach Hedera right now, so balances and exclusives may be out of date. Your matches aren't affected. Try again in a few minutes."
@@ -1270,7 +1280,9 @@
         "open": "OPEN HASHPACK",
         "openBody": "Open HashPack on this phone and approve the connection.",
         "waiting": "Waiting for HashPack…",
-        "signing": "Approve the message in HashPack to prove the wallet is yours.",
+        "extension": "USE THE HASHPACK EXTENSION",
+        "extensionWaiting": "Approve the connection in the HashPack extension…",
+        "signing": "Approve the message in HashPack to prove the wallet is yours. It's a message, not a transaction: nothing is sent and it costs nothing.",
         "checking": "Signed. Checking it…",
         "rejected": "The message wasn't signed, so the wallet isn't linked. Try again when you're ready.",
         "timeout": "HashPack didn't answer in time. Check the app is open, then try again."
@@ -1299,7 +1311,8 @@
         "account": "Account ID",
         "wallet": "Wallet",
         "yes": "YES, LINK IT",
-        "no": "No, start again"
+        "no": "No, start again",
+        "linking": "Linking your wallet…"
       },
       "done": {
         "title": "WALLET LINKED",
@@ -1307,6 +1320,11 @@
         "claim": "CLAIM FREE EXCLUSIVES",
         "hub": "Go to your hub",
         "continue": "CONTINUE"
+      },
+      "otherWallet": "Hedera wallet",
+      "unavailable": {
+        "title": "WALLET LINKING ISN'T ON YET",
+        "body": "Linking a wallet from this site is coming soon. Check back shortly."
       }
     },
     "store": {
@@ -1329,6 +1347,10 @@
       "empty": {
         "title": "NOTHING HERE",
         "body": "No exclusives match those filters."
+      },
+      "signInToSee": {
+        "title": "SIGN IN TO SEE THE STORE",
+        "body": "The store shows what each player can buy and claim, so it opens once you're signed in."
       }
     },
     "asset": {
@@ -1345,7 +1367,8 @@
       "owned": "It's in your wallet and unlocked in the game.",
       "minting": "On its way to your wallet…",
       "soldOut": "Every one of this edition has been sold.",
-      "estimate": "Quoted in HBAR when you check out."
+      "estimate": "Quoted in HBAR when you check out.",
+      "missing": "This exclusive isn't on the store."
     },
     "exclusives": {
       "meta": {
@@ -1404,7 +1427,7 @@
       "awaiting": "Payment sent. Waiting for it to be confirmed…",
       "expired": {
         "title": "QUOTE EXPIRED",
-        "body": "HBAR's price moves, so a quote only holds for 10 minutes. Get a new one to carry on.",
+        "body": "HBAR's price moves, so a quote only holds for 30 minutes. Get a new one to carry on.",
         "cta": "GET A NEW QUOTE"
       },
       "underpaid": {
@@ -1418,7 +1441,9 @@
         "cta": "LINK A WALLET"
       },
       "unavailable": "This exclusive can't be bought right now.",
-      "nothing": "There's nothing to pay for here."
+      "nothing": "There's nothing to pay for here.",
+      "payByHand": "From your wallet app, send exactly {amount} to {account} with the memo {memo}. Without the memo we can't match the payment to this order.",
+      "watching": "Watching for your payment…"
     },
     "order": {
       "meta": {
@@ -1562,11 +1587,12 @@
       "paystack": "Card, bank or transfer",
       "paystackNote": "Through Paystack.",
       "hbar": "HBAR",
-      "hbarNote": "From your Hedera wallet. You'll get a quote that holds for 10 minutes.",
+      "hbarNote": "From your Hedera wallet. You'll get a quote that holds for 30 minutes.",
       "logoAlt": "Hedera",
       "discount": "{pct}% off when you pay in HBAR",
       "discountRow": "HBAR discount ({pct}%)",
-      "discountNote": "{pct}% off {amount} for paying in HBAR"
+      "discountNote": "{pct}% off {amount} for paying in HBAR",
+      "hbarNoteLive": "You'll finish on the HBAR payment page, paying from any Hedera wallet."
     },
     "tournament": {
       "label": "PRIZES",

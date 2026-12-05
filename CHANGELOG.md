@@ -13,8 +13,50 @@ blockers live in local working notes and are deliberately not repeated here.
 
 ## [Unreleased]
 
+### Added
+
+- The Hedera section can run on the real Hedera service (`NEXT_PUBLIC_HEDERA_MODE=live`): the game
+  store, an exclusive's page, My Exclusives, claims, HBAR checkout and receipts, prizes and the
+  identity check, activity and the linked wallet all come from the API. The preview on sample data
+  is still there (`NEXT_PUBLIC_HEDERA_MODE=mock`).
+- On the live service, a player who hasn't connected their Beyond Service game account is shown how
+  to connect it, instead of empty Hedera pages.
+- On the live service, the game store asks visitors to sign in: it shows each player what they
+  can buy and claim.
+- On the live service, an HBAR checkout shows exactly what to send, where, and with which memo,
+  and moves on by itself once the payment arrives.
+- On the live service, paying for a merch or comics order in HBAR goes to the HBAR payment page,
+  the same way card payments go to Paystack.
+- On the live service, the profile's Wallet linked badge shows for every player with a linked
+  wallet, whether or not their game account is connected yet.
+- On the live service, an HBAR checkout opened again, on any device, keeps its countdown and where
+  to pay. A payment that came in short says so; one that arrived after its quote ran out shows as
+  received while the team settles it, instead of asking for a new quote.
+- On the live service, players link real wallets once the wallet keys are set
+  (`NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID`, `NEXT_PUBLIC_MAGIC_PUBLISHABLE_KEY`). HashPack pairs by
+  scanning a code, through the HashPack browser extension, or by opening the app on a phone. Magic
+  creates or opens a wallet from an emailed code or a Google account.
+- On the live service, approving a collection and paying for an HBAR checkout happen in the
+  player's own wallet. Without the wallet keys, HBAR checkout still shows the details to pay by
+  hand.
+- The profile's game account panel checks whether a Beyond Service game account uses the email
+  the player signed up with here. When none does, it says to download the game and sign up in it
+  with that same email, then tap I HAVE DOWNLOADED THE GAME to check again. Connecting with Google
+  Play Games stays, for a game account made with a different email.
+- On the live service, a tournament's page shows how it pays (cash, HBAR or both) and the HBAR
+  for each place, as the tournament was set up.
+
 ### Changed
 
+- On the live service, the Hedera pages open for every signed-in player. A game account no
+  longer has to be connected first.
+- HBAR quotes now hold for 30 minutes, as the Hedera service holds them.
+- Linking a wallet asks "Is this your wallet?" first, as soon as the wallet answers with its
+  account, and only then asks the wallet to sign. Signing in HashPack is labelled as a message,
+  not a transaction: nothing is sent and it costs nothing.
+- If approving a collection doesn't go through, the claim stays on the approval step with Try
+  Again, instead of going on to claim without it. A wallet that answers for a different account
+  than the linked one is named as the problem.
 - In the Hedera preview, the first card on Link a Wallet is now only for players with no wallet:
   create one with your email, through Magic. Players who already have a wallet use I Have a
   Hedera Wallet, which asks again whether it's HashPack or Magic.
@@ -344,6 +386,8 @@ blockers live in local working notes and are deliberately not repeated here.
 
 ### Fixed
 
+- Game store pictures uploaded through the admin load, instead of stopping the page with an
+  error.
 - A long title on a news cover with the torn band no longer runs over the author line. The
   title now shrinks to fit the band's height as well as its width.
 - The profile's Tournament Rankings lists every tournament a player is in, not just one. Running

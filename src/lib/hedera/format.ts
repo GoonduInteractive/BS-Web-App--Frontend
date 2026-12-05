@@ -1,7 +1,7 @@
 import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 import { formatPrice } from "@/lib/utils/price";
-import type { FiatPrice, WalletProvider } from "@/types/hedera";
+import type { FiatPrice, WalletLink } from "@/types/hedera";
 
 /** "1,234.5 HBAR": two places at most, grouped as the rest of the site groups numbers. */
 export function formatHbar(amount: number, messages: Messages): string {
@@ -16,9 +16,9 @@ export function formatFiat(price: FiatPrice, locale: Locale, messages: Messages)
   return messages.hedera.usd.replace("{amount}", grouped);
 }
 
-/** "HashPack" or "Magic": a linked wallet's provider, by name. */
-export function walletName(provider: WalletProvider, messages: Messages): string {
-  return messages.hedera.connect.providers[provider].name;
+/** "HashPack" or "Magic": a linked wallet's provider, by name; any other wallet the backend linked, generically. */
+export function walletName(provider: WalletLink["provider"], messages: Messages): string {
+  return provider === "other" ? messages.hedera.connect.otherWallet : messages.hedera.connect.providers[provider].name;
 }
 
 /** "18 Nov 2026". */

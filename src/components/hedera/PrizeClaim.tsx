@@ -134,10 +134,13 @@ function Steps({ status, messages }: { status: PrizeStatus; messages: Messages }
 
 function TournamentDetails({ prize, messages, locale }: { prize: HederaPrize; messages: Messages; locale: Locale }) {
   const d = messages.hedera.prize.details;
+  // Live, the backend may leave a fact out: a dash, as the Calabash shows a figure it doesn't have.
+  const none = "—";
+  const played = [prize.startedAt, prize.endedAt].filter((at): at is string => !!at).map(formatDay).join(" – ") || none;
   const facts: [string, string][] = [
-    [d.region, prize.region],
-    [d.played, `${formatDay(prize.startedAt)} – ${formatDay(prize.endedAt)}`],
-    [d.players, String(prize.players)],
+    [d.region, prize.region ?? none],
+    [d.played, played],
+    [d.players, prize.players === null ? none : String(prize.players)],
     [d.place, messages.hedera.prize.place.replace("{n}", String(prize.place))],
     [d.prize, formatHbar(prize.hbar, messages)],
   ];
@@ -150,10 +153,12 @@ function TournamentDetails({ prize, messages, locale }: { prize: HederaPrize; me
           <p className="font-display text-menu-fg mt-5 text-[2rem] leading-none font-semibold tracking-[-0.03em] uppercase">{prize.tournament}</p>
         </div>
         {/* To the tournament itself: its bracket, its rules, how it played out (the human, 2026-11-23). */}
-        <Link href={`/${locale}/competition/${prize.tournamentSlug}`} className={`${OUTLINE_BUTTON} group`}>
-          {d.view}
-          <ArrowRight aria-hidden className="ease-gate size-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0" strokeWidth={1.75} />
-        </Link>
+        {prize.tournamentSlug ? (
+          <Link href={`/${locale}/competition/${prize.tournamentSlug}`} className={`${OUTLINE_BUTTON} group`}>
+            {d.view}
+            <ArrowRight aria-hidden className="ease-gate size-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0" strokeWidth={1.75} />
+          </Link>
+        ) : null}
       </div>
       <dl className="mt-7 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         {facts.map(([label, value]) => (
