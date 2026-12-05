@@ -388,6 +388,9 @@ blockers live in local working notes and are deliberately not repeated here.
 
 ### Fixed
 
+- Create Account, Edit Profile and the Competition page's Regional Leagues list the live
+  service's own regions. Before, sign-up offered regions the live service didn't have, so every
+  new account was refused with "Provided region does not exist".
 - New players can create an account again. Create Account asks for a region once more (Lagos,
   Abuja and the rest); starting everyone in Global was refused by the service. Global is no longer
   offered at sign-up.

@@ -15,14 +15,23 @@ import { apiGet } from "./client";
  *
  * The backend's order is kept (it sorts by name). Read on the server: at build,
  * and again whenever the Competition page revalidates.
+ *
+ * READ FROM `/v1/regions/active`, NOT `/v1/regions` (2026-12-05). On
+ * production `/v1/regions` answered with the DEVELOPMENT backend's regions and
+ * ids (likely a cache shared between the two), so Create Account sent ids the
+ * production database doesn't have and every sign-up got 404 "Provided region
+ * does not exist". `/v1/regions/active` reads the right database: the same
+ * regions the admin's Regions page lists, with the player counts the map uses.
  */
 const apiRegion = z.object({ id: z.string(), name: z.string(), slug: z.string() });
+
+const REGIONS_PATH = "/v1/regions/active";
 
 /** The slug of the backend's "every region" region. */
 export const GLOBAL_REGION = "global";
 
 export async function getActiveRegions(): Promise<readonly ActiveRegion[]> {
-  const regions = await apiGet("/v1/regions", z.array(apiRegion));
+  const regions = await apiGet(REGIONS_PATH, z.array(apiRegion));
   return regions.filter((r) => r.slug !== GLOBAL_REGION).map((r) => ({ slug: r.slug, name: r.name }));
 }
 
@@ -33,12 +42,11 @@ export async function getActiveRegions(): Promise<readonly ActiveRegion[]> {
 export type SignUpRegion = { id: string; slug: string; name: string };
 
 /**
- * The regions a player can be in, Global last. Edit Profile offers them all;
- * Create Account leaves Global out, because `/v1/auth/create` refuses it
- * (2026-12-05).
+ * The regions a player can be in, Global last (if the backend has one).
+ * Edit Profile offers them all; Create Account leaves Global out.
  */
 export async function getSignUpRegions(): Promise<readonly SignUpRegion[]> {
-  const regions = await apiGet("/v1/regions", z.array(apiRegion));
+  const regions = await apiGet(REGIONS_PATH, z.array(apiRegion));
   const place = regions.filter((r) => r.slug !== GLOBAL_REGION);
   const global = regions.filter((r) => r.slug === GLOBAL_REGION);
   return [...place, ...global].map((r) => ({ id: r.id, slug: r.slug, name: r.name }));
