@@ -388,6 +388,11 @@ blockers live in local working notes and are deliberately not repeated here.
 
 ### Fixed
 
+- A deploy no longer fails when the game service is down while the site builds. The pages that
+  show its data (store, comics, competition, community, sign-up, Edit Profile) are then made when
+  first visited instead, and show live data as soon as the service is back.
+- While the game service is down, a comic or product page shows an error instead of "not found",
+  so the page works again once the service is back.
 - Create Account, Edit Profile and the Competition page's Regional Leagues list the live
   service's own regions. Before, sign-up offered regions the live service didn't have, so every
   new account was refused with "Provided region does not exist".

@@ -5,6 +5,7 @@ import { HiddenSection } from "@/components/chrome/HiddenSection";
 import { AssetDetail } from "@/components/hedera/AssetDetail";
 import { HederaFrame } from "@/components/hedera/HederaFrame";
 import { LiveAsset } from "@/components/hedera/LiveAsset";
+import { pathsOrNone } from "@/lib/api/build";
 import { getAsset, getCatalogue } from "@/lib/api/hedera";
 import { HEDERA_LIVE } from "@/lib/hedera/mode";
 import { isHidden } from "@/lib/hidden-sections";
@@ -19,7 +20,7 @@ import { getMessages } from "@/lib/utils/messages";
  * frame and `LiveAsset` reads it in the browser.
  */
 export async function generateStaticParams() {
-  const catalogue = await getCatalogue();
+  const catalogue = await pathsOrNone("hedera/store/[assetId]", getCatalogue);
   return LOCALES.flatMap((locale) => catalogue.map((a) => ({ locale, assetId: a.id })));
 }
 

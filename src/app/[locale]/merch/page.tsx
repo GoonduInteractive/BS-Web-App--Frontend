@@ -12,6 +12,7 @@ import { ProductCard } from "@/components/merch/ProductCard";
 import { StoreAside } from "@/components/merch/StoreAside";
 import { StoreHero } from "@/components/merch/StoreHero";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { orOnRequest } from "@/lib/api/build";
 import { getComics, getFeaturedProduct, getListing } from "@/lib/api/merch";
 import { HEDERA_ON } from "@/lib/hedera/mode";
 import { isHidden } from "@/lib/hidden-sections";
@@ -60,7 +61,9 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   // Not public yet - the Coming Soon page stands in. See `lib/hidden-sections.ts`.
   if (isHidden("merch")) return <HiddenSection section="merch" locale={locale} messages={messages} />;
 
-  const [featured, listing, comics] = await Promise.all([getFeaturedProduct(), getListing(), getComics()]);
+  const [featured, listing, comics] = await orOnRequest("merch", () =>
+    Promise.all([getFeaturedProduct(), getListing(), getComics()]),
+  );
 
   // Nothing on sale - or the API closed to anyone not signed in -
   // the store says COMING SOON, as the Hall of Ascension does. No frame draws it.

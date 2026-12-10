@@ -1,5 +1,6 @@
 import { TournamentCard } from "@/components/competition/TournamentCard";
 import { Reveal } from "@/components/motion/Reveal";
+import { orOnRequest } from "@/lib/api/build";
 import { getActiveTournaments } from "@/lib/api/tournaments";
 import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
@@ -11,7 +12,7 @@ export async function ActiveTournaments({
   messages: Messages;
   locale: Locale;
 }) {
-  const tournaments = await getActiveTournaments(locale);
+  const tournaments = await orOnRequest("competition (active tournaments)", () => getActiveTournaments(locale));
   const t = messages.competition.active;
   // Nothing beside the featured one: the section has nothing to browse.
   if (!tournaments.length) return null;

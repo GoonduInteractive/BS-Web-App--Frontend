@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { HiddenSection } from "@/components/chrome/HiddenSection";
 import { SiteFooter } from "@/components/chrome/SiteFooter";
 import { CheckoutView } from "@/components/merch/CheckoutView";
+import { orOnRequest } from "@/lib/api/build";
 import { getCountries, getStates } from "@/lib/api/geo";
 import { getComics, getProducts } from "@/lib/api/merch";
 import { getLgasByState } from "@/lib/api/shipping";
@@ -56,13 +57,9 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   // Not public yet - the Coming Soon page stands in. See `lib/hidden-sections.ts`.
   if (isHidden("merch")) return <HiddenSection section="merch" locale={locale} messages={messages} />;
 
-  const [products, comics, countries, states, lgasByState] = await Promise.all([
-    getProducts(),
-    getComics(),
-    getCountries(),
-    getStates("ng"),
-    getLgasByState(),
-  ]);
+  const [products, comics, countries, states, lgasByState] = await orOnRequest("merch/checkout", () =>
+    Promise.all([getProducts(), getComics(), getCountries(), getStates("ng"), getLgasByState()]),
+  );
 
   return (
     <main>

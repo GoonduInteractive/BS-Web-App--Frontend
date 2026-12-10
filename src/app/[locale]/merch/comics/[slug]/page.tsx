@@ -5,7 +5,8 @@ import { HiddenSection } from "@/components/chrome/HiddenSection";
 import { SiteFooter } from "@/components/chrome/SiteFooter";
 import { CartButton } from "@/components/merch/CartButton";
 import { ComicDetail } from "@/components/merch/ComicDetail";
-import { getComic, getComics, getRelatedComics } from "@/lib/api/merch";
+import { pathsOrNone } from "@/lib/api/build";
+import { getComic, getComics, getRelatedComics, nullIfMissing } from "@/lib/api/merch";
 import { isHidden } from "@/lib/hidden-sections";
 import { LOCALES, isLocale } from "@/lib/utils/locales";
 import { getMessages } from "@/lib/utils/messages";
@@ -19,7 +20,7 @@ import { pageMetadata } from "@/lib/seo";
 export const revalidate = 3600;
 
 export async function generateStaticParams() {
-  const comics = await getComics();
+  const comics = await pathsOrNone("merch/comics/[slug]", getComics);
   return LOCALES.flatMap((locale) => comics.map((c) => ({ locale, slug: c.slug })));
 }
 
@@ -31,7 +32,7 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   if (!isLocale(locale)) return {};
   const messages = getMessages(locale);
-  const issue = await getComic(slug).catch(() => null);
+  const issue = await getComic(slug).catch(nullIfMissing);
   if (!issue) return {};
   const copy = issue.copy;
   return pageMetadata({
@@ -50,7 +51,7 @@ export default async function Page({
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
 
-  const issue = await getComic(slug).catch(() => null);
+  const issue = await getComic(slug).catch(nullIfMissing);
   if (!issue) notFound();
 
   const messages = getMessages(locale);

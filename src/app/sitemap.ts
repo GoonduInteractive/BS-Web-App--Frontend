@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { orOnRequest } from "@/lib/api/build";
 import { getCatalogue } from "@/lib/api/hedera";
 import { getComics, getProducts } from "@/lib/api/merch";
 import { getCharacters } from "@/lib/api/characters";
@@ -23,7 +24,7 @@ import { DEFAULT_LOCALE, LOCALES } from "@/lib/utils/locales";
  * they are the Coming Soon page for now, and `noindex`).
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [articles, characters, products, comics, tournaments, exclusives] = await Promise.all([
+  const [articles, characters, products, comics, tournaments, exclusives] = await orOnRequest("sitemap", () => Promise.all([
     // An entry exists when its English file does; the path is the same in both locales.
     getArticles(DEFAULT_LOCALE),
     getCharacters(DEFAULT_LOCALE),
@@ -31,7 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getComics(),
     getTournamentSlugs(),
     getCatalogue(),
-  ]);
+  ]));
 
   const paths: { path: string; priority: number; lastModified?: string }[] = [
     { path: "/", priority: 1 },

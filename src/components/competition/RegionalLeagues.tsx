@@ -2,11 +2,12 @@ import Image from "next/image";
 
 import { Reveal } from "@/components/motion/Reveal";
 import { BracketButton } from "@/components/ui/BracketButton";
+import { orOnRequest } from "@/lib/api/build";
 import { getActiveRegions } from "@/lib/api/regions";
 import type { Messages } from "@/lib/utils/messages";
 
 export async function RegionalLeagues({ messages }: { messages: Messages }) {
-  const regions = await getActiveRegions();
+  const regions = await orOnRequest("competition (regional leagues)", getActiveRegions);
   const t = messages.competition.regional;
 
   return (

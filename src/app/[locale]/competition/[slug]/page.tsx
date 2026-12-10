@@ -10,6 +10,7 @@ import { TournamentHero } from "@/components/competition/TournamentHero";
 import { TournamentProgress } from "@/components/competition/TournamentProgress";
 import { TournamentRules } from "@/components/competition/TournamentRules";
 import { JsonLd } from "@/components/chrome/JsonLd";
+import { pathsOrNone } from "@/lib/api/build";
 import { getTournament, getTournamentSlugs } from "@/lib/api/tournaments";
 import { isHidden } from "@/lib/hidden-sections";
 import { isLocale, LOCALES } from "@/lib/utils/locales";
@@ -37,7 +38,7 @@ import { localePath, pageMetadata, SITE_URL } from "@/lib/seo";
 export const revalidate = 300;
 
 export async function generateStaticParams() {
-  const slugs = await getTournamentSlugs();
+  const slugs = await pathsOrNone("competition/[slug]", getTournamentSlugs);
   return LOCALES.flatMap((locale) => slugs.map((slug) => ({ locale, slug })));
 }
 

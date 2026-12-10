@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { AuthCard } from "@/components/auth/AuthCard";
 import { SignUpForm } from "@/components/auth/SignUpForm";
+import { orOnRequest } from "@/lib/api/build";
 import { getSignUpRegions } from "@/lib/api/regions";
 import { pageMetadata, SITE_NAME } from "@/lib/seo";
 import { LOCALES, isLocale } from "@/lib/utils/locales";
@@ -31,7 +32,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const messages = getMessages(locale);
-  const regions = await getSignUpRegions();
+  const regions = await orOnRequest("sign-up", getSignUpRegions);
 
   return (
     <AuthCard messages={messages} locale={locale} title={messages.auth.signUp.title} offset="high" titleGap="sm:mt-8">

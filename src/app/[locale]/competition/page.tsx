@@ -14,6 +14,7 @@ import { RegionalLeagues } from "@/components/competition/RegionalLeagues";
 import { SiteFooter } from "@/components/chrome/SiteFooter";
 import { GateCurtain } from "@/components/gates/GateCurtain";
 import { GatePage, gateMetadata, gatePreview } from "@/components/gates/GatePage";
+import { orOnRequest } from "@/lib/api/build";
 import { getLeaderboard } from "@/lib/api/leaderboard";
 import { getGate, nextGate } from "@/lib/gates";
 import { isHidden } from "@/lib/hidden-sections";
@@ -68,7 +69,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   // getGate("characters") in place of nextGate(...).
   const next = nextGate(getGate("competition"));
   const nextCopy = messages.gates[next.id];
-  const board = await getLeaderboard();
+  const board = await orOnRequest("competition (leaderboard)", getLeaderboard);
 
   return (
     <GatePage id="competition" params={params}>
