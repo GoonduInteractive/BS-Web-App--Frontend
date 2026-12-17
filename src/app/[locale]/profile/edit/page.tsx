@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { RequireAuth } from "@/components/auth/RequireAuth";
 import { SiteFooter } from "@/components/chrome/SiteFooter";
 import { EditProfileForm } from "@/components/profile/EditProfileForm";
+import { orOnRequest } from "@/lib/api/build";
 import { getPlayerRegions } from "@/lib/api/regions";
 import { LOCALES, isLocale } from "@/lib/utils/locales";
 import { getMessages } from "@/lib/utils/messages";
@@ -33,7 +34,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   if (!isLocale(locale)) notFound();
 
   const messages = getMessages(locale);
-  const regions = await getPlayerRegions();
+  const regions = await orOnRequest("profile/edit", getPlayerRegions);
 
   return (
     <main className="bg-roster min-h-dvh">

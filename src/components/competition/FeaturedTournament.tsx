@@ -4,6 +4,7 @@ import { FeaturedCard } from "@/components/competition/FeaturedCard";
 import { TrialIntro } from "@/components/competition/TrialIntro";
 import { Reveal } from "@/components/motion/Reveal";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { orOnRequest } from "@/lib/api/build";
 import { getFeaturedTournament } from "@/lib/api/tournaments";
 import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
@@ -36,7 +37,7 @@ export async function FeaturedTournament({
   messages: Messages;
   locale: Locale;
 }) {
-  const tournament = await getFeaturedTournament(locale);
+  const tournament = await orOnRequest("competition (featured)", () => getFeaturedTournament(locale));
 
   return (
     <section>

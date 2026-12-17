@@ -7,7 +7,8 @@ import { CartButton } from "@/components/merch/CartButton";
 import { ProductCard } from "@/components/merch/ProductCard";
 import { ProductDetail } from "@/components/merch/ProductDetail";
 import { JsonLd } from "@/components/chrome/JsonLd";
-import { getProducts, getProduct, getRelated } from "@/lib/api/merch";
+import { pathsOrNone } from "@/lib/api/build";
+import { getProducts, getProduct, getRelated, nullIfMissing } from "@/lib/api/merch";
 import { isHidden } from "@/lib/hidden-sections";
 import { LOCALES, isLocale } from "@/lib/utils/locales";
 import { getMessages } from "@/lib/utils/messages";
@@ -26,7 +27,7 @@ export const revalidate = 3600;
  * Fully static: every locale x slug is enumerated at build time.
  */
 export async function generateStaticParams() {
-  const products = await getProducts();
+  const products = await pathsOrNone("merch/[slug]", getProducts);
   return LOCALES.flatMap((locale) => products.map((p) => ({ locale, slug: p.slug })));
 }
 
@@ -65,7 +66,7 @@ export default async function Page({
 
   // The adapter throws a typed MerchNotFoundError for an unknown slug; a bad URL
   // is a 404 rather than a crash.
-  const product = await getProduct(slug).catch(() => null);
+  const product = await getProduct(slug).catch(nullIfMissing);
   if (!product) notFound();
   // Not public yet - the Coming Soon page stands in. See `lib/hidden-sections.ts`.
   if (isHidden("merch")) return <HiddenSection section="merch" locale={locale} messages={messages} />;

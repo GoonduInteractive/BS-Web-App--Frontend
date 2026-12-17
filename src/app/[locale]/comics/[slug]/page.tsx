@@ -8,7 +8,8 @@ import { ComicReader } from "@/components/comics/ComicReader";
 import { ShareComic } from "@/components/comics/ShareComic";
 import { SummonsSection } from "@/components/game/SummonsSection";
 import { ComicCover } from "@/components/merch/ComicCover";
-import { getComic, getComics, getRelatedComics } from "@/lib/api/merch";
+import { pathsOrNone } from "@/lib/api/build";
+import { getComic, getComics, getRelatedComics, nullIfMissing } from "@/lib/api/merch";
 import { isHidden } from "@/lib/hidden-sections";
 import { LOCALES, isLocale } from "@/lib/utils/locales";
 import { comicLabel } from "@/lib/utils/comic-sales";
@@ -23,7 +24,7 @@ export const revalidate = 3600;
  * (`ComicReader`), not the page's to carry.
  */
 export async function generateStaticParams() {
-  const comics = await getComics();
+  const comics = await pathsOrNone("comics/[slug]", getComics);
   return LOCALES.flatMap((locale) =>
     comics.map((c) => ({ locale, slug: c.slug })),
   );
@@ -36,7 +37,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!isLocale(locale)) return {};
-  const issue = await getComic(slug).catch(() => null);
+  const issue = await getComic(slug).catch(nullIfMissing);
   if (!issue) return {};
   const messages = getMessages(locale);
   const copy = issue.copy;
@@ -56,7 +57,7 @@ export default async function Page({
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
 
-  const issue = await getComic(slug).catch(() => null);
+  const issue = await getComic(slug).catch(nullIfMissing);
   if (!issue) notFound();
 
   const messages = getMessages(locale);

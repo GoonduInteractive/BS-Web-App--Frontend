@@ -77,6 +77,16 @@ export async function getListing(): Promise<readonly (ListingEntry & { product: 
   return (await catalogue()).products.map((product) => ({ id: product.slug, slug: product.slug, product }));
 }
 
+/**
+ * For `.catch` on a detail page: a slug the store doesn't have reads as null
+ * (the page 404s), and any other failure, such as the API being down, is thrown,
+ * so an outage is never cached as a missing page.
+ */
+export function nullIfMissing(e: unknown): null {
+  if (e instanceof MerchNotFoundError) return null;
+  throw e;
+}
+
 export async function getProduct(slug: string): Promise<Product> {
   const product = (await getProducts()).find((p) => p.slug === slug);
   if (!product) throw new MerchNotFoundError(slug);

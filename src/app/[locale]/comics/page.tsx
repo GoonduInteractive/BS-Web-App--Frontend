@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/chrome/SiteFooter";
 import { ExploreComics, FeaturedComic } from "@/components/comics/FeaturedComic";
 import { OwnTheStory } from "@/components/comics/OwnTheStory";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { orOnRequest } from "@/lib/api/build";
 import { getComics } from "@/lib/api/merch";
 import { isHidden } from "@/lib/hidden-sections";
 import { LOCALES, isLocale } from "@/lib/utils/locales";
@@ -60,7 +61,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   // Not public yet - the Coming Soon page stands in. See `lib/hidden-sections.ts`.
   if (isHidden("comics")) return <HiddenSection section="comics" locale={locale} messages={messages} />;
 
-  const comics = await getComics();
+  const comics = await orOnRequest("comics", getComics);
   const [featured] = comics;
 
   // The explore grid: every issue once, when there's more than the featured one.

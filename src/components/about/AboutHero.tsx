@@ -27,12 +27,12 @@ export function AboutHero({ messages }: { messages: Messages }) {
               story section keeps story.png. Positioned on the faces at 40% down
  - no frame, read off the file. */}
           <Image
-            src="/assets/about/HERO.jpg"
+            src="/assets/about/HERO.jpeg"
             alt={t.plateAlt}
             fill
             priority
             sizes="100vw"
-            className="object-cover object-[50%_40%]"
+            className="object-contain object-[50%_40%]"
           />
         </div>
       </div>

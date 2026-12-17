@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { CartProvider } from "@/components/merch/CartProvider";
+import { orOnRequest } from "@/lib/api/build";
 import { getCartIndex } from "@/lib/api/merch";
 import { isHidden } from "@/lib/hidden-sections";
 import { isLocale } from "@/lib/utils/locales";
@@ -25,7 +26,7 @@ export default async function MerchLayout({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   return (
-    <CartProvider index={await getCartIndex()} locale={locale}>
+    <CartProvider index={await orOnRequest("merch (cart index)", getCartIndex)} locale={locale}>
       {children}
     </CartProvider>
   );

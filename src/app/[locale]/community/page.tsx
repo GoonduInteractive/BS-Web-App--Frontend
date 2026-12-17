@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/chrome/SiteFooter";
 import { CommunityBoard } from "@/components/community/CommunityBoard";
 import { GatePage } from "@/components/gates/GatePage";
+import { orOnRequest } from "@/lib/api/build";
 import { getWallNotes } from "@/lib/api/community";
 import { getActivePlayers } from "@/lib/api/players";
 import { handFont } from "@/lib/hand-font";
@@ -42,7 +43,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   if (!isLocale(locale)) notFound();
 
   const messages = getMessages(locale);
-  const [notes, players] = await Promise.all([getWallNotes(), getActivePlayers()]);
+  const [notes, players] = await orOnRequest("community", () => Promise.all([getWallNotes(), getActivePlayers()]));
 
   return (
     <GatePage id="community" params={params}>
