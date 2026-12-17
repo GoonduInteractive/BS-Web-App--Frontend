@@ -7,6 +7,17 @@ if (!process.env.NEXT_PUBLIC_API_URL) {
   throw new Error("NEXT_PUBLIC_API_URL is not set. Copy .env.example to .env, and set it in the host's environment to deploy.");
 }
 
+/**
+ * Articles whose address changed, old slug to new. The old one keeps working
+ * for good, in both languages: it's in search results and in links people have
+ * shared. Renaming an article is renaming its files in `src/content/news/` and
+ * adding a line here; changing its title in the CMS doesn't change its address.
+ */
+const RENAMED_ARTICLES: Record<string, string> = {
+  "what-is-lorem-ipsum": "goondu-games-joins-playstation-partners",
+  "combat-update-1-1-released": "beyond-service-wins-90k-at-hedera-africa-hackathon-2025",
+};
+
 const nextConfig: NextConfig = {
   devIndicators: false,
   images: {
@@ -18,6 +29,11 @@ const nextConfig: NextConfig = {
       // Stand-in for locale negotiation. next-intl's middleware replaces this
       // in chunk 1 and will honour Accept-Language instead of always sending en.
       { source: "/", destination: "/en", permanent: false },
+      ...Object.entries(RENAMED_ARTICLES).map(([from, to]) => ({
+        source: `/:locale(en|ig)/news/${from}`,
+        destination: `/:locale/news/${to}`,
+        permanent: true,
+      })),
     ];
   },
   async rewrites() {
