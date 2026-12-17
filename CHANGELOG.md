@@ -388,6 +388,8 @@ blockers live in local working notes and are deliberately not repeated here.
 
 ### Fixed
 
+- The PlayStation Partners and Hedera Africa Hackathon articles have addresses that match their
+  stories, instead of ones left over from test posts. The old links still work and lead to them.
 - A deploy no longer fails when the game service is down while the site builds. The pages that
   show its data (store, comics, competition, community, sign-up, Edit Profile) are then made when
   first visited instead, and show live data as soon as the service is back.
