@@ -35,6 +35,8 @@ export function Dropdown({
   triggerClassName,
   placeholderClassName = "text-white/60",
   caret,
+  invalid = false,
+  describedBy,
 }: {
   /** The trigger's id, for a `<label htmlFor>`. */
   id?: string;
@@ -52,6 +54,10 @@ export function Dropdown({
   placeholderClassName?: string;
   /** What sits at the field's right; the chevron by default. */
   caret?: ReactNode;
+  /** Marks the field wrong (`aria-invalid`); how it looks is the caller's `triggerClassName`. */
+  invalid?: boolean;
+  /** The id of the line that says what's wrong. */
+  describedBy?: string;
 }) {
   const ownId = useId();
   const triggerId = id ?? `${ownId}-trigger`;
@@ -176,6 +182,8 @@ export function Dropdown({
         aria-controls={listId}
         aria-activedescendant={open && active >= 0 ? optionId(active) : undefined}
         aria-required={required || undefined}
+        aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
         disabled={disabled}
         onClick={() => (open ? setOpen(false) : show())}
         onKeyDown={onKeyDown}

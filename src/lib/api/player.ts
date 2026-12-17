@@ -151,6 +151,16 @@ export async function updateMyProfile(changes: ProfileChanges): Promise<void> {
   });
 }
 
+/**
+ * Moves the player to another region: the registration sheet's YOUR REGION,
+ * sent before the entry when the player picked a different one (the team,
+ * 2026-12-08: a region is the league a player competes in, so they may change
+ * it to play a tournament).
+ */
+export async function setMyRegion(regionId: string): Promise<void> {
+  await authedRequest("PUT", "/v1/player/profile", z.unknown(), { region_id: regionId });
+}
+
 const uploaded = z.object({ url: z.string() });
 
 /**

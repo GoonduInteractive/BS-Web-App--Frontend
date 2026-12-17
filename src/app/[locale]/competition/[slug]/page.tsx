@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 
 import { HiddenSection } from "@/components/chrome/HiddenSection";
 import { SiteFooter } from "@/components/chrome/SiteFooter";
+import { TOURNAMENTS_ANCHOR } from "@/components/competition/CompetitionTabs";
 import { GodsWatching } from "@/components/competition/GodsWatching";
 import { JourneyStepper } from "@/components/competition/JourneyStepper";
+import { RegisterFlow } from "@/components/competition/RegisterFlow";
 import { TournamentFacts } from "@/components/competition/TournamentFacts";
 import { TournamentHero } from "@/components/competition/TournamentHero";
 import { TournamentProgress } from "@/components/competition/TournamentProgress";
@@ -96,7 +98,26 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         <JourneyStepper stages={tournament.detail.stages} messages={messages} locale={locale} />
         <TournamentProgress detail={tournament.detail} messages={messages} locale={locale} />
         <TournamentRules name={copy.name} running={tournament.status === "active"} messages={messages} />
-        <GodsWatching messages={messages} cta={canRegister ? messages.competition.detail.registerNow : undefined} />
+        <GodsWatching
+          messages={messages}
+          // Registration closed: REGISTER FOR A TOURNAMENT goes to the ones that are open.
+          tournamentsHref={`/${locale}/competition#${TOURNAMENTS_ANCHOR}`}
+          action={
+            canRegister ? (
+              // The hero's registration again, at the foot of the page: VIEW DETAILS once the player is in.
+              <RegisterFlow
+                tournament={tournament}
+                messages={messages}
+                locale={locale}
+                profileHref={`/${locale}/profile`}
+                registeredHref="#details"
+                label={messages.competition.detail.registerNow}
+                tone="signal"
+                field="dark"
+              />
+            ) : undefined
+          }
+        />
         <div className="pt-37.25">
           <SiteFooter messages={messages} locale={locale} />
         </div>

@@ -67,6 +67,8 @@ export function TornDialog({
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        // Already handled inside the sheet: an open dropdown closes its list, not the sheet.
+        if (event.defaultPrevented) return;
         event.preventDefault();
         onClose();
         return;

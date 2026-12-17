@@ -7,12 +7,12 @@ import { WalletError, type WalletConnector } from "./types";
 export { WalletError, type Pairing, type WalletConnector, type WalletFailure } from "./types";
 
 /**
- * Whether `provider` can be connected, signed with and paid from in this
- * build. Mock mode: always (the mock wallets). Live: when its key is set -
+ * Whether `provider` can be connected and signed with in this build. Mock
+ * mode: always (the mock wallets). Live: when its key is set -
  * `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` (a WalletConnect / Reown project, for
  * HashPack) and `NEXT_PUBLIC_MAGIC_PUBLISHABLE_KEY` (Goondu's Magic app). A
  * live wallet without its key says so where it's needed: linking says it
- * isn't on yet, and HBAR checkout shows the pay-by-hand details.
+ * isn't on yet.
  */
 export function walletReady(provider: WalletLink["provider"]): boolean {
   if (HEDERA_MODE === "mock") return true;
@@ -48,8 +48,7 @@ function lazy(provider: WalletProvider, load: () => Promise<WalletConnector>): W
     prepare: async () => (await real()).prepare(),
     connect: async (options) => (await real()).connect(options),
     signChallenge: async (accountId, challenge) => (await real()).signChallenge(accountId, challenge),
-    associate: async (accountId, tokenId) => (await real()).associate(accountId, tokenId),
-    pay: async (accountId, payment) => (await real()).pay(accountId, payment),
+    associate: async (accountId, tokenIds) => (await real()).associate(accountId, tokenIds),
     disconnect: async () => (await real()).disconnect(),
   };
 }

@@ -2,7 +2,9 @@ import type { WalletProvider } from "@/types/hedera";
 
 /**
  * A wallet, as the website uses one (the doc: wallet signatures happen only in
- * the browser; the player connects once, then signs only when HBAR leaves).
+ * the browser; the player connects once, then signs only to let a new
+ * collection in). It never pays: every HBAR payment is made on NOWPayments'
+ * page (2026-12-15).
  * Two providers (the PM, 2026-12-01): HashPack, through Hedera Wallet Connect,
  * and Magic, an embedded wallet behind an email or Google sign-in. A player
  * may already have either; a new wallet is made with Magic.
@@ -47,10 +49,12 @@ export interface WalletConnector {
   connect(options: ConnectOptions): Promise<ConnectedAccount>;
   /** Sign the backend's one-time link challenge: a message, not a transaction. */
   signChallenge(accountId: string, challenge: string): Promise<string>;
-  /** Associate a collection, so the wallet can receive its NFTs. */
-  associate(accountId: string, tokenId: string): Promise<void>;
-  /** Send HBAR with the order's memo; the transaction ID. */
-  pay(accountId: string, payment: { to: string; hbar: number; memo: string }): Promise<string>;
+  /**
+   * Associate collections, so the wallet can receive their NFTs: one request,
+   * one approval. HashPack answers once it has sent it, before the network has
+   * settled it; where that matters, ask the backend (`isAssociated`).
+   */
+  associate(accountId: string, tokenIds: readonly string[]): Promise<void>;
   /** Forget this browser's session with the wallet, so the next connect starts clean. */
   disconnect(): Promise<void>;
 }
@@ -58,8 +62,10 @@ export interface WalletConnector {
 /**
  * Why a wallet step stopped: the player said no, nothing answered in time, the
  * wallet answered for a different account than the one linked, or it broke.
+ * `unreachable`: the wallet's own service couldn't be reached from this network
+ * (WalletConnect's relay, for HashPack: some routers' DNS doesn't answer for it).
  */
-export type WalletFailure = "rejected" | "timeout" | "mismatch" | "failed";
+export type WalletFailure = "rejected" | "timeout" | "mismatch" | "failed" | "unreachable";
 
 export class WalletError extends Error {
   constructor(

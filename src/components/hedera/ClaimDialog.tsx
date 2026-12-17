@@ -6,17 +6,21 @@ import { AssetArt, Busy, HashscanLink, Stopped } from "@/components/hedera/bits"
 import { BracketButton } from "@/components/ui/BracketButton";
 import { TornDialog } from "@/components/ui/TornDialog";
 import { useClaim, useRefreshHedera, useWalletLink } from "@/hooks/useHedera";
+import { ApiError } from "@/lib/api/client";
 import { isAssociated, requestClaim } from "@/lib/api/hedera";
 import { walletName } from "@/lib/hedera/format";
 import type { Messages } from "@/lib/utils/messages";
 import { WalletError, walletFor } from "@/lib/wallet";
 import type { HederaAsset } from "@/types/hedera";
 
-/** `rejected`, `mismatch`, `unassociated`: the approval stopped, and the player stays on it to try again. */
-type Phase = "intro" | "associate" | "associating" | "rejected" | "mismatch" | "unassociated" | "sending" | "failed";
+/**
+ * `rejected`, `mismatch`, `unassociated`: the approval stopped, and the player stays on it to try again.
+ * `unearned`: the API has no award of this trophy left to claim, which trying again won't change.
+ */
+type Phase = "intro" | "associate" | "associating" | "rejected" | "mismatch" | "unassociated" | "sending" | "failed" | "unearned";
 
 /**
- * Claiming a free exclusive (the doc's screen 10, flow C), on the paper sheet
+ * Claiming a free exclusive or an earned trophy (the doc's screen 10, flow C), on the paper sheet
  * SHARE YOUR THOUGHTS uses: claim; approve the collection in the wallet's own
  * provider if it hasn't (a Magic wallet associates by itself); then the mint
  * queue, watched until it's confirmed or failed, with a retry.
@@ -53,21 +57,22 @@ export function ClaimDialog({
     try {
       setClaimId((await requestClaim(asset.id)).id);
       void refresh();
-    } catch {
-      setPhase("failed");
+    } catch (e) {
+      setPhase(asset.access === "earned" && e instanceof ApiError && e.status === 400 && /earned/i.test(e.message) ? "unearned" : "failed");
     }
   };
 
   // Whether the wallet has the collection is the backend's to say (it reads the chain): asked when
   // CLAIM is pressed, rather than asking for an approval the wallet already gave. When it can't
-  // say, a wallet made with automatic association (Magic) goes straight to the claim.
+  // say, a wallet made with automatic association (Magic) goes straight to the claim. So does an
+  // exclusive whose collection the API doesn't name (trophies): there's nothing to approve by.
   const [checking, setChecking] = useState(false);
   const claim = async () => {
     if (!wallet || checking) return;
     setChecking(true);
     const known = asset.tokenId ? await isAssociated(asset.tokenId).catch(() => null) : null;
     setChecking(false);
-    const associated = known ?? wallet.autoAssociation;
+    const associated = !asset.tokenId || (known ?? wallet.autoAssociation);
     if (associated) void send();
     else setPhase("associate");
   };
@@ -76,7 +81,7 @@ export function ClaimDialog({
     if (!wallet) return;
     setPhase("associating");
     try {
-      await walletFor(wallet.provider).associate(wallet.accountId, asset.tokenId);
+      await walletFor(wallet.provider).associate(wallet.accountId, [asset.tokenId]);
       await send();
     } catch (e) {
       const reason = e instanceof WalletError ? e.reason : "failed";
@@ -121,7 +126,7 @@ export function ClaimDialog({
       ) : phase === "associate" || phase === "associating" || phase === "rejected" || phase === "mismatch" || phase === "unassociated" ? (
         <>
           <h2 className={`${title} mt-8`}>{t.associateTitle}</h2>
-          <p className={body}>{t.associateBody.replace("{family}", messages.hedera.families[asset.family].toLowerCase()).replace("{wallet}", provider)}</p>
+          <p className={body}>{t.associateBody.replace("{family}", asset.familyName.toLowerCase()).replace("{wallet}", provider)}</p>
           <div className="mt-8 flex flex-col items-center gap-5">
             {phase === "associating" ? (
               <Busy tone="light">{t.associating.replace("{wallet}", provider)}</Busy>
@@ -138,9 +143,11 @@ export function ClaimDialog({
       ) : (
         <>
           <h2 className={`${title} mt-8`}>{t.title.replace("{name}", asset.name)}</h2>
-          <p className={body}>{t.intro.replace("{account}", wallet?.accountId ?? "")}</p>
+          <p className={body}>{(asset.access === "earned" ? t.introEarned : t.intro).replace("{account}", wallet?.accountId ?? "")}</p>
           <div className="mt-8 flex flex-col items-center gap-5">
-            {phase === "sending" && !failed ? (
+            {phase === "unearned" ? (
+              <Stopped>{t.notEarned}</Stopped>
+            ) : phase === "sending" && !failed ? (
               <Busy tone="light">{t.minting}</Busy>
             ) : (
               <BracketButton

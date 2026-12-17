@@ -31,6 +31,8 @@ export type Tournament = {
   status: TournamentStatus;
   /** Where it is played, as printed: "Lagos", "Global". */
   region: string;
+  /** The region's slug when it is for one region; absent when it's open to every region (Global). */
+  regionSlug?: string;
   /** ISO date the tournament begins. Absent while it is only announced. */
   startsAt?: string;
   /** ISO date it ends. Absent until it is scheduled. */
@@ -50,6 +52,8 @@ export type Tournament = {
   prizePool?: number;
   /** Entry fee in naira. Absent for a free tournament. */
   fee?: number;
+  /** Only players who own a Hedera exclusive can register (`requires_hedera_exclusive`, since 2026-12-17). Entry is still free. */
+  requiresExclusive?: boolean;
   /** Places taken and places available. */
   slots?: { taken: number; total: number };
   /**

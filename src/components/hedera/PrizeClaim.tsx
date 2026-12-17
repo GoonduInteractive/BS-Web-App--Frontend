@@ -7,11 +7,13 @@ import { useState, type FormEvent } from "react";
 
 import { AuthField, AuthSelect } from "@/components/auth/AuthField";
 import { ArtPanel, HashscanLink, Notice, Stopped } from "@/components/hedera/bits";
+import { IdPictureField, type PickedPicture } from "@/components/hedera/IdPictureField";
 import { CTA, FIGURE, OUTLINE_BUTTON, PANEL, PANEL_TITLE, QUIET, TILE } from "@/components/hedera/styles";
 import { BracketButton } from "@/components/ui/BracketButton";
 import { usePrizes, useRefreshHedera, useWalletLink } from "@/hooks/useHedera";
 import { submitPrizeIdentity } from "@/lib/api/hedera";
 import { formatDay, formatHbar } from "@/lib/hedera/format";
+import { ID_BACK } from "@/lib/hedera/id-picture";
 import { connectHref } from "@/lib/hedera/links";
 import { cn } from "@/lib/utils/cn";
 import type { Locale } from "@/lib/utils/locales";
@@ -25,7 +27,8 @@ import type { HederaPrize, IdentityCheck, PrizeStatus } from "@/types/hedera";
  *
  * THE KYC FLOW (the team, 2026-11-23): a prize over the threshold asks the
  * player, in the bell, by email and on their hub, to confirm it's them; they
- * send the form; the team checks it (reviewing); it passes on to approval, or
+ * send the form, with pictures of the ID since 2026-12-08 (the team: typed
+ * details alone aren't enough); the team checks it (reviewing); it passes on to approval, or
  * comes back with the team's note (resubmit) and the form again. The steps
  * across the top say where it stands.
  *
@@ -183,6 +186,9 @@ function State({ icon: Icon, title, body, children }: { icon: typeof Clock; titl
   );
 }
 
+/** The typed half of the identity check; the pictures are held beside it. */
+type Details = Omit<IdentityCheck, "front" | "back">;
+
 function IdentityForm({
   prizeId,
   title,
@@ -199,16 +205,26 @@ function IdentityForm({
 }) {
   const t = messages.hedera.prize.verify;
   const refresh = useRefreshHedera();
-  const [form, setForm] = useState<IdentityCheck>({ fullName: "", dateOfBirth: "", idType: "nin", idNumber: "" });
-  const [state, setState] = useState<"idle" | "busy" | "missing" | "error">("idle");
-  const set = (key: keyof IdentityCheck) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [key]: e.target.value }));
+  const [form, setForm] = useState<Details>({ fullName: "", dateOfBirth: "", idType: "nin", idNumber: "" });
+  const [front, setFront] = useState<PickedPicture | null>(null);
+  const [back, setBack] = useState<PickedPicture | null>(null);
+  const [state, setState] = useState<"idle" | "busy" | "missing" | "pictures" | "error">("idle");
+  const set = (key: keyof Details) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [key]: e.target.value }));
+  const backRule = ID_BACK[form.idType];
+  // A picture added after "add the pictures" clears the warning; SUBMIT checks again.
+  const picked = (keep: (p: PickedPicture) => void) => (p: PickedPicture) => {
+    keep(p);
+    setState((s) => (s === "pictures" ? "idle" : s));
+  };
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!form.fullName.trim() || !form.dateOfBirth || !form.idNumber.trim()) return setState("missing");
+    if (!front || (backRule === "required" && !back)) return setState("pictures");
     setState("busy");
     try {
-      await submitPrizeIdentity(prizeId, form);
+      // A back picked for another ID type before the switch to a passport stays behind.
+      await submitPrizeIdentity(prizeId, { ...form, front: front.file, back: backRule === "none" ? null : (back?.file ?? null) });
       await refresh();
     } catch {
       setState("error");
@@ -235,8 +251,19 @@ function IdentityForm({
         <div className="sm:col-span-2">
           <AuthField label={t.idNumber} value={form.idNumber} onChange={set("idNumber")} />
         </div>
+        <fieldset className="sm:col-span-2">
+          <legend className="font-body mb-2 block text-[0.8125rem] leading-[1.2] text-white">{t.pictures}</legend>
+          <p className={QUIET}>{t.picturesHint}</p>
+          <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <IdPictureField label={backRule === "none" ? t.photoPage : t.front} value={front} onChange={picked(setFront)} messages={messages} />
+            {backRule === "none" ? null : (
+              <IdPictureField label={backRule === "optional" ? t.backOptional : t.back} value={back} onChange={picked(setBack)} messages={messages} />
+            )}
+          </div>
+        </fieldset>
       </div>
       {state === "missing" ? <Stopped className="mt-5">{t.missing}</Stopped> : null}
+      {state === "pictures" ? <Stopped className="mt-5">{t.missingPictures}</Stopped> : null}
       {state === "error" ? <Stopped className="mt-5">{messages.hedera.error}</Stopped> : null}
       <div className="mt-8">
         <BracketButton type="submit" disabled={state === "busy"} aria-busy={state === "busy" || undefined} className={CTA}>

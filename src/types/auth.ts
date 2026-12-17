@@ -32,8 +32,6 @@ export type SignUpInput = {
   lastName: string;
   email: string;
   password: string;
-  /** A region's id from `/v1/regions/active`. The API requires it. */
-  regionId: string;
   /** The inviting player's code, from an invite link (`lib/utils/invite.ts`). */
   referralCode?: string;
 } & SignUpConsent;

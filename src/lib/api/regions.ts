@@ -36,16 +36,20 @@ export async function getActiveRegions(): Promise<readonly ActiveRegion[]> {
 }
 
 /**
- * A region a player can choose: the API's id goes with the sign-up or the
- * profile edit; the slug matches it to the region a profile reports.
+ * A region a player can choose: the API's id goes with the profile edit; the
+ * slug matches it to the region a profile reports.
  */
-export type SignUpRegion = { id: string; slug: string; name: string };
+export type PlayerRegion = { id: string; slug: string; name: string };
 
 /**
- * The regions a player can be in, Global last (if the backend has one).
- * Edit Profile offers them all; Create Account leaves Global out.
+ * The regions a player can be in, Global last (if the backend has one). A
+ * region is the league a player competes in, not where they live (the team,
+ * 2026-12-08), so it's chosen at a tournament's registration and on Edit
+ * Profile, never at sign-up. Edit Profile offers them all; the registration
+ * sheet leaves Global out. Read on the server for Edit Profile, in the browser
+ * for the registration sheet.
  */
-export async function getSignUpRegions(): Promise<readonly SignUpRegion[]> {
+export async function getPlayerRegions(): Promise<readonly PlayerRegion[]> {
   const regions = await apiGet(REGIONS_PATH, z.array(apiRegion));
   const place = regions.filter((r) => r.slug !== GLOBAL_REGION);
   const global = regions.filter((r) => r.slug === GLOBAL_REGION);

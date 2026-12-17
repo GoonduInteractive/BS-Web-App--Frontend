@@ -5,6 +5,7 @@ import { HiddenSection } from "@/components/chrome/HiddenSection";
 import { ActiveTournaments } from "@/components/competition/ActiveTournaments";
 import { CompetitionHero } from "@/components/competition/CompetitionHero";
 import { CompetitionPanels } from "@/components/competition/CompetitionPanels";
+import { TOURNAMENTS_ANCHOR } from "@/components/competition/CompetitionTabs";
 import { EarnAchievements } from "@/components/competition/EarnAchievements";
 import { FeaturedTournament } from "@/components/competition/FeaturedTournament";
 import { GodsWatching } from "@/components/competition/GodsWatching";
@@ -96,7 +97,12 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
             puts the pull-up panel after it in flow - the arrangement The Game
             and The Characters use. */}
         <GateCurtain preview={gatePreview(next, locale, messages)} href={`/${locale}`} gate={next.id} title={nextCopy.title}>
-          <GodsWatching messages={messages} nextGate={next.id} footer={<SiteFooter messages={messages} locale={locale} />} />
+          <GodsWatching
+            messages={messages}
+            nextGate={next.id}
+            tournamentsHref={`#${TOURNAMENTS_ANCHOR}`}
+            footer={<SiteFooter messages={messages} locale={locale} />}
+          />
         </GateCurtain>
       </div>
     </GatePage>

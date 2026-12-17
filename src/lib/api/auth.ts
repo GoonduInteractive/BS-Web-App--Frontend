@@ -92,7 +92,7 @@ export async function signUp(input: SignUpInput): Promise<void> {
         password: input.password,
         first_name: input.firstName.trim(),
         last_name: input.lastName.trim(),
-        region_id: input.regionId,
+        // No region: it's chosen at a tournament's registration (the team, 2026-12-08).
         ...(input.referralCode && { referral_code: input.referralCode }),
       },
     });

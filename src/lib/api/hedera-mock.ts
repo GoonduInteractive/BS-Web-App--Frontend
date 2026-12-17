@@ -4,9 +4,12 @@ import type {
   HederaAccess,
   HederaActivity,
   HederaAsset,
+  HederaBundle,
   HederaHoldings,
   HederaOrder,
+  HederaOrderSummary,
   HederaPrize,
+  HederaShelf,
   IdentityCheck,
   OwnedAsset,
   PaymentItem,
@@ -17,8 +20,22 @@ import type { PlayerNotification } from "@/types/seeds";
 
 import { z } from "zod";
 
+import { ID_BACK } from "@/lib/hedera/id-picture";
+
 import { ApiError, apiGet } from "./client";
-import { MOCK_CATALOGUE, MOCK_COLLECTIONS, MOCK_HBAR_DISCOUNT_PCT, MOCK_PRIZES, MOCK_TREASURY, quoteHbar } from "./hedera-mock-data";
+import {
+  MOCK_BUNDLES,
+  MOCK_CATALOGUE,
+  MOCK_COLLECTIONS,
+  MOCK_FAMILIES,
+  MOCK_HBAR_DISCOUNT_PCT,
+  MOCK_PAST_HOLDING,
+  MOCK_PRIZES,
+  MOCK_SEASON_ORDER,
+  MOCK_TREASURY,
+  MOCK_TROPHIES,
+  quoteHbar,
+} from "./hedera-mock-data";
 
 /**
  * THE HEDERA SECTION'S MOCK BACKEND - nothing here touches Hedera. It stands
@@ -30,16 +47,18 @@ import { MOCK_CATALOGUE, MOCK_COLLECTIONS, MOCK_HBAR_DISCOUNT_PCT, MOCK_PRIZES, 
  * Clear it to start again.
  *
  * TIME MOVES THINGS ON, as the real queues will: a mint is queued, then
- * submitted, then confirmed over ~4s; a payment is confirmed ~2.5s after it is
- * sent (the gateway's webhook), then the NFT mints; a refund goes out ~4s
- * after it is owed; the team checks an identity check ~12s after it is sent;
+ * submitted, then confirmed over ~4s; a payment is confirmed ~2.5s after the
+ * player comes back from the payment page (NOWPayments' word to the backend),
+ * then the NFTs mint; the team checks an identity check ~12s after it is sent;
  * an admin approves a payout ~15s after it is ready.
  *
  * `?mock=<scenario>` on any page forces a failure for the rest of the tab -
  * `?mock=off` clears it - so every state the doc asks to design can be seen:
  * down (the Hedera service), rejected (the wallet refuses to sign), timeout
- * (pairing), createfail (Magic sign-in), underpaid, expired (quotes last
- * 20s), mintfail, payoutfail, idreject (the team sends an identity check back).
+ * (pairing), createfail (Magic sign-in), unpaid (back from the payment page
+ * without paying), payfail (the payment itself fails), mintfail, refunded (the
+ * mint fails and the team sends the money back), payoutfail, idreject (the
+ * team sends an identity check back).
  */
 
 export type MockScenario =
@@ -47,28 +66,30 @@ export type MockScenario =
   | "rejected"
   | "timeout"
   | "createfail"
-  | "underpaid"
-  | "expired"
+  | "unpaid"
+  | "payfail"
   | "mintfail"
+  | "refunded"
   | "payoutfail"
   | "idreject";
 
-const SCENARIOS: readonly MockScenario[] = ["down", "rejected", "timeout", "createfail", "underpaid", "expired", "mintfail", "payoutfail", "idreject"];
+const SCENARIOS: readonly MockScenario[] = ["down", "rejected", "timeout", "createfail", "unpaid", "payfail", "mintfail", "refunded", "payoutfail", "idreject"];
 // v2 (2026-11-23): prizes carry their tournament and the identity-check states; an older state starts again.
 // v3 (2026-12-01): a link names its provider (HashPack or Magic), not the door it came in by.
-const STATE_KEY = "bs.hedera.mock.v3";
+// v4 (2026-12-15): an order is paid on NOWPayments' page; it has no quote, memo or wallet payment.
+const STATE_KEY = "bs.hedera.mock.v4";
 const SCENARIO_KEY = "bs.hedera.scenario";
 
 const CLAIM_QUEUED_MS = 1_500;
 const MINT_MS = 4_000;
 const CONFIRM_MS = 2_500;
-const REFUND_MS = 4_000;
 const PAYOUT_MS = 15_000;
 const REVIEW_MS = 12_000;
+/** How long after a failed mint the team sends the money back (`?mock=refunded`), and what it says. */
+const REFUND_MS = 4_000;
+const REFUND_NOTE = "Mint failed after retries";
 /** What the team says when it sends an identity check back (`?mock=idreject`). */
 const ID_REJECT_NOTE = "The photo of the ID is too blurry to read. Send it again with every corner in view.";
-const QUOTE_MS = 30 * 60_000;
-const SHORT_QUOTE_MS = 20_000;
 /** What a wallet holds when it is linked: a HashPack user arrives with HBAR, a Magic wallet with a little. */
 const OPENING_BALANCE = { hashpack: 2_450.5, magic: 600 } as const;
 
@@ -97,14 +118,15 @@ type StoredOrder = {
   item: PaymentItem;
   fiat: HederaOrder["fiat"];
   hbar: number;
-  memo: string;
-  expiresAt: string;
   createdAt: string;
   accountId: string;
+  /** The payment page was opened; `paidAt` once the player paid there. */
+  opened: boolean;
   paidAt: string | null;
-  paidHbar: number | null;
-  txId: string | null;
+  payFails: boolean;
   mintFails: boolean;
+  /** Its mint failed and the team refunds it. */
+  refunds?: boolean;
 };
 type State = {
   link: WalletLink | null;
@@ -185,20 +207,41 @@ const toClaim = (c: StoredClaim, now: number): ClaimJob => {
   };
 };
 
+/** The exclusives an order mints: one, or every one in the bundle. A merch order mints nothing. */
+const itemIds = (item: PaymentItem): string[] =>
+  item.kind === "asset" ? [item.assetId] : item.kind === "bundle" ? item.items.map((i) => i.assetId) : [];
+
+/** Paid, then one NFT at a time: a bundle's arrive one after the other, so the receipt is seen filling in. */
 function toOrder(o: StoredOrder, now: number): HederaOrder {
-  const base = { id: o.id, item: o.item, fiat: o.fiat, hbar: o.hbar, memo: o.memo, payTo: MOCK_TREASURY, expiresAt: o.expiresAt, paidHbar: o.paidHbar, txId: o.txId, createdAt: o.createdAt };
-  if (!o.paidAt) return { ...base, status: now > Date.parse(o.expiresAt) ? "expired" : "awaiting", mint: null, refund: null };
-  const paid = Date.parse(o.paidAt);
-  if (now - paid < CONFIRM_MS) return { ...base, status: "awaiting", mint: null, refund: null };
-  const refund = (owedAt: number) => ({
-    status: now - owedAt < REFUND_MS ? ("pending" as const) : ("sent" as const),
-    txId: now - owedAt < REFUND_MS ? null : txIdAt(MOCK_TREASURY, owedAt + REFUND_MS),
-  });
-  if ((o.paidHbar ?? 0) < o.hbar - 0.005) return { ...base, status: "underpaid", mint: null, refund: refund(paid + CONFIRM_MS) };
-  if (o.item.kind !== "asset") return { ...base, status: "confirmed", mint: null, refund: null };
-  const t = now - paid - CONFIRM_MS;
-  const mint: ClaimStatus = t < CLAIM_QUEUED_MS ? "queued" : t < MINT_MS ? "submitted" : o.mintFails ? "failed" : "confirmed";
-  return { ...base, status: "confirmed", mint, refund: mint === "failed" ? refund(paid + CONFIRM_MS + MINT_MS) : null };
+  const base = {
+    id: o.id,
+    ref: `HO-${o.id.slice(-4).toUpperCase()}`,
+    item: o.item,
+    fiat: o.fiat,
+    mints: [],
+    refund: null,
+    paidAt: null,
+    createdAt: o.createdAt,
+  };
+  const payment = o.opened ? { failed: o.payFails, asked: o.hbar, received: null, currency: "HBAR" } : null;
+  if (!o.paidAt || o.payFails) return { ...base, status: "awaiting", payment };
+  const sincePaid = now - Date.parse(o.paidAt) - CONFIRM_MS;
+  if (sincePaid < 0) return { ...base, status: "awaiting", payment };
+  const paid = { ...base, paidAt: o.paidAt, payment: { failed: false, asked: o.hbar, received: o.hbar, currency: "HBAR" } };
+  const ids = itemIds(o.item);
+  const landed = o.mintFails ? 0 : Math.min(ids.length, Math.floor(sincePaid / MINT_MS));
+  const mints = ids.map((assetId, i) => ({
+    assetId,
+    serial: i < landed ? String(501 + i) : null,
+    txId: i < landed ? txIdAt(MOCK_TREASURY, Date.parse(o.paidAt ?? o.createdAt) + (i + 1) * MINT_MS) : null,
+  }));
+  const refundedAt = Date.parse(o.paidAt) + CONFIRM_MS + MINT_MS + REFUND_MS;
+  if (o.refunds && now >= refundedAt) {
+    const refund = { amount: o.hbar, currency: "HBAR", txId: txIdAt(MOCK_TREASURY, refundedAt), note: REFUND_NOTE, at: new Date(refundedAt).toISOString() };
+    return { ...paid, status: "refunded", mints, refund };
+  }
+  const status = o.mintFails && sincePaid > MINT_MS ? "failed" : ids.length && landed === ids.length ? "minted" : "paid";
+  return { ...paid, status, mints };
 }
 
 function toPrize(stored: HederaPrize, state: State, now: number): HederaPrize {
@@ -234,6 +277,14 @@ export async function catalogue(): Promise<readonly HederaAsset[]> {
 
 export async function asset(assetId: string): Promise<HederaAsset | null> {
   return MOCK_CATALOGUE.find((a) => a.id === assetId) ?? null;
+}
+
+export async function shelf(): Promise<HederaShelf> {
+  return { assets: MOCK_CATALOGUE, bundles: MOCK_BUNDLES, seasons: MOCK_SEASON_ORDER, families: MOCK_FAMILIES };
+}
+
+export async function bundle(bundleId: string): Promise<HederaBundle | null> {
+  return MOCK_BUNDLES.find((b) => b.id === bundleId) ?? null;
 }
 
 /** The mock's player always has a game account; only `?mock=down` stops the section. */
@@ -293,40 +344,40 @@ export async function holdings(): Promise<HederaHoldings> {
   const state = read();
   const account = linked(state).accountId;
   const now = Date.now();
-  const assets: OwnedAsset[] = [];
+  const assets: OwnedAsset[] = [MOCK_PAST_HOLDING];
+  // What the store sells is paid on NOWPayments' page, from any wallet, so it isn't taken off this one.
   let hbar = state.balances[account] ?? 0;
 
   state.claims
     .filter((c) => c.accountId === account)
     .forEach((c, i) => {
       const status = claimStatus(c, now);
-      assets.push({ assetId: c.assetId, tokenId: tokenOf(c.assetId), serial: status === "confirmed" ? 101 + i : null, status: chainStatus(status), via: "claim", acquiredAt: c.createdAt });
+      assets.push({ assetId: c.assetId, tokenId: tokenOf(c.assetId), serial: status === "confirmed" ? 101 + i : null, status: chainStatus(status), via: "claim", acquiredAt: c.createdAt, snapshot: MOCK_TROPHIES.find((t) => t.id === c.assetId) });
     });
-  state.orders
-    .filter((o) => o.accountId === account && o.paidHbar !== null)
-    .forEach((o, i) => {
-      const order = toOrder(o, now);
-      hbar -= o.paidHbar ?? 0;
-      if (order.refund?.status === "sent") hbar += o.paidHbar ?? 0;
-      if (o.item.kind === "asset" && order.mint) {
-        assets.push({ assetId: o.item.assetId, tokenId: tokenOf(o.item.assetId), serial: order.mint === "confirmed" ? 501 + i : null, status: chainStatus(order.mint), via: "purchase", acquiredAt: o.paidAt ?? o.createdAt });
-      }
-    });
+  for (const o of state.orders) {
+    const order = toOrder(o, now);
+    if (o.accountId !== account || (order.status !== "paid" && order.status !== "minted")) continue;
+    for (const assetId of itemIds(o.item)) {
+      const serial = order.mints.find((m) => m.assetId === assetId)?.serial;
+      assets.push({ assetId, tokenId: tokenOf(assetId), serial: serial ? Number(serial) : null, status: serial ? "owned" : "minting", via: "purchase", acquiredAt: o.paidAt ?? o.createdAt });
+    }
+  }
   // A payout lands in the wallet that was linked when it went out.
   const linkedAt = Date.parse(linked(state).linkedAt);
   for (const p of state.prizes.map((p) => toPrize(p, state, now))) {
     if (p.status === "sent" && Date.parse(p.updatedAt) >= linkedAt) hbar += p.hbar;
   }
 
-  return { hbar: Math.round(hbar * 100) / 100, assets, associated: state.associated[account] ?? [] };
+  const earned = MOCK_TROPHIES.filter((t) => !assets.some((a) => a.assetId === t.id && a.status !== "failed"));
+  return { hbar: Math.round(hbar * 100) / 100, assets, earned, associated: state.associated[account] ?? [] };
 }
 
-const tokenOf = (assetId: string) => MOCK_CATALOGUE.find((a) => a.id === assetId)?.tokenId ?? MOCK_COLLECTIONS.skin;
+const tokenOf = (assetId: string) => [...MOCK_CATALOGUE, ...MOCK_TROPHIES].find((a) => a.id === assetId)?.tokenId ?? MOCK_COLLECTIONS.skin;
 
 /** The wallet's association, as the chain would record it (called by the mock wallet). */
-export function recordAssociation(accountId: string, tokenId: string) {
+export function recordAssociation(accountId: string, tokenIds: readonly string[]) {
   const state = read();
-  state.associated[accountId] = [...new Set([...(state.associated[accountId] ?? []), tokenId])];
+  state.associated[accountId] = [...new Set([...(state.associated[accountId] ?? []), ...tokenIds])];
   write(state);
 }
 
@@ -335,8 +386,8 @@ export async function requestClaim(assetId: string): Promise<ClaimJob> {
   up();
   const state = read();
   const account = linked(state).accountId;
-  const asset = MOCK_CATALOGUE.find((a) => a.id === assetId);
-  if (!asset || asset.access !== "free") throw new ApiError(404, "Not a free exclusive");
+  const asset = [...MOCK_CATALOGUE, ...MOCK_TROPHIES].find((a) => a.id === assetId);
+  if (!asset || asset.access === "sale") throw new ApiError(404, "Not a free exclusive");
   if (!(state.associated[account] ?? []).includes(asset.tokenId)) throw new ApiError(409, "The wallet hasn't associated this collection");
   const now = Date.now();
   // One claim per player per exclusive (the idempotency key): asking again returns it, unless it failed.
@@ -355,36 +406,65 @@ export async function claim(claimId: string): Promise<ClaimJob> {
   return toClaim(found, Date.now());
 }
 
-export async function createOrder(item: PaymentItem, fiat: HederaOrder["fiat"]): Promise<HederaOrder> {
+export async function createOrder(item: PaymentItem, fiat: HederaOrder["fiat"]): Promise<string> {
   await latency();
   up();
   const state = read();
   const account = linked(state).accountId;
   const now = Date.now();
-  if (item.kind === "asset") {
-    const asset = MOCK_CATALOGUE.find((a) => a.id === item.assetId);
+  // As the API should: each exclusive on sale and its window open, and none of them in the wallet already.
+  const wanted = item.kind === "asset" ? [item.assetId] : item.kind === "bundle" ? bundleAssets(item.bundleId, now) : [];
+  for (const assetId of wanted) {
+    const asset = MOCK_CATALOGUE.find((a) => a.id === assetId);
     const closed = asset?.saleEndsAt ? Date.parse(asset.saleEndsAt) < now : false;
-    if (!asset || asset.access !== "sale" || asset.supply?.remaining === 0 || closed) throw new ApiError(409, "Not on sale");
-    const held = state.orders.some((o) => o.accountId === account && o.item.kind === "asset" && o.item.assetId === item.assetId && o.paidAt && toOrder(o, now).mint !== "failed");
-    if (held) throw new ApiError(409, "Already in the wallet");
+    if (!asset || asset.access !== "sale" || asset.supply?.remaining === 0 || closed) throw new ApiError(400, "Item is not available in the store");
+    if (bought(state, account, now).has(assetId)) throw new ApiError(400, "Already in the wallet");
   }
   const order: StoredOrder = {
-    id: id("ord"),
+    id: id("hso"),
     item,
     fiat,
     hbar: quoteHbar(fiat),
-    memo: `BS-${Math.random().toString(36).slice(2, 10).toUpperCase()}`,
-    expiresAt: new Date(now + (scenario() === "expired" ? SHORT_QUOTE_MS : QUOTE_MS)).toISOString(),
     createdAt: new Date(now).toISOString(),
     accountId: account,
+    opened: false,
     paidAt: null,
-    paidHbar: null,
-    txId: null,
-    mintFails: scenario() === "mintfail",
+    payFails: false,
+    mintFails: scenario() === "mintfail" || scenario() === "refunded",
+    refunds: scenario() === "refunded",
   };
   state.orders.push(order);
   write(state);
-  return toOrder(order, now);
+  return order.id;
+}
+
+/** There is no payment page to show: the player is sent straight back, paid - or not, as `?mock=` asks. */
+export async function payOrder(orderId: string, callbackUrl: string): Promise<string> {
+  await latency();
+  up();
+  const state = read();
+  const found = state.orders.find((o) => o.id === orderId);
+  if (!found) throw new ApiError(404, "No such order");
+  const now = Date.now();
+  if (toOrder(found, now).status !== "awaiting") throw new ApiError(400, "This order is already paid");
+  found.opened = true;
+  found.payFails = scenario() === "payfail";
+  found.paidAt = scenario() === "unpaid" ? null : new Date(now).toISOString();
+  write(state);
+  return callbackUrl;
+}
+
+/** A bundle's exclusives, refused when the bundle is gone or its own window has closed. */
+function bundleAssets(bundleId: string, now: number): readonly string[] {
+  const found = MOCK_BUNDLES.find((b) => b.id === bundleId);
+  if (!found || (found.saleEndsAt && Date.parse(found.saleEndsAt) < now)) throw new ApiError(400, "Bundle is not available in the store");
+  return found.assetIds;
+}
+
+/** The exclusives a player has paid for, alone or in a bundle, that didn't fail to arrive. */
+function bought(state: State, account: string, now: number): Set<string> {
+  const paid = state.orders.filter((o) => o.accountId === account && ["paid", "minted"].includes(toOrder(o, now).status));
+  return new Set(paid.flatMap((o) => itemIds(o.item)));
 }
 
 export async function order(orderId: string): Promise<HederaOrder> {
@@ -394,17 +474,15 @@ export async function order(orderId: string): Promise<HederaOrder> {
   return toOrder(found, Date.now());
 }
 
-/** A payment arriving on the chain, matched by its memo (called by the mock wallet). */
-export function recordPayment(accountId: string, memo: string, hbar: number): string {
-  const state = read();
-  const found = state.orders.find((o) => o.memo === memo);
-  if (!found) throw new ApiError(404, "No order carries that memo");
+export async function orders(): Promise<HederaOrderSummary[]> {
+  await latency();
   const now = Date.now();
-  found.paidAt = new Date(now).toISOString();
-  found.paidHbar = scenario() === "underpaid" ? Math.round(hbar * 0.9 * 100) / 100 : hbar;
-  found.txId = txIdAt(accountId, now);
-  write(state);
-  return found.txId;
+  return read()
+    .orders.map((o): HederaOrderSummary => {
+      const { id, ref, fiat, status, createdAt, item } = toOrder(o, now);
+      return { id, ref, fiat, status, createdAt, name: item.name };
+    })
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
 /**
@@ -441,6 +519,8 @@ export async function prizes(): Promise<HederaPrize[]> {
 export async function submitIdentity(prizeId: string, check: IdentityCheck): Promise<HederaPrize> {
   await latency();
   if (!check.fullName.trim() || !check.dateOfBirth || !check.idNumber.trim()) throw new ApiError(400, "Every field is needed");
+  // The pictures are checked, not kept: the mock's state lives in this browser's storage.
+  if (!check.front || (ID_BACK[check.idType] === "required" && !check.back)) throw new ApiError(400, "The ID's pictures are needed");
   const state = read();
   const found = state.prizes.find((p) => p.id === prizeId);
   if (!found) throw new ApiError(404, "No such prize");
@@ -495,7 +575,7 @@ export async function activity(): Promise<HederaActivity[]> {
   await latency();
   const state = read();
   const now = Date.now();
-  const name = (assetId: string) => MOCK_CATALOGUE.find((a) => a.id === assetId)?.name ?? assetId;
+  const name = (assetId: string) => [...MOCK_CATALOGUE, ...MOCK_TROPHIES].find((a) => a.id === assetId)?.name ?? assetId;
   const rows: HederaActivity[] = [];
 
   for (const c of state.claims) {
@@ -503,11 +583,13 @@ export async function activity(): Promise<HederaActivity[]> {
     if (job.status === "confirmed") rows.push({ id: c.id, kind: "claim", title: name(c.assetId), hbar: null, at: c.createdAt, txId: job.txId, href: null });
   }
   for (const o of state.orders) {
-    if (!o.paidAt) continue;
     const view = toOrder(o, now);
-    rows.push({ id: o.id, kind: "purchase", title: o.item.name, hbar: -(o.paidHbar ?? 0), at: o.paidAt, txId: o.txId, href: { kind: "order", id: o.id } });
-    if (view.refund?.status === "sent") {
-      rows.push({ id: `${o.id}-refund`, kind: "refund", title: o.item.name, hbar: o.paidHbar ?? 0, at: o.paidAt, txId: view.refund.txId, href: { kind: "order", id: o.id } });
+    if (!view.paidAt) continue;
+    const txId = view.mints.find((m) => m.txId)?.txId ?? null;
+    rows.push({ id: o.id, kind: "purchase", title: o.item.name, hbar: -o.hbar, at: view.paidAt, txId, href: { kind: "order", id: o.id } });
+    if (view.refund) {
+      // As the API writes it: the amount with its currency.
+      rows.push({ id: `${o.id}-refund`, kind: "refund", title: `Refund — ${view.ref}`, hbar: null, amountText: `+${view.refund.amount} hbar`, at: view.refund.at ?? view.paidAt, txId: view.refund.txId, href: { kind: "order", id: o.id } });
     }
   }
   for (const p of state.prizes.map((p) => toPrize(p, state, now))) {

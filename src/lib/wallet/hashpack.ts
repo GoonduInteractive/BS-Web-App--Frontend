@@ -12,14 +12,14 @@ import { LedgerId, type Transaction } from "@hiero-ledger/sdk";
 import { HEDERA_NETWORK } from "@/lib/hedera/mode";
 
 import { said, toHex } from "./encoding";
-import { association, payment, prepared } from "./transactions";
+import { association, prepared } from "./transactions";
 import { WalletError, type WalletConnector } from "./types";
 
 /**
  * HASHPACK, through Hedera Wallet Connect (WalletConnect v2). Loaded only when
  * a HashPack step runs (`index.ts`). The backend creates nothing: the player
  * pairs the wallet they already have, picks the account in HashPack, signs
- * the link challenge, and later approves associations and payments there.
+ * the link challenge, and later approves associations there.
  *
  * Pairing, three ways: the QR code on a computer; the HashPack extension in
  * this browser (`via: "extension"`), whose popup then opens for every request;
@@ -35,7 +35,7 @@ import { WalletError, type WalletConnector } from "./types";
 
 const PROJECT_ID = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID ?? "";
 
-/** CAIP-2: what WalletConnect calls the network. Accounts come back as `hedera:testnet:0.0.x`. */
+/** CAIP-2: what WalletConnect calls the network. Accounts come back as `hedera:<network>:0.0.x`. */
 const CHAIN = `hedera:${HEDERA_NETWORK}`;
 
 type Session = Awaited<ReturnType<DAppConnector["connect"]>>;
@@ -186,7 +186,12 @@ export const hashpackWallet: WalletConnector = {
         session = await Promise.race([pairing, noCodeAfter(PAIRING_MS, () => coded)]);
       }
     } catch (e) {
-      if (e instanceof NoCode) await forget(dapp);
+      // No pairing code at all: WalletConnect's relay never answered. Seen on routers whose DNS
+      // doesn't resolve relay.walletconnect.* (2026-12-11), where public DNS does.
+      if (e instanceof NoCode) {
+        await forget(dapp);
+        throw new WalletError("unreachable", { cause: e });
+      }
       throw failure(e);
     } finally {
       dapp.walletConnectModal.closeModal();
@@ -207,11 +212,9 @@ export const hashpackWallet: WalletConnector = {
     }
   },
 
-  async associate(accountId, tokenId) {
-    await submit(accountId, association(accountId, tokenId));
+  async associate(accountId, tokenIds) {
+    await submit(accountId, association(accountId, tokenIds));
   },
-
-  pay: (accountId, p) => submit(accountId, payment(accountId, p)),
 
   async disconnect() {
     const dapp = await starting?.catch(() => null);

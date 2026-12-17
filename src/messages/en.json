@@ -25,7 +25,8 @@
   },
   "menu": {
     "label": "Main menu",
-    "about": "ABOUT GOONDU"
+    "about": "ABOUT GOONDU",
+    "hedera": "HEDERA"
   },
   "gates": {
     "railLabel": "Gates",
@@ -57,7 +58,7 @@
       "chip": "ỌNỤ ỤZỌ 4",
       "title": "COMPETITION",
       "rail": "Competition",
-      "menu": "COMPETITION",
+      "menu": "TOURNAMENTS",
       "cta": "DISCOVER THE COMPETITION",
       "plateAlt": "The pillars of the arena at dusk"
     },
@@ -301,7 +302,27 @@
       "slotsValue": "{taken} / {total}",
       "agreeRules": "I agree to the tournament rules",
       "agreeAvailable": "I will be available during the tournament period",
-      "confirm": "CONFIRM REGISTRATION"
+      "agreeAge": "I confirm that I am 18 years or older.",
+      "yourRegion": "YOUR REGION",
+      "regionTipLabel": "What is a region?",
+      "regionTip": "Your region is the league you compete in, not where you live. A tournament for one region only takes that region's players, so you may need to change yours to enter. Changing it here changes it on your profile too.",
+      "confirm": "CONFIRM REGISTRATION",
+      "errors": {
+        "regionMissing": "Choose your region to register.",
+        "regionWrong": "This tournament is for {region} players. Keep an eye out for others, or switch to {region} to join. Your leaderboard spot may change.",
+        "checks": "Tick every box above to register."
+      }
+    },
+    "exclusive": {
+      "entry": "ENTRY",
+      "badge": "HEDERA EXCLUSIVE REQUIRED",
+      "note": "You need to own at least one Hedera exclusive to enter this tournament. Any one counts: bought, claimed or earned.",
+      "label": "Hedera exclusive required",
+      "title": "GET A HEDERA EXCLUSIVE FIRST",
+      "body": "{tournament} is only open to players who own at least one Hedera exclusive, and you don't have one yet. Buy or claim one, then come back here to register.",
+      "cta": "GET AN EXCLUSIVE",
+      "again": "I have one now, try again",
+      "unchecked": "We couldn't check your Hedera exclusives just now, so you aren't registered yet. Try again in a few minutes."
     },
     "registered": {
       "label": "Registration successful",
@@ -523,7 +544,7 @@
       "placeholder": "Input text",
       "field": "Your feedback",
       "count": "{n}/{max} characters",
-      "submit": "SUBMIT",
+      "submit": "POST",
       "close": "Close"
     },
     "filter": {
@@ -912,7 +933,9 @@
       "lastNamePlaceholder": "doe",
       "username": "Username",
       "usernamePlaceholder": "@somamain",
-      "locationLabel": "Location",
+      "regionLabel": "Region",
+      "regionTipLabel": "What is a region?",
+      "regionTip": "Your region is the league you compete in, not where you live. Tournaments and leaderboards group players by region. Change it here, or when you register for a tournament.",
       "locationPlaceholder": "Enugu, Nigeria",
       "save": "SAVE CHANGES",
       "saved": "Your profile is saved.",
@@ -1029,6 +1052,7 @@
       "confirm": "Confirm Your Email"
     },
     "home": "Beyond Service home",
+    "close": "Close",
     "fields": {
       "firstName": "First Name",
       "lastName": "Last Name",
@@ -1037,7 +1061,6 @@
       "password": "Password",
       "newPassword": "Enter New Password",
       "confirmPassword": "Re-enter New Password",
-      "region": "Region",
       "referral": "Referral Code"
     },
     "placeholders": {
@@ -1124,8 +1147,8 @@
     "nav": {
       "label": "Hedera pages",
       "hub": "Hub",
-      "store": "Game Store",
-      "exclusives": "My Exclusives",
+      "store": "Hedera Game Store",
+      "exclusives": "My Hedera Assets",
       "activity": "Activity"
     },
     "hbar": "{amount} HBAR",
@@ -1140,26 +1163,17 @@
       "title": "HEDERA ISN'T ANSWERING",
       "body": "We can't reach Hedera right now, so balances and exclusives may be out of date. Your matches aren't affected. Try again in a few minutes."
     },
-    "family": {
-      "skin": "Skin",
-      "weapon": "Weapon",
-      "character": "Character"
-    },
-    "families": {
-      "skin": "Skins",
-      "weapon": "Weapons",
-      "character": "Characters"
-    },
     "rarity": {
       "common": "Common",
       "rare": "Rare",
       "epic": "Epic",
-      "legendary": "Legendary"
+      "legendary": "Legendary",
+      "mythic": "Mythic"
     },
     "explainer": {
       "meta": {
         "title": "Hedera Exclusives | Beyond Service: Trial of the Gods",
-        "description": "Link a Hedera wallet to claim free Beyond Service exclusives, buy more in the game store and receive HBAR tournament prizes."
+        "description": "Link a Hedera wallet to claim free Beyond Service exclusives, buy more in the Hedera game store and receive HBAR tournament prizes."
       },
       "title": "HEDERA EXCLUSIVES",
       "intro": "Skins, weapons and characters that live in your own Hedera wallet and unlock in Beyond Service. Link a wallet once, here on the website, and the game sees what you own.",
@@ -1175,8 +1189,8 @@
           "body": "Some exclusives are free to every player who links a wallet."
         },
         "buy": {
-          "title": "BUY IN THE GAME STORE",
-          "body": "Pay in HBAR for skins, weapons and characters. Prices are set in naira and quoted in HBAR at checkout."
+          "title": "BUY IN THE HEDERA GAME STORE",
+          "body": "Pay in HBAR for skins, weapons and characters. Prices are set in naira, and the payment page shows the exact HBAR."
         },
         "prizes": {
           "title": "RECEIVE HBAR PRIZES",
@@ -1224,20 +1238,20 @@
       "manage": "Change or unlink in account settings",
       "noWallet": {
         "title": "NO WALLET LINKED",
-        "body": "Link a Hedera wallet to claim free exclusives, buy in the game store and receive HBAR prizes.",
+        "body": "Link a Hedera wallet to claim free exclusives, buy in the Hedera game store and receive HBAR prizes.",
         "cta": "LINK A WALLET"
       },
-      "exclusives": "MY EXCLUSIVES",
-      "exclusivesCount": "{owned} in your wallet · {claimable} free to claim",
+      "exclusives": "MY HEDERA ASSETS",
+      "exclusivesCount": "{owned} in your wallet · {claimable} to claim",
       "prizes": "PRIZES",
       "prizesEmpty": "No HBAR prizes yet. They show up here after a tournament that pays in HBAR.",
       "activity": "RECENT ACTIVITY",
       "activityEmpty": "Nothing yet. Claims, purchases and prizes show up here.",
       "seeAll": "See all",
-      "hbarAbout": "HBAR is real money: the currency of the Hedera network, held in your own linked wallet. You pay for game-store exclusives with it, and some tournaments pay prizes in it.",
+      "hbarAbout": "HBAR is real money: the currency of the Hedera network, held in your own linked wallet. You pay for exclusives in the Hedera game store with it, and some tournaments pay prizes in it.",
       "identityNudge": "Your {amount} prize from {tournament} is waiting for a quick identity check.",
       "identityCta": "CONFIRM IT'S YOU",
-      "store": "Browse the game store"
+      "store": "Browse the Hedera game store"
     },
     "connect": {
       "meta": {
@@ -1245,7 +1259,7 @@
         "description": "Link a Hedera wallet to your Beyond Service account."
       },
       "title": "LINK A WALLET",
-      "intro": "You only do this once. After that, you sign only when HBAR leaves your wallet.",
+      "intro": "You only do this once. After that, your wallet only asks you to allow a new collection in.",
       "replaces": "You already have {account} linked. Linking another wallet replaces it; exclusives already sent stay where they are.",
       "back": "Back",
       "newDoor": {
@@ -1285,8 +1299,10 @@
         "signing": "Approve the message in HashPack to prove the wallet is yours. It's a message, not a transaction: nothing is sent and it costs nothing.",
         "checking": "Signed. Checking it…",
         "rejected": "The message wasn't signed, so the wallet isn't linked. Try again when you're ready.",
-        "timeout": "HashPack didn't answer in time. Check the app is open, then try again."
+        "timeout": "HashPack didn't answer in time. Check the app is open, then try again.",
+        "unreachable": "HashPack couldn't connect: this network can't reach WalletConnect, the service HashPack pairs through. Switch to mobile data or another Wi-Fi, then try again."
       },
+      "detail": "What it said: {detail}",
       "magic": {
         "title": "CONNECT MAGIC",
         "body": "Sign in with the email or Google account your Magic wallet uses.",
@@ -1329,14 +1345,15 @@
     },
     "store": {
       "meta": {
-        "title": "Game Store | Beyond Service: Trial of the Gods",
+        "title": "Hedera Game Store | Beyond Service: Trial of the Gods",
         "description": "Hedera exclusives for Beyond Service: skins, weapons and characters, paid for in HBAR."
       },
-      "title": "GAME STORE",
-      "intro": "Hedera exclusives for Beyond Service, paid for in HBAR. Prices are set in naira; the HBAR shown is an estimate until checkout.",
+      "title": "HEDERA GAME STORE",
+      "intro": "Only Hedera network exclusive items are sold here: skins, weapons and characters for Beyond Service, paid for in HBAR and sent to your linked Hedera wallet. Merch and comics are in the Merch Store. Prices are set in naira; the HBAR shown is an estimate, and the payment page has the exact amount. Other items are in the game itself.",
       "signedOut": "Anyone can browse. Sign in and link a wallet to buy.",
       "filterFamily": "Type",
       "filterRarity": "Rarity",
+      "filterSeason": "Season",
       "all": "All",
       "free": "FREE",
       "freeNote": "Free with a linked wallet",
@@ -1351,12 +1368,17 @@
       "signInToSee": {
         "title": "SIGN IN TO SEE THE STORE",
         "body": "The store shows what each player can buy and claim, so it opens once you're signed in."
-      }
+      },
+      "bundles": "BUNDLES",
+      "items": "ITEMS",
+      "bundleKind": "Bundle · {n} items",
+      "worth": "{amount} if bought one by one"
     },
     "asset": {
       "back": "Back to the store",
       "games": "Unlocks in",
       "collection": "Collection",
+      "season": "Season",
       "serial": "Serial #{n}",
       "buy": "BUY WITH HBAR",
       "signInToBuy": "SIGN IN TO BUY",
@@ -1367,24 +1389,41 @@
       "owned": "It's in your wallet and unlocked in the game.",
       "minting": "On its way to your wallet…",
       "soldOut": "Every one of this edition has been sold.",
-      "estimate": "Quoted in HBAR when you check out.",
+      "estimate": "The payment page shows the exact HBAR.",
       "missing": "This exclusive isn't on the store."
+    },
+    "bundle": {
+      "meta": {
+        "title": "Bundle | Beyond Service: Trial of the Gods",
+        "description": "A bundle of Hedera exclusives for Beyond Service, paid for in HBAR."
+      },
+      "kind": "Bundle · {n} items",
+      "inside": "IN THIS BUNDLE",
+      "season": "Season",
+      "saving": "You save {amount} on buying them one by one.",
+      "unavailable": "One of the items in this bundle has sold out or left the store, so the bundle can't be bought.",
+      "someOwned": "You already own {names}. A bundle is bought whole, so buy the others one by one:",
+      "allOwned": "Everything in this bundle is already in your wallet.",
+      "missing": "This bundle isn't on the store."
     },
     "exclusives": {
       "meta": {
-        "title": "My Exclusives | Beyond Service: Trial of the Gods",
-        "description": "The Hedera exclusives in your linked wallet."
+        "title": "My Hedera Assets | Beyond Service: Trial of the Gods",
+        "description": "The Hedera assets in your linked wallet."
       },
-      "title": "MY EXCLUSIVES",
-      "intro": "What's in your linked wallet, and the free exclusives waiting for you.",
+      "title": "MY HEDERA ASSETS",
+      "intro": "The Hedera assets in your linked wallet, what you've earned in the game, and the free ones waiting for you to claim.",
       "owned": "IN YOUR WALLET",
       "claimable": "FREE TO CLAIM",
       "failed": "Couldn't be sent",
       "empty": {
-        "title": "NO EXCLUSIVES YET",
-        "body": "Claim a free one, or find one in the game store.",
+        "title": "NO HEDERA ASSETS YET",
+        "body": "Claim a free one, or find one in the Hedera game store.",
         "cta": "BROWSE THE STORE"
-      }
+      },
+      "earned": "EARNED, READY TO CLAIM",
+      "earnedBadge": "EARNED",
+      "earnedNote": "Earned in the game"
     },
     "claim": {
       "label": "Claim an exclusive",
@@ -1401,7 +1440,9 @@
       "doneTitle": "IT'S YOURS",
       "doneBody": "{name} is in your wallet. It unlocks in the game on its next sync.",
       "done": "DONE",
-      "failed": "It couldn't be sent this time. Try again."
+      "failed": "It couldn't be sent this time. Try again.",
+      "introEarned": "You earned this in the game. It goes straight to {account}.",
+      "notEarned": "There's no unclaimed award for this on your account. If you think there should be, contact support."
     },
     "checkout": {
       "meta": {
@@ -1413,37 +1454,29 @@
       "order": "Order {id}",
       "price": "Price",
       "youPay": "You pay",
-      "quoting": "Getting your HBAR quote…",
-      "expiresIn": "Quote holds for {time}",
-      "payTo": "Paid to",
-      "memo": "Memo",
-      "from": "From",
-      "balance": "Your wallet holds {amount}.",
-      "low": "That's less than this quote. Add HBAR to your wallet, then pay.",
-      "pay": "PAY {amount}",
-      "payNote": "Your wallet asks you to approve one payment to Goondu, carrying the memo above.",
-      "paying": "Approve the payment in your wallet…",
-      "rejected": "The payment wasn't approved, so nothing left your wallet.",
-      "awaiting": "Payment sent. Waiting for it to be confirmed…",
-      "expired": {
-        "title": "QUOTE EXPIRED",
-        "body": "HBAR's price moves, so a quote only holds for 30 minutes. Get a new one to carry on.",
-        "cta": "GET A NEW QUOTE"
-      },
-      "underpaid": {
-        "title": "PAYMENT SHORT",
-        "body": "We received {paid}, less than the {quote} quoted, so the order didn't go through. Your HBAR is going back to your wallet."
-      },
-      "failed": "The payment couldn't be completed. Try again.",
+      "payNote": "You'll pay on NOWPayments' secure page, which shows the exact HBAR to send. Pay from any Hedera wallet, then come back here for your receipt.",
+      "failed": "The payment page didn't open, and nothing was charged. Try again.",
       "noWallet": {
         "title": "LINK A WALLET FIRST",
-        "body": "HBAR payments come from your own wallet. Link one, then come back to pay.",
+        "body": "What you buy is sent to your linked Hedera wallet. Link one, then come back to pay.",
         "cta": "LINK A WALLET"
       },
       "unavailable": "This exclusive can't be bought right now.",
+      "bundleUnavailable": "This bundle can't be bought right now.",
       "nothing": "There's nothing to pay for here.",
-      "payByHand": "From your wallet app, send exactly {amount} to {account} with the memo {memo}. Without the memo we can't match the payment to this order.",
-      "watching": "Watching for your payment…"
+      "sentTo": "Goes to your wallet",
+      "continue": "CONTINUE TO PAYMENT",
+      "opening": "Opening the payment page…",
+      "approve": {
+        "title": "ALLOW THIS COLLECTION FIRST",
+        "titleMany": "ALLOW THESE COLLECTIONS FIRST",
+        "body": "Before your wallet can receive {name}, approve the {collection} collection in {wallet}. It's a one-time step per collection, and Hedera charges a small network fee for it.",
+        "bodyMany": "Before your wallet can receive everything in {name}, approve these collections in {wallet}. It's a one-time step per collection, and Hedera charges a small network fee for each.",
+        "confirming": "Checking the approval on Hedera…",
+        "rejected": "The collection wasn't approved. Try again when you're ready.",
+        "unconfirmed": "The approval hasn't shown up on Hedera yet. Wait a moment, then try again.",
+        "done": "Approved. Your wallet can receive it now."
+      }
     },
     "order": {
       "meta": {
@@ -1456,22 +1489,35 @@
       "minting": "{name} is on its way to your wallet…",
       "orderPaid": "Your order is paid.",
       "failedTitle": "IT COULDN'T BE SENT",
-      "failedBody": "Your payment went through, but {name} couldn't be sent to your wallet, so your HBAR is going back to you.",
-      "refundPending": "Refund on its way",
-      "refundSent": "Refunded to your wallet",
+      "failedBody": "Your payment went through, but {name} couldn't be sent to your wallet. Our team will send it again or refund you.",
       "awaitingTitle": "WAITING FOR YOUR PAYMENT",
       "awaitingBody": "This order isn't paid yet.",
       "continue": "CONTINUE TO PAYMENT",
       "paid": "Paid",
-      "quote": "Quote",
-      "memo": "Memo",
       "date": "Date",
-      "payment": "Payment",
-      "refund": "Refund",
-      "nft": "NFT",
       "hub": "GO TO YOUR HUB",
       "store": "Back to the store",
-      "missing": "We couldn't find that order."
+      "missing": "We couldn't find that order.",
+      "number": "Order",
+      "price": "Price",
+      "confirmingTitle": "CHECKING YOUR PAYMENT",
+      "confirmingBody": "If you've paid, it can take a few minutes to be confirmed, and this page updates by itself. If you left before paying, carry on with it here.",
+      "partial": "{received} of {asked} has arrived so far.",
+      "payFailedTitle": "THE PAYMENT DIDN'T GO THROUGH",
+      "payFailedBody": "This order isn't paid. You can try again.",
+      "refundedTitle": "REFUNDED",
+      "refundedBody": "This order's payment was sent back.",
+      "onItsWay": "On its way",
+      "notSent": "Not sent",
+      "serial": "Serial #{n}",
+      "nfts": "NFTs",
+      "refund": {
+        "title": "REFUND",
+        "amount": "Sent back",
+        "date": "Date",
+        "reason": "Reason",
+        "transaction": "Transaction"
+      }
     },
     "prize": {
       "meta": {
@@ -1493,6 +1539,16 @@
           "voters": "Voter's card (PVC)"
         },
         "idNumber": "ID number",
+        "pictures": "Pictures of your ID",
+        "picturesHint": "Clear photos, with all four corners in view and nothing covered. JPG, PNG or WebP.",
+        "front": "Front",
+        "back": "Back",
+        "backOptional": "Back, if your ID has one",
+        "photoPage": "Photo page",
+        "addPicture": "ADD PICTURE",
+        "changePicture": "CHANGE",
+        "badPicture": "That file can't be used. Pick a JPG, PNG or WebP picture under 15 MB.",
+        "missingPictures": "Add the pictures of your ID.",
         "submit": "SUBMIT",
         "missing": "Fill in every field."
       },
@@ -1563,6 +1619,15 @@
         "title": "NO ACTIVITY YET",
         "body": "Claims, purchases and prizes show up here.",
         "cta": "BROWSE THE STORE"
+      },
+      "orders": "ORDERS",
+      "history": "ON HEDERA",
+      "status": {
+        "awaiting": "Not paid",
+        "paid": "Paid, on its way",
+        "minted": "In your wallet",
+        "failed": "Not completed",
+        "refunded": "Refunded"
       }
     },
     "settings": {
@@ -1587,12 +1652,11 @@
       "paystack": "Card, bank or transfer",
       "paystackNote": "Through Paystack.",
       "hbar": "HBAR",
-      "hbarNote": "From your Hedera wallet. You'll get a quote that holds for 30 minutes.",
+      "hbarNote": "You'll finish on the HBAR payment page, paying from any Hedera wallet.",
       "logoAlt": "Hedera",
       "discount": "{pct}% off when you pay in HBAR",
       "discountRow": "HBAR discount ({pct}%)",
-      "discountNote": "{pct}% off {amount} for paying in HBAR",
-      "hbarNoteLive": "You'll finish on the HBAR payment page, paying from any Hedera wallet."
+      "discountNote": "{pct}% off {amount} for paying in HBAR"
     },
     "tournament": {
       "label": "PRIZES",

@@ -45,9 +45,61 @@ blockers live in local working notes and are deliberately not repeated here.
   Play Games stays, for a game account made with a different email.
 - On the live service, a tournament's page shows how it pays (cash, HBAR or both) and the HBAR
   for each place, as the tournament was set up.
+- The Hedera Game Store has bundles: skins, weapons and characters sold together under one name
+  and one price. On the shelf a bundle is a stack of cards with one item on top. Its page shows
+  every item in it, the price, and how much it saves against buying the items one by one. Each item
+  is still sold on its own too. A player who already owns some of a bundle's items is sent to buy
+  the others one by one.
+- The Hedera Game Store can be filtered by season, such as Christmas 2026, as well as by type and
+  rarity, and an exclusive's page names its season.
+- My Hedera Assets can be filtered by season too, so players can see what they hold from each one.
+- Registering for a tournament asks which region the player competes in. It starts on their own
+  region, or on the tournament's when they have none, and a different choice becomes their region
+  on their profile too. An (i) beside it explains that a region is a league, not where someone
+  lives.
+- Registering for a tournament asks the player to confirm that they are 18 or older.
+- A tournament for one region only takes that region's players. Registering says so, and that a
+  player can switch to that region to join if they want to. CONFIRM REGISTRATION sends nothing
+  until the region fits and every box is ticked, and says what's missing.
+- Sign In and Create Account have an X in the corner. It goes back to the page the visitor came
+  from, or to The Game when there isn't one.
+- Trophies and other exclusives earned in the game show in My Hedera Assets, under Earned, ready
+  to claim. Claiming one sends it to the player's linked wallet. They are never sold, and their
+  cards say what they were earned for.
+- Exclusives can be Mythic, a rarity above Legendary.
+- On the live service, Hedera Activity lists the player's game store orders. Each opens its
+  receipt, where an order left unpaid can still be paid.
+- A tournament can be open only to players who own a Hedera exclusive. It is marked HEDERA
+  EXCLUSIVE REQUIRED in the list and on its page, and Register Now says so before the form.
+- A player without an exclusive who tries to enter one of those tournaments is told what they need
+  and sent to the Hedera Game Store. Once they have one they can try again, with the form as they
+  left it. If what they own can't be checked at that moment, they are asked to try again shortly.
+- On the live service, a refunded game store order says so on its receipt: how much was sent back,
+  when, why, and a HashScan link when it was sent in HBAR. Hedera Activity lists the refund too.
+- Before paying for an exclusive or a bundle, a player whose HashPack wallet hasn't approved its
+  collection is asked to approve it first, since the wallet couldn't receive it otherwise. A bundle
+  from several collections takes one approval. Continue to Payment appears once Hedera has recorded
+  it, on the checkout and on the receipt of an order not paid yet. Magic wallets aren't asked.
 
 ### Changed
 
+- On the live service, the Hedera Game Store's bundles come from the Hedera service: their status,
+  their items (including any sold only in the bundle) and their own page, which opens from a link
+  even before the bundle is on the store. Buying one buys the whole bundle.
+- The prize identity check uploads the pictures of the ID first, then sends the details, as the
+  live service now asks.
+- Registering for a tournament sends the region the player competes from with the entry.
+- In the Hedera section, Game Store is now the Hedera Game Store and My Exclusives is now My Hedera
+  Assets. The store says it sells only Hedera network exclusive items, and points to the Merch
+  Store for merch and comics and to the game itself for everything else.
+- An HBAR prize's identity check now asks for pictures of the ID as well as the typed details:
+  the photo page of a passport, the front and back of a driver's licence or voter's card, and the
+  front of a NIN (its back too, if it has one). Each picture is made smaller on the phone before
+  it is sent.
+- Hedera is now one of the menu's main links, between Competition and About Goondu, instead of a
+  small link at the foot of the menu.
+- The Hedera section can run on Hedera mainnet (`NEXT_PUBLIC_HEDERA_NETWORK=mainnet`): wallet
+  linking, signing, HBAR payments and HashScan links all follow it. Unset, it stays on testnet.
 - Create Account no longer asks for a region. A new player starts in Global, or in the region
   their invite link names, and can change it in Edit Profile.
 - On the live service, the Hedera pages open for every signed-in player. A game account no
@@ -203,6 +255,16 @@ blockers live in local working notes and are deliberately not repeated here.
   invite copy says Seeds.
 - The store's Seeds panel shows how far the next reward is and lists every reward with what it
   costs.
+- The menu's COMPETITION link is now TOURNAMENTS. It goes to the same page.
+- The Community Wall's form button says POST instead of SUBMIT.
+- Edit Profile's Location field is now Region, with an (i) that explains what a region is and
+  that it can also be changed when registering for a tournament.
+- On the live service, paying for an exclusive or a bundle goes to the HBAR payment page, the same
+  way merch does, and comes back to a receipt that follows the payment and then the mint. The
+  checkout no longer shows an amount, an address and a memo to send, and the linked wallet is no
+  longer asked to pay.
+- The Hedera Game Store's types come from the collections the team makes in the admin, so a new one
+  can be filtered by as soon as something in it is on the store.
 
 ### Added
 
@@ -385,9 +447,23 @@ blockers live in local working notes and are deliberately not repeated here.
   longer reached from the checkout.
 - The bank transfer page itself (`/merch/checkout/transfer`) is gone. Every payment goes
   through Paystack, which offers bank transfer itself.
+- Create Account no longer asks for a region. Players choose one when they register for a
+  tournament, or on Edit Profile. A region in an invite link is no longer used.
 
 ### Fixed
 
+- The PlayStation Partners and Hedera Africa Hackathon articles have addresses that match their
+  stories, instead of ones left over from test posts. The old links still work and lead to them.
+- A game store order opened on another device names what was bought, a bundle included, instead of
+  breaking on the missing picture.
+- Linking HashPack on a network that can't reach WalletConnect now says so, and suggests mobile
+  data or another Wi-Fi, instead of "Something went wrong".
+- When linking a wallet fails, the page now shows what the wallet or the service said, under the
+  message, so the problem can be reported.
+- The merch checkout shows the HBAR discount on the HBAR option and in the total as soon as the live
+  service publishes it. Until then it shows none rather than a guess.
+- An exclusive stays on My Hedera Assets after the store stops selling it, when its season is
+  over or its sale has closed. Before, it disappeared from the page while still in the wallet.
 - Create Account, Edit Profile and the Competition page's Regional Leagues list the live
   service's own regions. Before, sign-up offered regions the live service didn't have, so every
   new account was refused with "Provided region does not exist".
@@ -413,6 +489,16 @@ blockers live in local working notes and are deliberately not repeated here.
 - Marking a notification read, or all of them, now stays marked. They no longer turn unread
   again while the account service is slow to save, and a mark it refuses is undone with a
   message.
+- After registering for a tournament, REGISTER NOW no longer stays on screen. On the tournament's
+  page it becomes VIEW DETAILS, which goes to the tournament's details, and its card reads VIEW
+  DETAILS. The featured tournament, which already has VIEW DETAILS beside it, drops the button.
+- The REGISTER NOW button at the foot of a tournament's page opens registration. It did nothing
+  before.
+- REGISTER FOR A TOURNAMENT at the foot of the Competition page goes up to the tournament list,
+  and back to the Tournaments tab if the leaderboard is showing. On a tournament whose
+  registration has closed, it goes to the Competition page's list. It did nothing before.
+- Pressing Escape in an open list inside a dialog, such as the region list when registering,
+  closes the list and leaves the dialog open.
 
 ---
 

@@ -9,6 +9,7 @@ import { CTA, PANEL, QUIET, TEXT_LINK, TILE } from "@/components/hedera/styles";
 import { BracketButton } from "@/components/ui/BracketButton";
 import { estimateHbar, hashscanUrl } from "@/lib/api/hedera";
 import type { HederaArtKey } from "@/lib/hedera/art";
+import type { BundleCardArt } from "@/lib/hedera/bundles";
 import { formatFiat, formatHbar } from "@/lib/hedera/format";
 import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
@@ -151,6 +152,7 @@ const RARITY_FIELD: Record<AssetRarity, string> = {
   rare: "bg-slate",
   epic: "bg-clot",
   legendary: "bg-gold-mid",
+  mythic: "bg-crimson",
 };
 
 export function AssetArt({
@@ -166,33 +168,116 @@ export function AssetArt({
 }) {
   return (
     <div className={cn("relative aspect-[4/5] w-full overflow-hidden rounded-lg", RARITY_FIELD[asset.rarity], className)}>
-      <Image
-        src={asset.image}
-        alt={asset.imageAlt}
-        fill
-        // An admin's upload is a link to the backend's storage, which next.config doesn't list.
-        unoptimized={isRemoteImage(asset.image)}
-        priority={priority}
-        sizes={sizes}
-        className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-      />
+      {/* No picture (an owned exclusive whose record has none): the rarity's ground alone. */}
+      {asset.image ? (
+        <Image
+          src={asset.image}
+          alt={asset.imageAlt}
+          fill
+          // An admin's upload is a link to the backend's storage, which next.config doesn't list.
+          unoptimized={isRemoteImage(asset.image)}
+          priority={priority}
+          sizes={sizes}
+          className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+        />
+      ) : null}
     </div>
   );
 }
 
-/** "Epic · Skin". */
+/** Every card in a bundle's stack has the same box: inset in the art's 4:5, so the cards behind can turn out without leaving it. */
+const STACK_CARD = "absolute inset-x-[8%] top-[4%] bottom-[4%] overflow-hidden rounded-lg ring-1";
+
+/**
+ * The cards behind the top one, the farthest first: turned out to either side
+ * and fanned a little wider on hover. The angles keep a fanned card inside the
+ * shelf's gutter. Under reduced motion they don't fan.
+ */
+const BEHIND = [
+  "rotate-[5deg] translate-x-[4%] -translate-y-[1%] motion-safe:group-hover:rotate-[8deg] motion-safe:group-hover:translate-x-[7%]",
+  "-rotate-[5deg] -translate-x-[4%] -translate-y-[1%] motion-safe:group-hover:-rotate-[8deg] motion-safe:group-hover:-translate-x-[7%]",
+];
+
+/**
+ * A bundle's art: a small stack of cards (the team, 2026-12-08). The top card
+ * is the bundle's cover, or its first item; up to two more items lie behind
+ * it. The bundle's page shows every item. `children` sit on the top card (a
+ * badge). No frame draws a bundle.
+ */
+export function BundleArt({
+  cards,
+  alt,
+  sizes,
+  priority = false,
+  className,
+  children,
+}: {
+  /** Top card first. */
+  cards: readonly BundleCardArt[];
+  alt: string;
+  sizes: string;
+  priority?: boolean;
+  className?: string;
+  children?: ReactNode;
+}) {
+  const [top, ...rest] = cards;
+  const behind = rest.slice(0, 2).reverse();
+  const ground = (card: BundleCardArt | undefined) => (card?.rarity ? RARITY_FIELD[card.rarity] : "bg-ash");
+  const picture = (card: BundleCardArt, imageClass: string, first = false) => (
+    <Image
+      src={card.image}
+      alt=""
+      fill
+      unoptimized={isRemoteImage(card.image)}
+      priority={first && priority}
+      sizes={sizes}
+      className={cn("object-cover object-top", imageClass)}
+    />
+  );
+
+  return (
+    <div role="img" aria-label={alt} className={cn("group relative aspect-[4/5] w-full", className)}>
+      {behind.map((card, i) => (
+        <div
+          key={card.image + i}
+          className={cn(
+            STACK_CARD,
+            ground(card),
+            // A lighter rim than the top card's: the art is on black, so the edge is what shows the card is there.
+            "ring-menu-fg/25 transition-[rotate,translate] duration-500 ease-out motion-reduce:transition-none",
+            BEHIND[behind.length === 1 ? 1 : i],
+          )}
+        >
+          {picture(card, "")}
+          <span aria-hidden className="bg-ink/30 motion-safe:group-hover:bg-ink/10 absolute inset-0 transition-colors duration-500" />
+        </div>
+      ))}
+      <div className={cn(STACK_CARD, ground(top), "ring-menu-fg/10 shadow-ink/70 shadow-2xl")}>
+        {top
+          ? picture(
+              top,
+              "transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100",
+              true,
+            )
+          : null}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** "Epic · Skins": the family in the admin's own words. */
 export function AssetKind({ asset, messages, className }: { asset: HederaAsset; messages: Messages; className?: string }) {
-  const t = messages.hedera;
   return (
     <p className={cn("text-menu-fg/70 font-body text-body-sm leading-none", className)}>
-      {t.rarity[asset.rarity]} · {t.family[asset.family]}
+      {messages.hedera.rarity[asset.rarity]} · {asset.familyName}
     </p>
   );
 }
 
 /**
  * A price on the shelf: the HBAR estimate first, the naira it's set in after.
- * The exact HBAR is quoted at checkout. A free exclusive says FREE.
+ * The payment page has the exact HBAR. A free exclusive says FREE.
  */
 export function AssetPrice({
   asset,
@@ -200,7 +285,8 @@ export function AssetPrice({
   locale,
   size = "md",
 }: {
-  asset: HederaAsset;
+  /** An exclusive, or a bundle. */
+  asset: Pick<HederaAsset, "price" | "hbarEstimate">;
   messages: Messages;
   locale: Locale;
   size?: "md" | "lg";
@@ -215,7 +301,7 @@ export function AssetPrice({
       </div>
     );
   }
-  // No estimate from the backend: the price it's set in is the figure, and the checkout quotes the HBAR.
+  // No estimate from the backend: the price it's set in is the figure, and the payment page has the HBAR.
   const hbar = estimateHbar(asset);
   if (hbar === null) {
     return <p className={cn("font-display text-menu-fg leading-none font-semibold", big)}>{formatFiat(asset.price, locale, messages)}</p>;

@@ -10,11 +10,12 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { PinGlyph } from "@/components/profile/ProfileGlyphs";
 import { BracketButton } from "@/components/ui/BracketButton";
 import { Dropdown } from "@/components/ui/Dropdown";
+import { InfoTip } from "@/components/ui/InfoTip";
 import { toast } from "@/components/ui/Toaster";
 import { MY_PROFILE, useMyProfile } from "@/hooks/useMyProfile";
 import { ApiError } from "@/lib/api/client";
 import { updateMyProfile, uploadMyAvatar, type PlayerProfile } from "@/lib/api/player";
-import type { SignUpRegion } from "@/lib/api/regions";
+import type { PlayerRegion } from "@/lib/api/regions";
 import { HEDERA_ON } from "@/lib/hedera/mode";
 import { cn } from "@/lib/utils/cn";
 import type { Locale } from "@/lib/utils/locales";
@@ -32,17 +33,19 @@ const LinkedWalletSettings = dynamic(() => import("@/components/hedera/LinkedWal
  * `UPLOAD NEW AVATAR` picks a picture, uploads it and makes it the avatar.
  * Both refresh the profile and the header's account chip.
  *
- * LOCATION IS THE REGION LIST, not free text: the API stores a region (the
- * ones admins manage), the same list Create Account offers. It keeps the
- * frame's pin. FLAGGED: the frame draws a text field.
+ * THE FRAME'S LOCATION IS THE REGION, labelled Region since 2026-12-08 (the
+ * user: a region is the league a player competes in, not where they live, so
+ * the label says so and an (i) explains it). The API stores a region (the
+ * ones admins manage); a player changes it here or when they register for a
+ * tournament. It keeps the frame's pin. FLAGGED: the frame draws a text field.
  */
 export function EditProfileForm({
   regions,
   messages,
   locale,
 }: {
-  /** For Location: the regions a player can belong to. */
-  regions: readonly SignUpRegion[];
+  /** For Region: the regions a player can belong to. */
+  regions: readonly PlayerRegion[];
   messages: Messages;
   locale: Locale;
 }) {
@@ -63,7 +66,7 @@ export function EditProfileForm({
 
 type Initial = { avatar: string; firstName: string; lastName: string; username: string; regionId: string };
 
-function fromProfile(p: PlayerProfile, regions: readonly SignUpRegion[]): Initial {
+function fromProfile(p: PlayerProfile, regions: readonly PlayerRegion[]): Initial {
   return {
     avatar: p.avatar,
     firstName: p.firstName,
@@ -90,7 +93,7 @@ function ProfileForm({
   locale,
 }: {
   initial: Initial;
-  regions: readonly SignUpRegion[];
+  regions: readonly PlayerRegion[];
   messages: Messages;
   locale: Locale;
 }) {
@@ -232,7 +235,8 @@ function ProfileForm({
 
         <div className="mt-6">
           <SelectField
-            label={f.locationLabel}
+            label={f.regionLabel}
+            tip={{ label: f.regionTipLabel, text: f.regionTip }}
             placeholder={messages.auth.placeholders.region}
             // As the profile card prints a location: "Enugu, Nigeria", but plain "Global".
             options={regions.map((r) => ({ value: r.id, label: r.slug === "global" ? r.name : `${r.name}, Nigeria` }))}
@@ -340,6 +344,7 @@ function Field({
  */
 function SelectField({
   label,
+  tip,
   placeholder,
   options,
   value,
@@ -347,6 +352,8 @@ function SelectField({
   trailing,
 }: {
   label: string;
+  /** Beside the label, in an `InfoTip`: what the field means. */
+  tip?: { label: string; text: string };
   placeholder: string;
   options: readonly { value: string; label: string }[];
   value: string;
@@ -354,11 +361,20 @@ function SelectField({
   trailing?: ReactNode;
 }) {
   const id = useId();
+  const labelEl = (
+    <label htmlFor={id} id={`${id}-label`} className="text-menu-fg/85 font-body text-body-sm block leading-none">
+      {label}
+    </label>
+  );
   return (
     <div>
-      <label htmlFor={id} id={`${id}-label`} className="text-menu-fg/85 font-body text-body-sm block leading-none">
-        {label}
-      </label>
+      {tip ? (
+        <InfoTip label={tip.label} tip={tip.text}>
+          {labelEl}
+        </InfoTip>
+      ) : (
+        labelEl
+      )}
       {/* The site's dropdown (`ui/Dropdown`) in this form's rounded box: no browser select (the human, 2026-11-23). */}
       <div className="mt-2.5">
         <Dropdown

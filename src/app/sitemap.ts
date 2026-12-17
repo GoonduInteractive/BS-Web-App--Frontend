@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { getCatalogue } from "@/lib/api/hedera";
+import { getShelf } from "@/lib/api/hedera";
 import { getComics, getProducts } from "@/lib/api/merch";
 import { getCharacters } from "@/lib/api/characters";
 import { getArticles } from "@/lib/api/news";
@@ -23,14 +23,14 @@ import { DEFAULT_LOCALE, LOCALES } from "@/lib/utils/locales";
  * they are the Coming Soon page for now, and `noindex`).
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [articles, characters, products, comics, tournaments, exclusives] = await Promise.all([
+  const [articles, characters, products, comics, tournaments, shelf] = await Promise.all([
     // An entry exists when its English file does; the path is the same in both locales.
     getArticles(DEFAULT_LOCALE),
     getCharacters(DEFAULT_LOCALE),
     getProducts(),
     getComics(),
     getTournamentSlugs(),
-    getCatalogue(),
+    getShelf(),
   ]);
 
   const paths: { path: string; priority: number; lastModified?: string }[] = [
@@ -50,7 +50,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // The Hedera section's public pages; dropped below while the section is hidden.
     { path: "/hedera", priority: 0.6 },
     { path: "/hedera/store", priority: 0.6 },
-    ...exclusives.map((a) => ({ path: `/hedera/store/${a.id}`, priority: 0.4 })),
+    ...shelf.assets.map((a) => ({ path: `/hedera/store/${a.id}`, priority: 0.4 })),
+    ...shelf.bundles.map((b) => ({ path: `/hedera/store/bundles/${b.id}`, priority: 0.4 })),
   ];
 
   const absolute = (p: string) => new URL(p, SITE_URL).toString();

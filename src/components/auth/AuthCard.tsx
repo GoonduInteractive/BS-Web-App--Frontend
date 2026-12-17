@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { AuthClose } from "@/components/auth/AuthClose";
 import { cn } from "@/lib/utils/cn";
 import type { Messages } from "@/lib/utils/messages";
 
@@ -21,6 +22,7 @@ export function AuthCard({
   locale,
   title,
   back,
+  closable = false,
   offset = "low",
   titleGap = "sm:mt-11",
   children,
@@ -30,6 +32,8 @@ export function AuthCard({
   title: string;
   /** Forgot Password's arrow, left of the title. */
   back?: { href: string; label: string };
+  /** The X in the corner, back to the page the visitor came from. Sign In and Create Account have it. */
+  closable?: boolean;
   offset?: "high" | "low";
   /** Logo to title, from `sm` up. Sign In draws 61px, Create Account 47, Confirm Email 36. */
   titleGap?: string;
@@ -39,7 +43,7 @@ export function AuthCard({
     <main className="bg-roster flex min-h-dvh justify-center px-4 py-10 md:pb-24">
       <div
         className={cn(
-          "border-smoke bg-pitch h-fit w-full max-w-[39.25rem] rounded-[1.25rem] border px-5 pt-8 pb-10 sm:px-[4.375rem]",
+          "border-smoke bg-pitch relative h-fit w-full max-w-[39.25rem] rounded-[1.25rem] border px-5 pt-8 pb-10 sm:px-[4.375rem]",
           offset === "high" ? "md:mt-[4.5rem]" : "md:mt-[7rem]",
         )}
       >
@@ -58,6 +62,7 @@ export function AuthCard({
             className="h-auto w-40 select-none sm:w-48"
           />
         </Link>
+        {closable ? <AuthClose locale={locale} label={messages.auth.close} /> : null}
 
         <div className={cn("relative mt-7 flex items-center justify-center", titleGap)}>
           {back ? (
