@@ -5,6 +5,7 @@ tags:
   - announcement
 coverStyle: full
 image: /assets/news/playstation.png
+coverFit: whole
 band: clot
 bodyImage: ""
 ---

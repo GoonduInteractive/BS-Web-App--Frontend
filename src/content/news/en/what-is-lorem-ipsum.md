@@ -9,9 +9,10 @@ tags:
 coverStyle: full
 image: /assets/news/playstation.png
 imageAlt: Goondu Games, official PlayStation Partner, Beyond Service game
+coverFit: whole
 band: clot
 volume: vol 4
-coverTitle: What is Lorem Ipsum?
+coverTitle: Goondu Games Joins PlayStation Partners | Beyond
 author: Glory okafor
 bodyImage: ""
 ---
