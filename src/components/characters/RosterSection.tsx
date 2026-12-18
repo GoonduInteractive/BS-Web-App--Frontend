@@ -162,13 +162,13 @@ export function RosterSection({
         className={`relative mx-auto w-full max-w-[90rem] px-6 pb-40 md:pb-[13.375rem] ${CARD_WIDTH}`}
       >
         {groups.length === 0 ? (
-          // Nobody switched on yet: the Coming Soon lines under a pair of
-          // swords, to the cart's empty-state anatomy. No CTA - this is the
-          // middle of a gate page.
+          // Nobody switched on yet: the roster's own lines (human, 2026-12-18)
+          // under a pair of swords, to the cart's empty-state anatomy. No CTA -
+          // this is the middle of a gate page.
           <EmptyState
             icon={Swords}
-            title={messages.comingSoon.title}
-            body={messages.comingSoon.body}
+            title={messages.characters.roster.empty.title}
+            body={messages.characters.roster.empty.body}
             className="pt-24 md:pt-[12rem]"
           />
         ) : null}

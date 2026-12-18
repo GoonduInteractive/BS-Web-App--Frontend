@@ -88,8 +88,8 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           </div>
         ) : (
           // Live with no chapter on sale (or the API closed to anyone signed out):
-          // COMING SOON, as the store says. No frame draws it.
-          <EmptyState icon={BookOpen} title={messages.comingSoon.title} body={messages.comingSoon.body} className="mt-24 pb-28 md:mt-50" />
+          // NO COMICS YET, the page's own lines (human, 2026-12-18). No frame draws it.
+          <EmptyState icon={BookOpen} title={messages.comics.empty.title} body={messages.comics.empty.body} className="mt-24 pb-28 md:mt-50" />
         )}
 
         {explore.length > 0 ? (

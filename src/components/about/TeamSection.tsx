@@ -72,7 +72,7 @@ export function TeamSection({ members, messages }: { members: readonly TeamMembe
         <div id={`team-panel-${group}`} role="tabpanel" aria-labelledby={`team-tab-${group}`}>
         <Reveal key={group} as="div">
           {shown.length === 0 ? (
-            <EmptyTeam messages={messages} />
+            <EmptyTeam messages={messages} group={group} />
           ) : (
             /* A WRAPPING FLEX ROW, NOT A GRID, so that a short last row centres
                itself - one card left over sits in the middle, two sit either side

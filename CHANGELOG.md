@@ -16,6 +16,16 @@ blockers live in local working notes and are deliberately not repeated here.
 
 ## [Unreleased]
 
+### 2026-12-18
+
+#### Changed
+
+- ACTIVE REGIONS on the Competition page shows its first six regions. VIEW ALL opens the rest, with
+  the number of regions on the button, and SHOW FEWER REGIONS folds them back without the page
+  jumping away.
+- Empty sections say what belongs there instead of COMING SOON!: no news, no comics, no merch, no
+  characters, no tournament right now, no Hall of Ascension champions, and no one yet in a team tab.
+
 ### 2026-12-17
 
 #### Added

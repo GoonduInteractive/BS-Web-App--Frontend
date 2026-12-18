@@ -8,7 +8,9 @@ import { BracketButton } from "@/components/ui/BracketButton";
  * 208 / 300, a heading, a line under it, and - when the state owns a page -
  * a bracket CTA. No frame exists for the states that use this (the News page
  * before its first article, the team before its first person), so they borrow
- * the cart's shape and speak lines that already exist in both locales.
+ * the cart's shape. Each speaks its own section's lines, "NO COMICS YET" and
+ * what will appear there (human, 2026-12-18), never the hidden-section Coming
+ * Soon lines, which say nothing about where the visitor is.
  *
  * THE GLYPH IS A LUCIDE ICON, per the human (2026-09-22): nothing was delivered
  * for these states, and the icon stands in at the cart glyph's size and colour
@@ -36,7 +38,7 @@ export function EmptyState({
       <h2 className="font-display text-menu-fg mt-10.75 text-[2.25rem] leading-none font-semibold tracking-tighter uppercase">
         {title}
       </h2>
-      <p className="text-menu-fg font-body text-body mt-0.75 max-w-[32rem] leading-tight">{body}</p>
+      <p className="text-menu-fg font-body text-body mt-0.75 max-w-[32rem] leading-tight text-balance">{body}</p>
 
       {cta ? (
         <div className="mt-11.75">
