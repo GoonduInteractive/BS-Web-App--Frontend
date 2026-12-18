@@ -144,6 +144,10 @@
       "modal": {
         "cta": "TODO ig: SEE FULL DETAILS",
         "close": "TODO ig: Close"
+      },
+      "empty": {
+        "title": "TODO ig: NO CHARACTERS YET",
+        "body": "TODO ig: The gods, champions and legends of the Trial will be revealed here soon."
       }
     },
     "detail": {
@@ -202,7 +206,11 @@
       },
       "days": "TODO ig: {n} DAYS",
       "players": "TODO ig: {n} PLAYERS",
-      "plateAlt": "TODO ig: Nze Ugwuoke, the fallen chief priest, staff in hand and chi burning in his raised palm"
+      "plateAlt": "TODO ig: Nze Ugwuoke, the fallen chief priest, staff in hand and chi burning in his raised palm",
+      "empty": {
+        "title": "TODO ig: NO TOURNAMENTS RIGHT NOW",
+        "body": "TODO ig: The next tournament will be announced here. Check back soon to claim your place in the arena."
+      }
     },
     "status": {
       "registrationOpen": "TODO ig: REGISTRATION OPEN",
@@ -270,13 +278,19 @@
       "body": "TODO ig: The Tournament of the Gods extends far beyond a single arena. Regional leagues allow ascendants to compete locally, build rivalries, and represent their communities on the path to national and global recognition.",
       "body2": "TODO ig: Compete against nearby ascendants, build local rivalries, and earn your place on the regional leaderboard.",
       "cta": "TODO ig: VIEW ACTIVE PLAYER MAP",
-      "regionsTitle": "TODO ig: ACTIVE REGIONS"
+      "regionsTitle": "TODO ig: ACTIVE REGIONS",
+      "regionsMore": "TODO ig: VIEW ALL {n} REGIONS",
+      "regionsFewer": "TODO ig: SHOW FEWER REGIONS"
     },
     "hall": {
       "heading": "TODO ig: HALL OF ASCENSION",
       "aside": "TODO ig: The greatest ascendants have etched their names into the history of the Trial. Their victories continue to inspire those who dare to enter Ogbun’abali’s arena.",
       "season": "TODO ig: Season {n}",
-      "portraitAlt": "TODO ig: {handle}, champion of season {n}"
+      "portraitAlt": "TODO ig: {handle}, champion of season {n}",
+      "empty": {
+        "title": "TODO ig: NO CHAMPIONS YET",
+        "body": "TODO ig: No season has been won yet. The first champions' names will be etched here."
+      }
     },
     "gods": {
       "title": "TODO ig: THE GODS ARE WATCHING",
@@ -663,6 +677,16 @@
       "note": {
         "hint": "TODO ig: Psst…",
         "open": "TODO ig: About {name}"
+      },
+      "empty": {
+        "core": {
+          "title": "TODO ig: NO TEAM MEMBERS YET",
+          "body": "TODO ig: The people building Beyond Service will be introduced here soon."
+        },
+        "contributors": {
+          "title": "TODO ig: NO CONTRIBUTORS YET",
+          "body": "TODO ig: Everyone who helps build Beyond Service will be credited here."
+        }
       }
     },
     "partners": {
@@ -871,6 +895,10 @@
       },
       "label": "TODO ig: {formats} – Vol. {volume}, Ch. {chapter}",
       "chooseFormat": "TODO ig: Choose a format"
+    },
+    "empty": {
+      "title": "TODO ig: NO MERCH YET",
+      "body": "TODO ig: New merch and comics for the Trial are on their way. Check back soon."
     }
   },
   "news": {
@@ -894,7 +922,11 @@
     },
     "byline": "TODO ig: By Goondu Staff",
     "relativeDays": "TODO ig: {n} DAYS AGO",
-    "relativeToday": "TODO ig: TODAY"
+    "relativeToday": "TODO ig: TODAY",
+    "empty": {
+      "title": "TODO ig: NO NEWS YET",
+      "body": "TODO ig: Updates on the game, its tournaments and the community will be posted here. Check back soon."
+    }
   },
   "profile": {
     "meta": {
@@ -1033,6 +1065,10 @@
       "shareHeading": "TODO ig: SHARE THIS COMIC",
       "shareSub": "TODO ig: Earn Seeds when friends read\nthis comic through your link.",
       "shielded": "TODO ig: Reading paused. Come back to this window to keep reading."
+    },
+    "empty": {
+      "title": "TODO ig: NO COMICS YET",
+      "body": "TODO ig: The first chapter of the story is on its way. Check back soon to start reading."
     }
   },
   "legal": {

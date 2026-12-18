@@ -91,7 +91,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         ) : null}
 
         {empty ? (
-          <EmptyState icon={ShoppingBag} title={messages.comingSoon.title} body={messages.comingSoon.body} className="pt-24 md:pt-43" />
+          <EmptyState icon={ShoppingBag} title={messages.merch.empty.title} body={messages.merch.empty.body} className="pt-24 md:pt-43" />
         ) : null}
 
         {listing.length ? (

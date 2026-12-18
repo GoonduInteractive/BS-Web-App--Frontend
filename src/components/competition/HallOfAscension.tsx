@@ -34,7 +34,7 @@ export async function HallOfAscension({ messages, locale }: { messages: Messages
       </div>
 
       {entries.length === 0 ? (
-        <EmptyState icon={Trophy} title={messages.comingSoon.title} body={messages.comingSoon.body} className="mt-14 xl:mt-23" />
+        <EmptyState icon={Trophy} title={t.empty.title} body={t.empty.body} className="mt-14 xl:mt-23" />
       ) : (
         <Reveal delay={160} className="mt-12 grid gap-5.5 sm:grid-cols-2 lg:mt-25 lg:grid-cols-3">
           {entries.map((entry) => (
