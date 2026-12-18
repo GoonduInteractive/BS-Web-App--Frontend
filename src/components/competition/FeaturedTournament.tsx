@@ -57,8 +57,8 @@ export async function FeaturedTournament({
         ) : (
           <EmptyState
             icon={Swords}
-            title={messages.comingSoon.title}
-            body={messages.comingSoon.body}
+            title={messages.competition.featured.empty.title}
+            body={messages.competition.featured.empty.body}
             className="mt-14 xl:mt-23"
           />
         )}

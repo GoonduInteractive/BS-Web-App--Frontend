@@ -1,5 +1,6 @@
 import Image from "next/image";
 
+import { RegionList } from "@/components/competition/RegionList";
 import { Reveal } from "@/components/motion/Reveal";
 import { BracketButton } from "@/components/ui/BracketButton";
 import { orOnRequest } from "@/lib/api/build";
@@ -52,24 +53,7 @@ export async function RegionalLeagues({ messages }: { messages: Messages }) {
           <h3 className="font-display text-menu-fg text-h5 font-semibold tracking-[-0.055em] uppercase">
             {t.regionsTitle}
           </h3>
-          <ul className="mt-4">
-            {regions.map((region) => (
-              <li
-                key={region.slug}
-                className="border-ash text-menu-fg font-body text-body flex h-12.5 items-center gap-3.5 border-b pt-2"
-              >
-                <Image
-                  src="/assets/competition/arrow-pointer.svg"
-                  alt=""
-                  aria-hidden
-                  width={28}
-                  height={23}
-                  className="h-5.75 w-7 shrink-0 select-none"
-                />
-                {region.name}
-              </li>
-            ))}
-          </ul>
+          <RegionList regions={regions} moreLabel={t.regionsMore} fewerLabel={t.regionsFewer} />
         </Reveal>
       </div>
     </section>
