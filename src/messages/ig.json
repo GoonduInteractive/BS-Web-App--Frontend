@@ -1067,8 +1067,12 @@
       "shielded": "TODO ig: Reading paused. Come back to this window to keep reading."
     },
     "empty": {
-      "title": "TODO ig: NO COMICS YET",
-      "body": "TODO ig: The first chapter of the story is on its way. Check back soon to start reading."
+      "chip": "TODO ig: CHAPTER ONE",
+      "title": "TODO ig: NO COMICS\nYET",
+      "caption": "TODO ig: STILL BEING INKED",
+      "body": "TODO ig: The first chapter of the story is on its way. Check back soon to start reading.",
+      "body2": "TODO ig: Until then, meet the gods, champions and legends you will be reading about.",
+      "cta": "TODO ig: EXPLORE CHARACTERS"
     }
   },
   "legal": {

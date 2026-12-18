@@ -55,6 +55,13 @@ export function generateMetadata({
  */
 export const revalidate = 3600;
 
+/**
+ * EARN ACHIEVEMENTS is hidden (human, 2026-12-18). The section, its copy and
+ * its data stay as they are; `true` brings it back in its place between
+ * ACTIVE TOURNAMENTS and REGIONAL LEAGUES.
+ */
+const SHOW_ACHIEVEMENTS = false;
+
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -85,7 +92,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
             <>
               <FeaturedTournament messages={messages} locale={locale} />
               <ActiveTournaments messages={messages} locale={locale} />
-              <EarnAchievements messages={messages} />
+              {SHOW_ACHIEVEMENTS ? <EarnAchievements messages={messages} /> : null}
               <RegionalLeagues messages={messages} />
               <HallOfAscension messages={messages} locale={locale} />
             </>

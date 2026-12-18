@@ -1067,8 +1067,12 @@
       "shielded": "Reading paused. Come back to this window to keep reading."
     },
     "empty": {
-      "title": "NO COMICS YET",
-      "body": "The first chapter of the story is on its way. Check back soon to start reading."
+      "chip": "CHAPTER ONE",
+      "title": "NO COMICS\nYET",
+      "caption": "STILL BEING INKED",
+      "body": "The first chapter of the story is on its way. Check back soon to start reading.",
+      "body2": "Until then, meet the gods, champions and legends you will be reading about.",
+      "cta": "EXPLORE CHARACTERS"
     }
   },
   "legal": {

@@ -1,4 +1,3 @@
-import { Trophy } from "lucide-react";
 import Image from "next/image";
 
 import { Reveal } from "@/components/motion/Reveal";
@@ -12,7 +11,7 @@ import type { HallEntry } from "@/types/hall";
 /**
  * HALL OF ASCENSION, written in the CMS (`hall` collection). Before the first
  * champion is published the heading stands over the empty state the team and
- * the roster use: the Coming Soon lines and a trophy, no CTA mid-page.
+ * the roster use: its own lines and the cup glyph, no CTA mid-page.
  */
 export async function HallOfAscension({ messages, locale }: { messages: Messages; locale: Locale }) {
   const entries = await getHallOfAscension(locale);
@@ -34,7 +33,7 @@ export async function HallOfAscension({ messages, locale }: { messages: Messages
       </div>
 
       {entries.length === 0 ? (
-        <EmptyState icon={Trophy} title={t.empty.title} body={t.empty.body} className="mt-14 xl:mt-23" />
+        <EmptyState glyph="cup" title={t.empty.title} body={t.empty.body} className="mt-14 xl:mt-23" />
       ) : (
         <Reveal delay={160} className="mt-12 grid gap-5.5 sm:grid-cols-2 lg:mt-25 lg:grid-cols-3">
           {entries.map((entry) => (

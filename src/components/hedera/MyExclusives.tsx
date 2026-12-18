@@ -1,6 +1,6 @@
 "use client";
 
-import { Gem, SearchX, Wallet } from "lucide-react";
+import { Wallet } from "lucide-react";
 import { useState } from "react";
 
 import { AssetCard } from "@/components/hedera/AssetCard";
@@ -50,7 +50,7 @@ export function MyExclusives({ messages, locale }: { messages: Messages; locale:
   const everything = [...all.held.map((h) => h.asset), ...all.earned, ...all.claimable];
 
   if (holdings.isSuccess && !everything.length) {
-    return <EmptyState icon={Gem} title={t.empty.title} body={t.empty.body} cta={{ href: `/${locale}/hedera/store`, label: t.empty.cta }} className="pt-10" />;
+    return <EmptyState glyph="gem" title={t.empty.title} body={t.empty.body} cta={{ href: `/${locale}/hedera/store`, label: t.empty.cta }} className="pt-10" />;
   }
 
   // The seasons anything here is from, in the order they first appear; a pick that has gone counts as none.
@@ -87,7 +87,7 @@ export function MyExclusives({ messages, locale }: { messages: Messages; locale:
         </div>
       ) : null}
 
-      {!held.length && !toClaim.length ? <EmptyState icon={SearchX} title={s.empty.title} body={s.empty.body} className="-mt-6" /> : null}
+      {!held.length && !toClaim.length ? <EmptyState glyph="lens" title={s.empty.title} body={s.empty.body} className="-mt-6" /> : null}
 
       {held.length ? (
         <section>
