@@ -27,5 +27,14 @@ export const HEDERA_ON = HEDERA_MODE !== "off";
 
 export const HEDERA_LIVE = HEDERA_MODE === "live";
 
-/** The network the section reads and links on: testnet until the team moves the backend to mainnet. */
-export const HEDERA_NETWORK = "testnet" as const;
+export type HederaNetwork = "mainnet" | "testnet";
+
+/**
+ * The network the wallets pair, sign and pay on, and the HashScan links point
+ * at. `NEXT_PUBLIC_HEDERA_NETWORK=mainnet` for the live site (human,
+ * 2026-12-05); anything else is testnet, which the development backend uses.
+ * It has to match the network of the backend the site talks to: a wallet
+ * linked on one network is unknown to a backend on the other. Inlined at
+ * build, like the mode.
+ */
+export const HEDERA_NETWORK: HederaNetwork = process.env.NEXT_PUBLIC_HEDERA_NETWORK === "mainnet" ? "mainnet" : "testnet";

@@ -16,6 +16,7 @@ import type {
 } from "@/types/tournament";
 
 import { ApiError, apiGet, fromMinor, publicHandle } from "./client";
+import { GLOBAL_REGION } from "./regions";
 
 /**
  * Tournaments, behind a typed contract.
@@ -69,6 +70,8 @@ const apiTournament = z.object({
   region: z.object({ name: z.string(), slug: z.string() }).nullish(),
   // How it pays (since 2026-12-05): cash, HBAR or both.
   prize_paid_in: z.enum(["cash", "hbar", "cash_hbar"]).nullish(),
+  // Players must own a Hedera exclusive to register (since 2026-12-17). Not in production's API until it's deployed.
+  requires_hedera_exclusive: z.boolean().nullish(),
 });
 type ApiTournament = z.output<typeof apiTournament>;
 
@@ -163,6 +166,7 @@ function fromApi(t: ApiTournament, slot: Slot, locale: Locale, messages: Message
     ...(t.description && { description: t.description }),
     status,
     region: t.region?.name ?? messages.competition.regions.global,
+    ...(t.region && t.region.slug !== GLOBAL_REGION && { regionSlug: t.region.slug }),
     ...(t.starts_at && { startsAt: t.starts_at }),
     ...(t.ends_at && { endsAt: t.ends_at }),
     ...(t.registration_closes_at && { closesAt: t.registration_closes_at }),
@@ -173,6 +177,7 @@ function fromApi(t: ApiTournament, slot: Slot, locale: Locale, messages: Message
     }),
     ...(t.mode && { format: t.mode }),
     ...(t.is_paid && t.fee_minor ? { fee: fromMinor(t.fee_minor) } : {}),
+    ...(t.requires_hedera_exclusive && { requiresExclusive: true }),
     ...(t.player_slots != null && { slots: { taken: t.entries, total: t.player_slots } }),
     ...(t.prize_paid_in && { prize: { type: PRIZE_TYPE[t.prize_paid_in], hbar: [] } }),
     detail: { stages: [] },

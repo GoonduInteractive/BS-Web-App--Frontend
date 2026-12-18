@@ -1,6 +1,7 @@
+import { LockKeyhole } from "lucide-react";
 import Image from "next/image";
 
-import { BracketButton } from "@/components/ui/BracketButton";
+import { TournamentCardCta } from "@/components/competition/TournamentCardCta";
 import { TornDivider } from "@/components/ui/TornDivider";
 import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
@@ -49,6 +50,13 @@ export function TournamentCard({
         </div>
       </div>
 
+      {/* Said before anyone reaches the registration sheet (2026-12-17). The exclusives' own badge, from their cards. */}
+      {tournament.requiresExclusive ? (
+        <p className="bg-ink/85 text-menu-fg font-display absolute top-5 left-5 z-10 inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-[0.9375rem] leading-none font-semibold tracking-[0.06em]">
+          <LockKeyhole aria-hidden className="size-3.5 shrink-0" strokeWidth={2.25} />
+          <span className="pt-0.5">{messages.competition.exclusive.badge}</span>
+        </p>
+      ) : null}
 
       <TornDivider edge="top" depth={12} seed={2136} className="text-charcoal relative -mt-5" />
       <div className="bg-charcoal relative flex flex-1 flex-col px-8 pb-12">
@@ -68,13 +76,13 @@ export function TournamentCard({
 
           {cta ? (
             <div className="col-span-2 -ml-0.5 flex items-center @min-[25.25rem]:col-span-1">
-              <BracketButton
-                size="sm"
+              <TournamentCardCta
+                slug={tournament.slug}
                 href={href}
-                className="px-3.5 py-4 text-[0.875rem] leading-none tracking-normal whitespace-nowrap"
-              >
-                {cta}
-              </BracketButton>
+                label={cta}
+                detailsLabel={messages.competition.cta.details}
+                registration={tournament.status === "open" || tournament.status === "registrationOpen"}
+              />
             </div>
           ) : null}
         </dl>

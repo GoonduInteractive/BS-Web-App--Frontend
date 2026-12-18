@@ -4,9 +4,9 @@ import { ApiError } from "./client";
 import { authedRequest } from "./session";
 
 /**
- * Paying for something - an order, a tournament entry - as the signed-in
- * player: `POST /v1/payments/init` names it and where Paystack should send the
- * player back.
+ * Paying for something - an order, a tournament entry, a game store order -
+ * as the signed-in player: `POST /v1/payments/init` names it and where the
+ * payment page should send the player back.
  *
  * A ZERO-TOTAL ORDER NEVER SEES PAYSTACK (since 2026-11-02): a free comic
  * chapter, say. The API answers `free: true`, has already fulfilled it, and
@@ -31,7 +31,7 @@ const initReply = z.object({
 export type PaymentProvider = "paystack" | "nowpayments";
 
 export async function startPayment(
-  purpose: "order" | "tournament_entry",
+  purpose: "order" | "tournament_entry" | "hedera_order",
   productId: string,
   callbackUrl: string,
   provider?: PaymentProvider,

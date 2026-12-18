@@ -105,6 +105,8 @@ export function TournamentHero({
                 messages={messages}
                 locale={locale}
                 profileHref={`/${locale}/profile`}
+                // Once the player is in: down to the tournament's facts, the first of its details.
+                registeredHref="#details"
                 label={t.detail.register}
                 tone="signal"
                 field="dark"

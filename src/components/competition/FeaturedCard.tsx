@@ -65,6 +65,7 @@ export function FeaturedCard({
         <dl className="mt-7 flex flex-wrap gap-x-9 gap-y-7">
           <Field label={t.featured.labels.participants} value={participants} />
           <Field label={t.featured.labels.rewards} value={tournament.rewards ?? ""} />
+          {tournament.requiresExclusive ? <Field label={t.exclusive.entry} value={t.exclusive.badge} /> : null}
         </dl>
 
 
@@ -76,6 +77,8 @@ export function FeaturedCard({
               messages={messages}
               locale={locale}
               profileHref={`/${locale}/profile`}
+              // Its own VIEW DETAILS is beside it: once the player is in, REGISTER NOW just goes.
+              registeredHref={null}
             />
           ) : null}
 

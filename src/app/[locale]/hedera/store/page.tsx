@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { HiddenSection } from "@/components/chrome/HiddenSection";
 import { HederaFrame } from "@/components/hedera/HederaFrame";
 import { StoreView } from "@/components/hedera/StoreView";
-import { getCatalogue } from "@/lib/api/hedera";
+import { getShelf } from "@/lib/api/hedera";
 import { isHidden } from "@/lib/hidden-sections";
 import { pageMetadata } from "@/lib/seo";
 import { LOCALES, isLocale } from "@/lib/utils/locales";
@@ -28,11 +28,11 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const messages = getMessages(locale);
   if (isHidden("hedera")) return <HiddenSection section="hedera" locale={locale} messages={messages} />;
   const t = messages.hedera.store;
-  const catalogue = await getCatalogue();
+  const shelf = await getShelf();
 
   return (
     <HederaFrame messages={messages} locale={locale} art="store" title={t.title} intro={t.intro}>
-      <StoreView catalogue={catalogue} messages={messages} locale={locale} />
+      <StoreView shelf={shelf} messages={messages} locale={locale} />
     </HederaFrame>
   );
 }

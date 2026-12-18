@@ -37,10 +37,10 @@ export function ActivityList({ rows, messages, locale }: { rows: readonly Hedera
               <p className={`${QUIET} mt-1`}>{formatMoment(row.at)}</p>
               {row.txId ? <HashscanLink kind="transaction" value={row.txId} label={t.viewOnHashscan} className="mt-2" /> : null}
             </div>
-            {row.hbar !== null ? (
-              <p className="font-display text-menu-fg shrink-0 pt-6 text-[1.25rem] leading-none font-semibold tracking-[-0.02em]">
-                {row.hbar > 0 ? "+" : "−"}
-                {formatHbar(Math.abs(row.hbar), messages)}
+            {row.amountText || row.hbar !== null ? (
+              // Capitals for a refund's "+1.5 hbar", so it reads like the rest.
+              <p className="font-display text-menu-fg shrink-0 pt-6 text-[1.25rem] leading-none font-semibold tracking-[-0.02em] uppercase">
+                {row.amountText ?? `${(row.hbar ?? 0) > 0 ? "+" : "−"}${formatHbar(Math.abs(row.hbar ?? 0), messages)}`}
               </p>
             ) : null}
           </li>

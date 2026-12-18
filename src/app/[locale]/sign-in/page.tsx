@@ -26,7 +26,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const messages = getMessages(locale);
 
   return (
-    <AuthCard messages={messages} locale={locale} title={messages.auth.signIn.title} offset="low">
+    <AuthCard messages={messages} locale={locale} title={messages.auth.signIn.title} closable offset="low">
       <Suspense>
         <SignInForm messages={messages} locale={locale} />
       </Suspense>

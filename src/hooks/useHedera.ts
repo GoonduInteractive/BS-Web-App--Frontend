@@ -6,13 +6,16 @@ import { useCallback } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import {
   getAsset,
+  getBundle,
   getCatalogue,
   getClaim,
   getHbarOrder,
+  getHbarOrders,
   getHederaAccess,
   getHederaActivity,
   getHoldings,
   getPrizes,
+  getShelf,
   getWalletLink,
 } from "@/lib/api/hedera";
 import { HEDERA_LIVE } from "@/lib/hedera/mode";
@@ -26,11 +29,14 @@ export const HEDERA_KEYS = {
   all: ["hedera"] as const,
   catalogue: ["hedera", "catalogue"] as const,
   asset: (id: string) => ["hedera", "asset", id] as const,
+  shelf: ["hedera", "shelf"] as const,
+  bundle: (id: string) => ["hedera", "bundle", id] as const,
   access: ["hedera", "access"] as const,
   link: ["hedera", "link"] as const,
   holdings: ["hedera", "holdings"] as const,
   claim: (id: string) => ["hedera", "claim", id] as const,
   order: (id: string) => ["hedera", "order", id] as const,
+  orders: ["hedera", "orders"] as const,
   prizes: ["hedera", "prizes"] as const,
   activity: ["hedera", "activity"] as const,
 };
@@ -60,6 +66,23 @@ export function useCatalogue() {
 export function useAsset(assetId: string) {
   const signedIn = useSignedIn();
   return useQuery({ queryKey: HEDERA_KEYS.asset(assetId), queryFn: () => getAsset(assetId), enabled: signedIn, staleTime: 60_000 });
+}
+
+/** The whole shelf - exclusives, bundles, season tags - for the store read in the browser (live). */
+export function useShelf() {
+  const signedIn = useSignedIn();
+  return useQuery({ queryKey: HEDERA_KEYS.shelf, queryFn: getShelf, enabled: !HEDERA_LIVE || signedIn, staleTime: 5 * 60_000 });
+}
+
+/** One bundle, read in the browser. */
+export function useBundle(bundleId: string | null) {
+  const signedIn = useSignedIn();
+  return useQuery({
+    queryKey: HEDERA_KEYS.bundle(bundleId ?? ""),
+    queryFn: () => getBundle(bundleId ?? ""),
+    enabled: Boolean(bundleId) && (!HEDERA_LIVE || signedIn),
+    staleTime: 60_000,
+  });
 }
 
 /** Whether the section can be used now: the service up, and (live) a game account linked. */
@@ -102,17 +125,15 @@ export function useHbarOrder(id: string | null) {
     retry: false,
     refetchInterval: (q) => {
       const o = q.state.data;
-      if (!o) return false;
-      const moving =
-        (o.status === "awaiting" && o.paidHbar !== null) ||
-        o.mint === "queued" ||
-        o.mint === "submitted" ||
-        o.refund?.status === "pending";
-      // Awaiting payment, nothing sent yet: the mock asks once a second, so the expiry turns over on
-      // time; live the countdown runs in the page and the API is asked whether the payment arrived.
-      return moving ? pace(1_200) : o.status === "awaiting" ? pace(1_000) : false;
+      // Unpaid, the payment may still be on its way; paid, the NFTs are minting (a merch order has none).
+      return o?.status === "awaiting" || (o?.status === "paid" && o.item.kind !== "order") ? pace(1_200) : false;
     },
   });
+}
+
+/** The player's game store orders, newest first. */
+export function useHbarOrders() {
+  return useQuery({ queryKey: HEDERA_KEYS.orders, queryFn: getHbarOrders, enabled: useSignedIn() });
 }
 
 export function usePrizes() {

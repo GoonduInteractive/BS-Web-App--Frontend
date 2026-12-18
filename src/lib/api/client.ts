@@ -25,6 +25,8 @@ export class ApiError extends Error {
     public readonly status: number,
     message: string,
     public readonly code?: string,
+    /** The refusal as the API sent it, for the few that carry more than a message and a code. */
+    public readonly body?: unknown,
   ) {
     super(message);
     this.name = "ApiError";
@@ -63,7 +65,7 @@ export async function apiRequest<S extends z.ZodType>(
     if (!isAxiosError(e)) throw e;
     const refused = refusal.safeParse(e.response?.data);
     const status = e.response?.status ?? 0;
-    throw new ApiError(status, refused.success ? refused.data.message : e.message, refused.data?.code);
+    throw new ApiError(status, refused.success ? refused.data.message : e.message, refused.data?.code, e.response?.data);
   }
 
   const data = schema.safeParse(envelope.safeParse(reply).data?.data);

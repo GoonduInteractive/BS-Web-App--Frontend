@@ -111,7 +111,7 @@ type Chain = typeof import("./transactions");
 /**
  * Magic signs each node's copy of the transaction with the player's key, and
  * the page sends it and waits for the receipt. Hedera's SDK loads here, the
- * first time a Magic player associates or pays: signing in and linking don't
+ * first time a Magic player associates: signing in and linking don't
  * need it.
  */
 async function submit(accountId: string, build: (chain: Chain) => Transaction, options?: { alreadyAssociated?: boolean }): Promise<string> {
@@ -155,11 +155,9 @@ export const magicWallet: WalletConnector = {
     }
   },
 
-  async associate(accountId, tokenId) {
-    await submit(accountId, (chain) => chain.association(accountId, tokenId), { alreadyAssociated: true });
+  async associate(accountId, tokenIds) {
+    await submit(accountId, (chain) => chain.association(accountId, tokenIds), { alreadyAssociated: true });
   },
-
-  pay: (accountId, p) => submit(accountId, (chain) => chain.payment(accountId, p)),
 
   async disconnect() {
     if (magic && (await magic.user.isLoggedIn().catch(() => false))) await magic.user.logout().catch(() => undefined);

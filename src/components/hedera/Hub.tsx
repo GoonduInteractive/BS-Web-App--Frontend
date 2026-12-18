@@ -36,8 +36,11 @@ export function Hub({ messages, locale }: { messages: Messages; locale: Locale }
   const activity = useHederaActivity();
 
   const down = access.data?.up === false || holdings.isError;
-  const { held, claimable } = splitExclusives(catalogue.data ?? [], holdings.data);
-  const shelf = [...held.map((h) => h.asset), ...claimable].slice(0, 4);
+  const { held, earned, claimable } = splitExclusives(catalogue.data ?? [], holdings.data);
+  const shelf = [
+    ...held.map((h) => ({ asset: h.asset, owned: true, listed: h.listed })),
+    ...[...earned, ...claimable].map((asset) => ({ asset, owned: false, listed: true })),
+  ].slice(0, 4);
   // The first prize waiting on the player: an identity check to send, or to send again.
   const waiting = prizes.data?.find((p) => p.status === "resubmit") ?? prizes.data?.find((p) => p.status === "verify");
 
@@ -90,17 +93,18 @@ export function Hub({ messages, locale }: { messages: Messages; locale: Locale }
           </Link>
         </div>
         <p className="text-menu-fg/85 font-body text-body-sm mt-3">
-          {t.exclusivesCount.replace("{owned}", String(held.length)).replace("{claimable}", String(claimable.length))}
+          {t.exclusivesCount.replace("{owned}", String(held.length)).replace("{claimable}", String(earned.length + claimable.length))}
         </p>
         {shelf.length ? (
           <ul className="mt-7 grid grid-cols-2 gap-x-5 gap-y-9 lg:grid-cols-4">
-            {shelf.map((asset) => (
+            {shelf.map(({ asset, owned, listed }) => (
               <li key={asset.id}>
                 <AssetCard
                   asset={asset}
                   messages={messages}
                   locale={locale}
-                  badge={held.some((h) => h.asset.id === asset.id) ? messages.hedera.store.owned : null}
+                  badge={owned ? messages.hedera.store.owned : null}
+                  linked={listed}
                 />
               </li>
             ))}

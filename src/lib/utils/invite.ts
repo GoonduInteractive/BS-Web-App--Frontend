@@ -1,15 +1,18 @@
 /**
  * Invite links (the backend, 2026-11-19): Create Account with the inviting
  * player's referral code and, from the Active Player Map, the region they're
- * bringing friends to. Sign-up reads both (`readInvite`), shows them fixed,
- * and sends the code as `referral_code`.
+ * bringing friends to. Sign-up reads the code (`readReferral`), shows it
+ * fixed and sends it as `referral_code`.
  *
  *   /en/sign-up?ref=ada&region=lagos
  *
  * THE CODE IS THE PLAYER'S `referral_code` (spec of 2026-11-20), the same
  * value as their username, which the API generates at sign-up when none is
- * given. The region is its slug, readable in a shared link; sign-up also
- * takes an id or a name.
+ * given. The region is its slug, readable in a shared link.
+ *
+ * SIGN-UP NO LONGER READS THE REGION (the team, 2026-12-08: a region is the
+ * league a player competes in, chosen at a tournament's registration, not at
+ * sign-up). Links keep `?region=` so the ones already shared still open.
  */
 
 /**
@@ -32,16 +35,4 @@ export function inviteHref(locale: string, { code, region }: { code?: string | n
 export function readReferral(raw: string | null): string | null {
   const code = raw?.trim().replace(/^@/, "") ?? "";
   return CODE.test(code) ? code : null;
-}
-
-/** The region a link names, by slug, id or name, ignoring case; null when it names none of them. */
-export function readInviteRegion<R extends { id: string; slug: string; name: string }>(raw: string | null, regions: readonly R[]): R | null {
-  const asked = raw?.trim().toLowerCase();
-  if (!asked) return null;
-  return (
-    regions.find((r) => r.slug.toLowerCase() === asked) ??
-    regions.find((r) => r.id.toLowerCase() === asked) ??
-    regions.find((r) => r.name.toLowerCase() === asked) ??
-    null
-  );
 }

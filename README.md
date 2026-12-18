@@ -2,58 +2,121 @@
 
 The official web app for **Beyond Service: Trial of the Gods**, a game by
 **Goondu Games Studio**. The frontend only: game data comes from Goondu's Beyond Service API,
-through the typed adapters in `src/lib/api/`. Nothing runs on sample data: the Active Player Map
-on Community reads each region's pin and active players from the API, and admins set the pins in
-the admin's Regions page.
+through the typed adapters in `src/lib/api/`, and nothing runs on sample data except the Hedera
+section's mock mode (see below). What changed, day by day, is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Getting started
 
 ```bash
 npm install
+cp .env.example .env   # then fill it in, see below
 npm run dev
 ```
 
 The app runs on http://localhost:3000 and redirects to the default locale at `/en`.
 
-### The game backend
+### Environment
 
-Copy `.env.example` to `.env`. `NEXT_PUBLIC_API_URL` (the Beyond Service API,
-`https://backend-a5um.onrender.com`) is required: `next.config.ts` stops the dev server and the
-build without it. Set it in the host's environment (Vercel) too. Every call goes through
-`src/lib/api/client.ts`.
+Copy `.env.example` to `.env`, and set the same names in the host's environment (Vercel). The
+`NEXT_PUBLIC_` ones are built into the site, so changing one on Vercel needs a redeploy.
 
-Connected so far:
+| Variable | What it does | Unset |
+|---|---|---|
+| `NEXT_PUBLIC_API_URL` | The Beyond Service API | **Required.** The dev server and the build stop |
+| `NEXT_PUBLIC_SITE_URL` | Where the site is deployed, for canonicals, share cards and the sitemap | The Vercel production URL, else `localhost:3000` |
+| `NEXT_PUBLIC_HEDERA_MODE` | `live` or `mock`, see [Hedera](#hedera) | The Hedera pages show Coming Soon |
+| `NEXT_PUBLIC_HEDERA_NETWORK` | `mainnet` on the live site. Must match the API's network | Testnet |
+| `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` | HashPack wallets (a project from cloud.reown.com) | Players can't link a wallet |
+| `NEXT_PUBLIC_MAGIC_PUBLISHABLE_KEY` | Magic wallets (from dashboard.magic.link) | Players can't link a wallet |
+| `NEXT_PUBLIC_MAP_STYLE` | The Active Player Map's MapLibre style | OpenFreeMap's dark style, no key needed |
+| `GOOGLE_TRANSLATE_API_KEY` | `npm run translate`, local only | Nothing is translated |
 
-- **Regional Leagues** on Competition reads `GET /v1/regions`, the list admins manage in the
-  admin's Regions page. The page is prerendered and refreshed at most hourly, so a new region
-  shows without a redeploy.
-- **Accounts**: sign up, sign in, confirm email, resend, forgot and reset password
-  (`/v1/auth/*`), and who is signed in (`GET /v1/player/profile`). Tokens live in this browser
-  (`src/lib/api/session.ts`); `authedRequest` sends them and refreshes once on a 401. Create
-  Account also asks for the Gamer ID and region the API requires. There is no Google sign-in: the
-  API has none.
-- **Profile**: the player's profile, Edit Profile (name, username, region) and the avatar upload
-  (`/v1/player/*`, `/v1/files/upload`).
-- **Competition**: tournaments, a tournament's page and bracket (`/v1/tournaments/*`), the
-  leaderboard (`/v1/leaderboards`), and, as the player, their own row and registering.
-- **Community**: the wall's approved notes (`/v1/notes`); posting and liking as the player.
-- **Store and comics**: products (`/v1/products`, by category), the player's cart, their saved
-  delivery details, the shipping quote for a place, checkout with where it goes, payment and order
-  summary (`/v1/cart`, `/v1/shipping/*`, `/v1/orders/*`, `/v1/payments/init`), their comics library
-  and a chapter's pages (`/v1/comics`).
+### Branches and deploys
 
-What anyone sees is read on the server, at build and again when a page revalidates (hourly; five
-minutes for a tournament's page and the Community Wall). What belongs to the player is read in the
-browser with their token, through TanStack Query.
+| Branch | Deploys to | API |
+|---|---|---|
+| `dev` | Staging | `https://backend-a5um.onrender.com` (the dev API) |
+| `main` | Production, www.beyondservicegame.com | `https://api.beyondservicegame.com` |
 
-Uploads go to the API's public storage (since 2026-10-27). Anything uploaded before then sits on the
-old private storage, which no browser can load: upload it again. Waiting on the backend: notes carry
-no like count. See `context/current-feature.md`.
+Work goes to `dev` first, then to `main`. The two APIs have separate databases, and the dev one
+usually gets a change first: **check that production has an endpoint before merging code that needs
+it.** Editors publish content straight to `main` from `/admin`, so merge `main` back into `dev` now
+and then.
 
-Since 2026-10-28 the account emails carry a 6-digit code rather than a link: the player enters it
-on `/<locale>/confirm-email` or `/<locale>/reset-password`. An old `/<locale>/verify-email` link
-goes to Confirm Email. The API sleeps when idle, so a build after a quiet spell can take a minute
-longer while it wakes.
+> **17 December 2026:** `dev` carries the Hedera work that needs the API changes of 15 and 17
+> December. Production doesn't have them yet, so `dev` waits to be merged into `main` until it does.
+
+The API sleeps when idle, so a build after a quiet spell can take a minute longer while it wakes. If
+it's down during a build, the deploy still goes through: the pages that need it are made on their
+first visit instead.
+
+## The game backend
+
+Every call goes through `src/lib/api/client.ts`, which checks each reply with Zod. What anyone sees is
+read on the server, at build and again when a page revalidates (hourly; five minutes for a
+tournament's page and the Community page). What belongs to the player is read in the browser with
+their token, through TanStack Query.
+
+- **Accounts** (`/v1/auth/*`): sign up, sign in, confirm email, forgot and reset password. Create
+  Account asks for a name, email and password, and takes a referral code from an invite link
+  (`/en/sign-up?ref=<code>`). The emails carry a 6-digit code, entered on `/confirm-email` or
+  `/reset-password`. Tokens live in this browser (`src/lib/api/session.ts`); `authedRequest` sends
+  them and refreshes once on a 401. There is no Google sign-in: the API has none.
+- **Profile** (`/v1/player/*`, `/v1/files/upload`): name, username, region, avatar, tournament
+  rankings, the player's invite link, and connecting their Beyond Service game account, by the same
+  email or through Google Play Games.
+- **Seeds** (`/v1/points`, `/v1/rewards`): the community points. Usable Seeds are redeemed for
+  discount codes used at checkout; Legacy Seeds are every Seed ever earned. Reading and sharing
+  comics, bringing friends and playing the game earn them.
+- **Notifications** (`/v1/notifications`): the bell beside the avatar.
+- **Tournaments** (`/v1/tournaments/*`, `/v1/leaderboards`), on `/competition`: the list, a
+  tournament's page and bracket, the leaderboard, and registering. A player picks the **region**
+  they compete in when they register (a region is a league, not where someone lives) and confirms
+  they are 18 or older. A tournament can be open only to players who own a Hedera exclusive.
+- **Community** (`/v1/notes`): a note goes up as soon as it's posted. It is checked in the browser
+  first (`src/lib/community/filter.ts`) against the team's word list (`/v1/moderation/rules`), then
+  again by the API, which takes down what breaks a rule. Waiting on the backend: notes carry no like
+  count, so likes start at 0 on every visit.
+- **Active Player Map** (`/v1/regions/active`): a pin for each region that admins place in the
+  admin's Regions page, with how many of its players are active now. Nobody is identified.
+- **Store and comics** (`/v1/products`, `/v1/cart`, `/v1/shipping/*`, `/v1/orders/*`,
+  `/v1/payments/init`, `/v1/comics`): products, cart, shipping prices by state and local government,
+  checkout through Paystack (or in HBAR through NOWPayments, with Hedera on), and the reader for
+  comics the player owns.
+
+## Hedera
+
+Players link a wallet, collect exclusives (skins, weapons, characters, trophies) as NFTs on the
+Hedera network, and receive HBAR tournament prizes. It is optional everywhere: nothing else on the
+site needs a wallet.
+
+`NEXT_PUBLIC_HEDERA_MODE` decides what runs:
+
+- `live`: the real `/v1/hedera/*` endpoints.
+- `mock`: in-browser sample data, for design work. Nothing touches Hedera. Add `?mock=<scenario>` to
+  any page to force a failure for that tab, such as `mintfail`, `unpaid` or `refunded` (the full list
+  is at the top of `src/lib/api/hedera-mock.ts`), and `?mock=off` to stop.
+- Unset: every Hedera page shows Coming Soon, and checkout and the profile show no Hedera parts. A
+  tournament that needs an exclusive still says so, because the API refuses the entry either way.
+
+| Page | What it is |
+|---|---|
+| `/hedera` | What Hedera exclusives are. Public |
+| `/hedera/store` | The Hedera Game Store: exclusives and bundles, filtered by type, rarity and season |
+| `/hedera/hub` | The player's Seeds, HBAR, wallet, exclusives and prizes |
+| `/hedera/connect` | Link a wallet: HashPack, or one made with an email through Magic |
+| `/hedera/exclusives` | My Hedera Assets: what they own, and what they've earned and can claim |
+| `/hedera/checkout`, `/hedera/order` | Buying, then the receipt, which follows the payment, the mint and any refund |
+| `/hedera/prize` | An HBAR prize, with an identity check (ID pictures) above a set amount |
+| `/hedera/activity` | Claims, orders, prizes and refunds |
+
+**Paying.** Game store purchases are paid on NOWPayments' page, never from the linked wallet. The NFT
+is then minted to that wallet. A HashPack wallet has to approve an item's collection before it can
+receive it, so the site asks for that before payment; Magic wallets aren't asked.
+
+Screens import only `src/lib/api/hedera.ts`, which picks live or mock. Wallets sit behind one
+interface in `src/lib/wallet/`. The store, prizes, seasons and refunds are run from the
+[admin](https://github.com/GoonduInteractive/bs-admin).
 
 ## Scripts
 
@@ -63,24 +126,29 @@ longer while it wakes.
 | `npm run build` | Production build |
 | `npm run start` | Serve the production build |
 | `npm run lint` | ESLint |
-| `npm run cms` | Local Decap proxy, for editing content without logging in (see below) |
+| `npm run test:filter` | Tests for the Community Wall's note filter |
+| `npm run translate` | Machine-translate the Igbo (see [Igbo translation](#igbo-translation)) |
+| `npm run cms` | Local Decap proxy, for editing content without logging in (see [Content editing](#content-editing)) |
 
 ## Stack
 
-Next.js 16 (App Router, static generation) · TypeScript strict · Tailwind CSS v4 ·
-next-intl (English and Igbo) · Lenis · GSAP with ScrollTrigger · Decap CMS.
-Teko for display, Host Grotesk for body.
+Next.js 16 (App Router, static generation) · TypeScript strict · Tailwind CSS v4 · Lenis · GSAP with
+ScrollTrigger · Decap CMS · TanStack Query · Axios · Zod · MapLibre · Hedera SDK with HashPack
+(WalletConnect) and Magic. Teko for display, Host Grotesk for body.
+
+English and Igbo are the `[locale]` in the address, with the copy in `src/messages/en.json` and
+`ig.json`. An Igbo line starting `TODO ig:` hasn't been translated yet.
 
 All theme tokens live in `src/app/globals.css` under `@theme`. This is Tailwind v4, so there is
 no `tailwind.config.ts`.
 
 ## Content editing
 
-Decap CMS at `/admin` edits **news articles**, the **characters** (the roster, each detail page
-and the cards on The Game page), the **team** and **partners** on the About page, the **legal**
-pages, and the **Hall of Ascension** (the season champions on Competition).
-Everything game-side (leaderboards, tournaments, community, merch, players) comes from the
-adapters in `src/lib/api/` and is not editable here.
+Decap CMS at `/admin` edits **news articles** and their **categories**, the **characters** (the
+roster, each detail page and the cards on The Game page), the **team** and **partners** on the About
+page, the **legal** pages, and the **Hall of Ascension** (the season champions on Competition).
+Everything game-side (leaderboards, tournaments, community, store, players) comes from the API and is
+run from the [admin](https://github.com/GoonduInteractive/bs-admin), not here.
 
 A character, team member, partner or champion has a **Show on the site** switch. With no
 champion switched on, the Hall of Ascension shows Coming Soon. Off, they have no card and no
@@ -88,10 +156,19 @@ page; on the Characters it is how the six set-aside characters wait for their pr
 character bible. How a portrait is cropped is set per picture file in code (`src/lib/characters.ts`,
 `src/lib/team.ts`), not in the editor. A new picture gets a sensible default crop.
 
+A team member can have a line under **A little about them**: a torn note that slides up over their
+portrait. A character's **Core abilities section** can be hidden without deleting what's written.
+
 A news article's cover is either the picture on its own or a **torn banner**: a coloured band
 carrying a volume tag, a cover title and an author line, torn down its edge, with the picture
-beside it. Choose under *Cover style*; *Band colour* picks from the site's palette. The News
-page reads these articles directly; it shows only its heading until the first one is published.
+beside it. Choose under *Cover style*; *Band colour* picks from the site's palette, and *Cover fit*
+says whether the picture fills the cover (a designed banner) or is shown whole (a character cut-out).
+Its categories come from *News categories*, where editors can add their own.
+
+**An article's address never follows its title.** It is set from the first title and stays when the
+title changes. To change it, rename the article's files in `src/content/news/en/` and `ig/`, and add
+the old and new names to `RENAMED_ARTICLES` in `next.config.ts` so old links keep working. Publish or
+discard any draft of that article in `/admin` first, or saving it brings the old file back.
 
 Every entry is written in both English and Igbo, side by side, and lands as markdown in
 `src/content/<collection>/en/` and `src/content/<collection>/ig/`. Pictures go to
@@ -103,8 +180,8 @@ pull request against `main`, which is production, and the site rebuilds on Verce
 
 The site is on Vercel, so editors sign in with **GitHub** rather than Netlify Identity. Anyone
 with write access to this repository can edit. The GitHub sign-in needs a small OAuth gateway
-that runs as its own Vercel project; this repository holds no server code for it. To set it up
-once:
+that runs as its own Vercel project; this repository holds no server code for it. It is set up, at
+the address in `backend.base_url` in `public/admin/config.yml`. To set it up again from scratch:
 
 1. Fork [daresaydigital/decap-cms-oauth](https://github.com/daresaydigital/decap-cms-oauth) and
    deploy the fork to Vercel as a new project. Note its URL, e.g. `https://bs-cms-auth.vercel.app`.
@@ -170,8 +247,9 @@ the visitor is in one of the four gates, that gate's own track plays **on top of
 composed to be heard together. Everywhere else hears the bed alone. The toggle (bottom left, and on
 the entry screen) turns it on or off everywhere.
 
-Sound is **off by default and never autoplays**, and nothing under `public/audio/` is downloaded
-until someone turns it on. A visitor who never touches the toggle pays nothing for it.
+Sound is **on by default**, but browsers hold it back until the visitor's first tap or key, which in
+practice is the language choice on the entry screen. A gate's track is downloaded the first time
+someone stands in that gate with sound on, and nothing more is downloaded once they turn it off.
 
 | File | Where it plays |
 |---|---|

@@ -9,6 +9,12 @@ export function formatHbar(amount: number, messages: Messages): string {
   return messages.hedera.hbar.replace("{amount}", grouped);
 }
 
+/** What was paid on NOWPayments' page, to the last place it counts: "28.853104 HBAR". */
+export function formatCrypto(amount: number, currency: string, messages: Messages): string {
+  const grouped = new Intl.NumberFormat("en-NG", { maximumFractionDigits: 8 }).format(amount);
+  return currency === "HBAR" ? messages.hedera.hbar.replace("{amount}", grouped) : `${grouped} ${currency}`;
+}
+
 /** A store price in its own currency: "₦4,500" or "$25". */
 export function formatFiat(price: FiatPrice, locale: Locale, messages: Messages): string {
   if (price.currency === "NGN") return formatPrice(price.amount, locale, messages.merch.price);
@@ -29,10 +35,4 @@ export function formatDay(iso: string): string {
 /** "18 Nov 2026, 14:05". */
 export function formatMoment(iso: string): string {
   return new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
-}
-
-/** "09:42" left of a quote; "00:00" once it's gone. Whole seconds left, so a fresh quote reads 10:00. */
-export function formatCountdown(ms: number): string {
-  const s = Math.max(0, Math.floor(ms / 1000));
-  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 }

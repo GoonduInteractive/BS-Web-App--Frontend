@@ -56,6 +56,12 @@ export function AssetDetail({ asset, messages, locale }: { asset: HederaAsset; m
                 <dd className="text-menu-fg font-body text-body mt-1.5">{asset.games.join(", ")}</dd>
               </div>
             ) : null}
+            {asset.season ? (
+              <div>
+                <dt className={QUIET}>{t.asset.season}</dt>
+                <dd className="text-menu-fg font-body text-body mt-1.5">{asset.season.name}</dd>
+              </div>
+            ) : null}
             {asset.tokenId ? (
               <div>
                 <dt className={QUIET}>{t.asset.collection}</dt>

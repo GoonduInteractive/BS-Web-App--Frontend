@@ -11,7 +11,7 @@ import { pageMetadata } from "@/lib/seo";
 import { LOCALES, isLocale } from "@/lib/utils/locales";
 import { getMessages } from "@/lib/utils/messages";
 
-/** HBAR checkout (the doc's screen 11): `?asset=`, `?order=` or `?id=`. */
+/** HBAR checkout (the doc's screen 11): `?asset=`, `?bundle=` or, in the mock, `?order=`. */
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }

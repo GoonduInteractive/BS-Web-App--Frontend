@@ -37,11 +37,21 @@ import type { Messages } from "@/lib/utils/messages";
  * THE CTA LABEL DROPS A STRAY "]". The frame reads "REGISTER FOR A TOURNAMENT]";
  * the bracket is a keystroke, not copy, and is treated the way "orignals" was
  * on the merch store - corrected and flagged.
+ *
+ * ON A TOURNAMENT PAGE THE CTA IS THE REGISTRATION (`action`): the same
+ * RegisterFlow as the hero, so it opens the sheet and turns into VIEW DETAILS
+ * once the player is in (the team, 2026-12-08). Before, it was a button that
+ * did nothing and still said REGISTER NOW after registering.
+ *
+ * ELSEWHERE, REGISTER FOR A TOURNAMENT GOES TO THE TOURNAMENT LIST
+ * (`tournamentsHref`): up to the tab bar on the Competition page, there from a
+ * closed tournament's page (the human, 2026-12-08). It had nowhere to go.
  */
 export function GodsWatching({
   messages,
   nextGate,
-  cta,
+  action,
+  tournamentsHref,
   footer,
 }: {
   messages: Messages;
@@ -52,8 +62,10 @@ export function GodsWatching({
    */
   /** The door the cue leads to, on the portal; none on the tournament page. */
   nextGate?: GateId;
-  /** The CTA's label when it is not the competition page's. */
-  cta?: string;
+  /** The CTA when it is not the competition page's: the tournament page's registration. */
+  action?: ReactNode;
+  /** Where REGISTER FOR A TOURNAMENT goes: the Competition page's tournament list. */
+  tournamentsHref: string;
   /**
    * The site footer, on a gate page: drawn after the section and above the scroll
    * cue, so the page ends content, footer, cue, then the pull-up to the next gate.
@@ -94,9 +106,14 @@ export function GodsWatching({
               does not fit a 332 column. It wraps below lg and holds the frame's
               one line from lg. */}
           <div className="mt-7">
-            <BracketButton className="px-4 py-4.75 text-center leading-tight tracking-normal lg:leading-none lg:whitespace-nowrap">
-              {cta ?? t.cta}
-            </BracketButton>
+            {action ?? (
+              <BracketButton
+                href={tournamentsHref}
+                className="px-4 py-4.75 text-center leading-tight tracking-normal lg:leading-none lg:whitespace-nowrap"
+              >
+                {t.cta}
+              </BracketButton>
+            )}
           </div>
         </Reveal>
       </div>

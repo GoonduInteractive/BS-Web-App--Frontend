@@ -1,4 +1,4 @@
-import type { FiatPrice, HederaAsset, HederaPrize, TournamentPrizeType } from "@/types/hedera";
+import type { FiatPrice, HederaAsset, HederaBundle, HederaFamily, HederaPrize, HederaSeason, OwnedAsset, TournamentPrizeType } from "@/types/hedera";
 
 /**
  * THE MOCK'S FIXED DATA - NOT REAL, and only ever read while the Hedera
@@ -13,20 +13,52 @@ import type { FiatPrice, HederaAsset, HederaPrize, TournamentPrizeType } from "@
  */
 
 /** One collection per asset family (the doc), on testnet. */
-export const MOCK_COLLECTIONS = { skin: "0.0.5104201", weapon: "0.0.5104202", character: "0.0.5104203" } as const;
+export const MOCK_COLLECTIONS = { skin: "0.0.5104201", weapon: "0.0.5104202", character: "0.0.5104203", trophy: "0.0.5104204" } as const;
 
-/** Goondu's receiving account for HBAR payments. */
+/** The families, as the admin's collections name them. Trophies are earned in the game, never sold. */
+export const MOCK_FAMILIES: readonly HederaFamily[] = [
+  { id: "skin", name: "Skins", purchasable: true },
+  { id: "weapon", name: "Weapons", purchasable: true },
+  { id: "character", name: "Characters", purchasable: true },
+  { id: "trophy", name: "Trophies", purchasable: false },
+];
+
+/** The account mints and prizes come from. */
 export const MOCK_TREASURY = "0.0.5104100";
 
-/** A fixed rate for the quotes. Live, the gateway quotes and the quote expires. */
+/** A fixed rate for the estimates. Live, NOWPayments works out the HBAR on its page. */
 export const MOCK_RATE = { NGN: 260, USD: 0.18 } as const;
 
-/** The quote in HBAR for a store price, to two places. */
+/** A store price in HBAR, to two places. */
 export function quoteHbar(price: FiatPrice): number {
   return Math.round((price.amount / MOCK_RATE[price.currency]) * 100) / 100;
 }
 
 const GAME = "Beyond Service: Trial of the Gods";
+
+/** The season tags, newest first, as the admin's list keeps them. */
+export const MOCK_SEASONS = {
+  christmas: { id: "christmas-2026", name: "Christmas 2026" },
+  newYam: { id: "new-yam-2026", name: "New Yam Festival 2026" },
+  seasonOne: { id: "season-1", name: "Season 1" },
+} as const satisfies Record<string, HederaSeason>;
+
+export const MOCK_SEASON_ORDER: readonly HederaSeason[] = [MOCK_SEASONS.christmas, MOCK_SEASONS.newYam, MOCK_SEASONS.seasonOne];
+
+/**
+ * In every linked mock wallet: an exclusive bought during New Yam that the
+ * store no longer lists, the way an item from a season that has ended drops
+ * off the live store. My Hedera Assets draws it from the wallet's own record.
+ */
+export const MOCK_PAST_HOLDING: OwnedAsset = {
+  assetId: "bs-skin-kaira-yam-queen",
+  tokenId: MOCK_COLLECTIONS.skin,
+  serial: 37,
+  status: "owned",
+  via: "purchase",
+  acquiredAt: "2026-11-08T14:20:00.000Z",
+  snapshot: { name: "Kaira: Yam Queen", image: "/assets/characters/Pose_01_Kaira_3D.png", family: "skin", familyName: "Skins", rarity: "epic", access: "sale", season: MOCK_SEASONS.newYam },
+};
 
 export const MOCK_CATALOGUE: readonly HederaAsset[] = [
   {
@@ -34,6 +66,7 @@ export const MOCK_CATALOGUE: readonly HederaAsset[] = [
     name: "Soma: Ember Robes",
     description: "Soma's robes, dyed in the colour of the shrine fires. A look for the arena, nothing more: it changes no stat.",
     family: "skin",
+    familyName: "Skins",
     rarity: "epic",
     image: "/assets/characters/02_Soma_3D.png",
     imageAlt: "Soma in the Ember Robes skin",
@@ -43,12 +76,14 @@ export const MOCK_CATALOGUE: readonly HederaAsset[] = [
     supply: null,
     saleEndsAt: null,
     tokenId: MOCK_COLLECTIONS.skin,
+    season: MOCK_SEASONS.christmas,
   },
   {
     id: "bs-skin-kaira-nightveil",
     name: "Kaira: Nightveil",
     description: "Kaira, veiled for the night hunt. A limited edition of 500.",
     family: "skin",
+    familyName: "Skins",
     rarity: "legendary",
     image: "/assets/characters/Pose_01_Kaira_3D.png",
     imageAlt: "Kaira in the Nightveil skin",
@@ -58,13 +93,15 @@ export const MOCK_CATALOGUE: readonly HederaAsset[] = [
     supply: { total: 500, remaining: 132 },
     saleEndsAt: null,
     tokenId: MOCK_COLLECTIONS.skin,
+    season: MOCK_SEASONS.christmas,
   },
   {
     id: "bs-skin-nze-harvest",
     name: "Nze Ugwuoke: Harvest Garb",
     description: "The elder's garb from the new yam festival, on sale for a short time.",
     family: "skin",
-    rarity: "rare",
+    familyName: "Skins",
+    rarity: "epic",
     image: "/assets/characters/nze.png",
     imageAlt: "Nze Ugwuoke in the Harvest Garb skin",
     games: [GAME],
@@ -73,13 +110,15 @@ export const MOCK_CATALOGUE: readonly HederaAsset[] = [
     supply: null,
     saleEndsAt: "2026-12-05T22:59:00.000Z",
     tokenId: MOCK_COLLECTIONS.skin,
+    season: MOCK_SEASONS.newYam,
   },
   {
     id: "bs-weapon-twinfang",
     name: "Twinfang",
     description: "Omalicha's pistol and blade, finished in black iron.",
     family: "weapon",
-    rarity: "rare",
+    familyName: "Weapons",
+    rarity: "legendary",
     image: "/assets/characters/Pose_02_Omalicha_Normal_Gun_Knife_3D.jpg",
     imageAlt: "Omalicha holding the Twinfang pistol and blade",
     games: [GAME],
@@ -88,12 +127,14 @@ export const MOCK_CATALOGUE: readonly HederaAsset[] = [
     supply: null,
     saleEndsAt: null,
     tokenId: MOCK_COLLECTIONS.weapon,
+    season: MOCK_SEASONS.christmas,
   },
   {
     id: "bs-character-the-beast",
     name: "The Beast",
     description: "The Beast, as a character in the arena. Like every exclusive, it gives no advantage in a match.",
     family: "character",
+    familyName: "Characters",
     rarity: "epic",
     image: "/assets/characters/The-Beast.png",
     imageAlt: "The Beast",
@@ -103,13 +144,15 @@ export const MOCK_CATALOGUE: readonly HederaAsset[] = [
     supply: null,
     saleEndsAt: null,
     tokenId: MOCK_COLLECTIONS.character,
+    season: MOCK_SEASONS.seasonOne,
   },
   {
     id: "bs-character-ogbunabali",
     name: "Ogbun'abali",
     description: "The god of the night, as a character in the arena. A limited edition of 250, with no advantage in a match.",
     family: "character",
-    rarity: "legendary",
+    familyName: "Characters",
+    rarity: "mythic",
     image: "/assets/characters/ogbunabali.png",
     imageAlt: "Ogbun'abali",
     games: [GAME],
@@ -118,13 +161,15 @@ export const MOCK_CATALOGUE: readonly HederaAsset[] = [
     supply: { total: 250, remaining: 0 },
     saleEndsAt: null,
     tokenId: MOCK_COLLECTIONS.character,
+    season: MOCK_SEASONS.seasonOne,
   },
   {
     id: "bs-skin-soma-first-light",
     name: "Soma: First Light",
     description: "Free to every player who links a Hedera wallet.",
     family: "skin",
-    rarity: "common",
+    familyName: "Skins",
+    rarity: "epic",
     image: "/assets/characters/01_Soma_3D.png",
     imageAlt: "Soma in the First Light skin",
     games: [GAME],
@@ -133,13 +178,15 @@ export const MOCK_CATALOGUE: readonly HederaAsset[] = [
     supply: null,
     saleEndsAt: null,
     tokenId: MOCK_COLLECTIONS.skin,
+    season: MOCK_SEASONS.seasonOne,
   },
   {
     id: "bs-weapon-founders-staff",
     name: "Founder's Staff",
     description: "Nze's staff from the founding of the shrine. Free to every player who links a Hedera wallet.",
     family: "weapon",
-    rarity: "common",
+    familyName: "Weapons",
+    rarity: "epic",
     image: "/assets/characters/01_Nze_3D.png",
     imageAlt: "Nze Ugwuoke holding the Founder's Staff",
     games: [GAME],
@@ -148,6 +195,88 @@ export const MOCK_CATALOGUE: readonly HederaAsset[] = [
     supply: null,
     saleEndsAt: null,
     tokenId: MOCK_COLLECTIONS.weapon,
+    season: null,
+  },
+];
+
+/** Awarded to the mock player by the game, waiting to be claimed. One came with the reason, one without. */
+export const MOCK_TROPHIES: readonly HederaAsset[] = [
+  {
+    id: "bs-trophy-lagos-champion",
+    name: "Lagos Weekly Champion",
+    description: "",
+    family: "trophy",
+    familyName: "Trophies",
+    rarity: "legendary",
+    image: "/assets/characters/Ogbuagu.png",
+    imageAlt: "Lagos Weekly Champion",
+    games: [GAME],
+    access: "earned",
+    grantNote: "Won Lagos Weekly Clash",
+    price: null,
+    supply: null,
+    saleEndsAt: null,
+    tokenId: MOCK_COLLECTIONS.trophy,
+    season: null,
+  },
+  {
+    id: "bs-trophy-first-trial",
+    name: "First Trial",
+    description: "",
+    family: "trophy",
+    familyName: "Trophies",
+    rarity: "epic",
+    image: "/assets/characters/Lieutenant.png",
+    imageAlt: "First Trial",
+    games: [GAME],
+    access: "earned",
+    grantNote: null,
+    price: null,
+    supply: null,
+    saleEndsAt: null,
+    tokenId: MOCK_COLLECTIONS.trophy,
+    season: MOCK_SEASONS.seasonOne,
+  },
+];
+
+/**
+ * Bundles, made up like the rest: one with no cover of its own (the items'
+ * pictures stand in), one with a cover, and one holding a sold-out item, so
+ * it can't be bought.
+ */
+export const MOCK_BUNDLES: readonly HederaBundle[] = [
+  {
+    id: "bundle-christmas-2026",
+    name: "Christmas Pack 2026",
+    description: "The three Christmas exclusives together: Soma's Ember Robes, Kaira's Nightveil and the Twinfang.",
+    image: null,
+    imageAlt: "Soma, Kaira and Omalicha in their Christmas exclusives",
+    season: MOCK_SEASONS.christmas,
+    assetIds: ["bs-skin-soma-ember", "bs-skin-kaira-nightveil", "bs-weapon-twinfang"],
+    price: { amount: 13500, currency: "NGN" },
+    saleEndsAt: "2027-01-06T22:59:00.000Z",
+  },
+  {
+    id: "bundle-arena-starter",
+    name: "Arena Starter",
+    description: "The Beast and the Twinfang, for a first night in the arena.",
+    image: "/assets/characters/The-Beast.png",
+    imageAlt: "The Beast",
+    season: MOCK_SEASONS.seasonOne,
+    assetIds: ["bs-character-the-beast", "bs-weapon-twinfang"],
+    price: { amount: 9000, currency: "NGN" },
+    saleEndsAt: null,
+  },
+  {
+    id: "bundle-gods-of-the-night",
+    name: "Gods of the Night",
+    description: "Ogbun'abali with Kaira's Nightveil.",
+    image: null,
+    imageAlt: "Ogbun'abali and Kaira",
+    season: MOCK_SEASONS.seasonOne,
+    assetIds: ["bs-character-ogbunabali", "bs-skin-kaira-nightveil"],
+    price: { amount: 18000, currency: "NGN" },
+    saleEndsAt: null,
   },
 ];
 

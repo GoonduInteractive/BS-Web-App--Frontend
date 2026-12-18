@@ -4,9 +4,12 @@ import type {
   HederaAccess,
   HederaActivity,
   HederaAsset,
+  HederaBundle,
   HederaHoldings,
   HederaOrder,
+  HederaOrderSummary,
   HederaPrize,
+  HederaShelf,
   IdentityCheck,
   PaymentItem,
   PendingLink,
@@ -33,6 +36,8 @@ import { MOCK_HBAR_PRIZES, mockPrizeType, quoteHbar } from "./hedera-mock-data";
 type Backend = {
   catalogue(): Promise<readonly HederaAsset[]>;
   asset(assetId: string): Promise<HederaAsset | null>;
+  shelf(): Promise<HederaShelf>;
+  bundle(bundleId: string): Promise<HederaBundle | null>;
   access(): Promise<HederaAccess>;
   walletLink(): Promise<WalletLink | null>;
   linkChallenge(): Promise<string>;
@@ -42,8 +47,10 @@ type Backend = {
   associated(tokenId: string): Promise<boolean | null>;
   requestClaim(assetId: string): Promise<ClaimJob>;
   claim(claimId: string): Promise<ClaimJob>;
-  createOrder(item: PaymentItem, fiat: HederaOrder["fiat"]): Promise<HederaOrder>;
+  createOrder(item: PaymentItem, fiat: HederaOrder["fiat"]): Promise<string>;
+  payOrder(orderId: string, callbackUrl: string): Promise<string>;
   order(orderId: string): Promise<HederaOrder>;
+  orders(): Promise<HederaOrderSummary[]>;
   prizes(): Promise<HederaPrize[]>;
   submitIdentity(prizeId: string, check: IdentityCheck): Promise<HederaPrize>;
   activity(): Promise<HederaActivity[]>;
@@ -62,9 +69,18 @@ export const getCatalogue = async (): Promise<readonly HederaAsset[]> => (await 
 /** GET /v1/hedera/store/{asset_id}. Live: null on the server. */
 export const getAsset = async (assetId: string): Promise<HederaAsset | null> => (await backend()).asset(assetId);
 
-/** The store's HBAR figure for a price: the backend's estimate live, worked out from the mock rate otherwise. */
-export const estimateHbar = (asset: HederaAsset): number | null =>
-  asset.hbarEstimate !== undefined ? asset.hbarEstimate : asset.price ? quoteHbar(asset.price) : null;
+/**
+ * GET /v1/hedera/store again, whole - the exclusives with the bundles and the
+ * season tags - and GET /v1/hedera/families. Live: empty on the server.
+ */
+export const getShelf = async (): Promise<HederaShelf> => (await backend()).shelf();
+
+/** One bundle, off the shelf. Live: null on the server. */
+export const getBundle = async (bundleId: string): Promise<HederaBundle | null> => (await backend()).bundle(bundleId);
+
+/** The store's HBAR figure for a price, an exclusive's or a bundle's: the backend's estimate live, worked out from the mock rate otherwise. */
+export const estimateHbar = (priced: Pick<HederaAsset, "price" | "hbarEstimate">): number | null =>
+  priced.hbarEstimate !== undefined ? priced.hbarEstimate : priced.price ? quoteHbar(priced.price) : null;
 
 /**
  * A tournament's prize: cash, HBAR or both, with HBAR per place. It comes
@@ -101,24 +117,30 @@ export const linkWallet = async (account: PendingLink, signature: string): Promi
 /** DELETE /v1/hedera/wallet - unlink. Exclusives stay in the wallet they were sent to. */
 export const unlinkWallet = async (): Promise<void> => (await backend()).unlink();
 
-/** GET /v1/hedera/wallet + /exclusives - HBAR and exclusives in the linked wallet. */
+/** GET /v1/hedera/wallet + /exclusives - HBAR and exclusives in the linked wallet, and the trophies waiting to be claimed. */
 export const getHoldings = async (): Promise<HederaHoldings> => (await backend()).holdings();
 
 /** GET /v1/hedera/wallet/association/{token_id} - null when the answer can't be read. */
 export const isAssociated = async (tokenId: string): Promise<boolean | null> => (await backend()).associated(tokenId);
 
-/** POST /v1/hedera/claims - claim a free exclusive. */
+/** POST /v1/hedera/claims - claim a free exclusive, or a trophy the player was awarded. */
 export const requestClaim = async (assetId: string): Promise<ClaimJob> => (await backend()).requestClaim(assetId);
 
 /** Where a claim stands. Live, it's known by its exclusive: confirmed once it's in the wallet. */
 export const getClaim = async (claimId: string): Promise<ClaimJob> => (await backend()).claim(claimId);
 
-/** POST /v1/hedera/store/checkout - the exact HBAR quote, the treasury to pay and the memo. */
-export const createHbarOrder = async (item: PaymentItem, fiat: HederaOrder["fiat"]): Promise<HederaOrder> =>
+/** POST /v1/hedera/store/checkout - places the order, unpaid; its ID. */
+export const createHbarOrder = async (item: PaymentItem, fiat: HederaOrder["fiat"]): Promise<string> =>
   (await backend()).createOrder(item, fiat);
 
-/** GET /v1/hedera/orders/{order_id} - polled while the payment is awaited and the NFT mints. */
+/** POST /v1/payments/init (`hedera_order`) - NOWPayments' page for an unpaid order, which sends the player back to `callbackUrl`. */
+export const payHbarOrder = async (orderId: string, callbackUrl: string): Promise<string> => (await backend()).payOrder(orderId, callbackUrl);
+
+/** GET /v1/hedera/orders/{order_id} - polled while the payment is awaited and the NFTs mint. */
 export const getHbarOrder = async (orderId: string): Promise<HederaOrder> => (await backend()).order(orderId);
+
+/** GET /v1/hedera/payment-intents - the player's game store orders, newest first. */
+export const getHbarOrders = async (): Promise<HederaOrderSummary[]> => (await backend()).orders();
 
 /** GET /v1/hedera/prizes (+ each /prizes/{payout_id}) - the player's HBAR tournament prizes. */
 export const getPrizes = async (): Promise<HederaPrize[]> => (await backend()).prizes();

@@ -79,11 +79,14 @@ export function MenuOverlay({
     };
   }, [open, onClose]);
 
+  // Hedera sits with the gates (human, 2026-12-07), only while the section is
+  // on (`lib/hedera/mode.ts`); About Goondu stays last.
   const links = [
     ...GATES.map((gate) => ({
       href: gateHref(locale, gate),
       label: messages.gates[gate.id].menu,
     })),
+    ...(HEDERA_ON ? [{ href: `/${locale}/hedera`, label: messages.menu.hedera }] : []),
     { href: `/${locale}/about`, label: messages.menu.about },
   ];
 
@@ -109,7 +112,8 @@ export function MenuOverlay({
 
       {/* --menu-room is the height the panel can share out (see --text-menu-link
           in globals.css): the top and bottom paddings and the gap under each link
-          take the frame's share of it, capped at the frame's own values. */}
+          take the frame's share of it with six links, capped at the frame's own
+          values. */}
       <div
         ref={panelRef}
         role="dialog"
@@ -118,7 +122,7 @@ export function MenuOverlay({
         data-lenis-prevent
         className={cn(
           "bg-menu absolute inset-y-0 left-0 flex w-full flex-col overflow-y-auto overscroll-contain transition-transform duration-400 ease-gate md:w-[45.2%]",
-          "[--menu-room:calc(100svh_-_7.1875rem)]",
+          "[--menu-room:calc(100svh_-_8.125rem)]",
           open ? "translate-x-0" : "-translate-x-full",
         )}
       >
@@ -139,7 +143,7 @@ export function MenuOverlay({
           />
         </button>
 
-        <nav className="flex flex-col pt-[min(6rem,calc(var(--menu-room)*0.2083))] pl-8 md:pt-[min(8rem,calc(var(--menu-room)*0.2083))] md:pl-14 lg:pl-20 xl:pt-[min(10.375rem,calc(var(--menu-room)*0.2083))] xl:pl-29.5">
+        <nav className="flex flex-col pt-[min(6rem,calc(var(--menu-room)*0.1859))] pl-8 md:pt-[min(8rem,calc(var(--menu-room)*0.1859))] md:pl-14 lg:pl-20 xl:pt-[min(10.375rem,calc(var(--menu-room)*0.1859))] xl:pl-29.5">
           {links.map((link, i) => (
             <Link
               key={link.href}
@@ -149,7 +153,7 @@ export function MenuOverlay({
                 "text-menu-fg font-display text-menu-link focus-visible:outline-signal group w-fit leading-none font-semibold transition-[opacity,transform] duration-400 ease-gate focus-visible:outline-6 focus-visible:outline-offset-4",
                 // The span under this carries 12 of the gap (its rule lives there); these
                 // make up the rest, so the pitch is the frame's.
-                "pb-[min(0.5rem,calc(var(--menu-room)*0.0226))] tracking-tighter md:pb-[min(0.75rem,calc(var(--menu-room)*0.0226))] xl:pb-[min(1.125rem,calc(var(--menu-room)*0.0226))]",
+                "pb-[min(0.5rem,calc(var(--menu-room)*0.0202))] tracking-tighter md:pb-[min(0.75rem,calc(var(--menu-room)*0.0202))] xl:pb-[min(1.125rem,calc(var(--menu-room)*0.0202))]",
                 open ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0",
               )}
             >
@@ -168,15 +172,13 @@ export function MenuOverlay({
         <div
           style={{ transitionDelay: open ? `${120 + links.length * STAGGER_MS}ms` : "0ms" }}
           className={cn(
-            "mt-auto flex gap-9 pt-8 pb-[min(4rem,calc(var(--menu-room)*0.1907))] pl-8 transition-[opacity,transform] duration-400 ease-gate md:pl-14 md:pb-[min(6rem,calc(var(--menu-room)*0.1907))] lg:pl-20 xl:pb-[min(9.5rem,calc(var(--menu-room)*0.1907))] xl:pl-29.5",
+            "mt-auto flex gap-9 pt-8 pb-[min(4rem,calc(var(--menu-room)*0.1703))] pl-8 transition-[opacity,transform] duration-400 ease-gate md:pl-14 md:pb-[min(6rem,calc(var(--menu-room)*0.1703))] lg:pl-20 xl:pb-[min(9.5rem,calc(var(--menu-room)*0.1703))] xl:pl-29.5",
             open ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0",
           )}
         >
           <UtilityLink href={`/${locale}/comics`}>{t.comics}</UtilityLink>
           <UtilityLink href={`/${locale}/news`}>{t.news}</UtilityLink>
           <UtilityLink href={`/${locale}/merch`}>{t.merch}</UtilityLink>
-          {/* Only while the Hedera section is on (`lib/hedera/mode.ts`). */}
-          {HEDERA_ON ? <UtilityLink href={`/${locale}/hedera`}>{t.hedera}</UtilityLink> : null}
         </div>
       </div>
     </div>

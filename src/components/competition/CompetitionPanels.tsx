@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-import { CompetitionTabs, type CompetitionView } from "@/components/competition/CompetitionTabs";
+import { CompetitionTabs, TOURNAMENTS_ANCHOR, type CompetitionView } from "@/components/competition/CompetitionTabs";
 import { TornDivider } from "@/components/ui/TornDivider";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import type { Messages } from "@/lib/utils/messages";
@@ -66,6 +66,23 @@ export function CompetitionPanels({
       cancelled = true;
     };
   }, [view, reduced]);
+
+  // A link to the tournament list on this page (the foot's REGISTER FOR A TOURNAMENT)
+  // brings the tournaments back if the leaderboard is up. The link scrolls; this switches.
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+      if (
+        link instanceof HTMLAnchorElement &&
+        link.hash === `#${TOURNAMENTS_ANCHOR}` &&
+        link.pathname === window.location.pathname
+      ) {
+        setView("tournaments");
+      }
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
 
   return (
     <>

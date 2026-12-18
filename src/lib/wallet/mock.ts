@@ -1,4 +1,4 @@
-import { mockSignature, recordAssociation, recordPayment, scenario } from "@/lib/api/hedera-mock";
+import { mockSignature, recordAssociation, scenario } from "@/lib/api/hedera-mock";
 import type { WalletProvider } from "@/types/hedera";
 
 import { WalletError, type WalletConnector } from "./types";
@@ -7,7 +7,7 @@ import { WalletError, type WalletConnector } from "./types";
  * MOCK WALLETS - no HashPack, no Magic, no chain. They take about as long as
  * the real steps do and fail the way `?mock=` asks (`hedera-mock.ts`):
  * `timeout` (HashPack never answers the pairing), `rejected` (the player
- * declines to sign, associate or pay), `createfail` (Magic can't sign them in
+ * declines to sign or associate), `createfail` (Magic can't sign them in
  * or make the wallet).
  */
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -39,16 +39,10 @@ export function mockWallet(provider: WalletProvider): WalletConnector {
       return mockSignature(challenge);
     },
 
-    async associate(accountId, tokenId) {
+    async associate(accountId, tokenIds) {
       await wait(1_800);
       if (scenario() === "rejected") throw new WalletError("rejected");
-      recordAssociation(accountId, tokenId);
-    },
-
-    async pay(accountId, { hbar, memo }) {
-      await wait(2_000);
-      if (scenario() === "rejected") throw new WalletError("rejected");
-      return recordPayment(accountId, memo, hbar);
+      recordAssociation(accountId, tokenIds);
     },
 
     async disconnect() {},

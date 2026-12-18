@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useId, useRef, useState, type FormEvent, type ReactNode, type Ref } from "react";
 
 import { AuthNotice, AuthSwitch } from "@/components/auth/AuthCard";
-import { AuthField, AuthSelect, PasswordField } from "@/components/auth/AuthField";
+import { AuthField, PasswordField } from "@/components/auth/AuthField";
 import { AuthSubmit } from "@/components/auth/AuthSubmit";
 import { errorLine } from "@/components/auth/errors";
 import { PasswordStrength } from "@/components/auth/PasswordStrength";
@@ -13,9 +13,8 @@ import { usePageTransition } from "@/components/transition/TransitionProvider";
 import { useAuthSubmit } from "@/hooks/useAuthSubmit";
 import { useRedirectIfSignedIn } from "@/hooks/useRedirectIfSignedIn";
 import { signUp } from "@/lib/api/auth";
-import { GLOBAL_REGION, type SignUpRegion } from "@/lib/api/regions";
 import { authHref } from "@/lib/utils/auth-links";
-import { readInviteRegion, readReferral } from "@/lib/utils/invite";
+import { readReferral } from "@/lib/utils/invite";
 import type { Messages } from "@/lib/utils/messages";
 
 /** Minimum password length until the backend states its own rule. FLAGGED. */
@@ -34,37 +33,25 @@ export const PASSWORD_MIN = 8;
  * marketing cannot be assumed. Both links open in a new tab so the form is not
  * lost. FLAGGED: no frame draws the boxes.
  *
- * REGION IS ASKED, AND GLOBAL IS NOT OFFERED (2026-12-05). `/v1/auth/create`
- * requires a region. Sending Global by default got 404 "Provided region does
- * not exist" on production; the cause turned out to be the region list itself
- * (dev ids from `/v1/regions`, see `lib/api/regions.ts`), and production has
- * no Global anyway. So the picker stays, with the real regions only. Edit
- * Profile still offers Global when the backend has one.
+ * NO REGION (the team, 2026-12-08). A region is the league a player competes
+ * in, not where they live, so it's chosen when they register for a tournament
+ * (and on Edit Profile), never here. `/v1/auth/create` still requires
+ * `region_id` in the spec of 2026-12-08; the backend is dropping that. Until
+ * it does, a sign-up is refused.
  *
  * FROM AN INVITE (`lib/utils/invite.ts`, 2026-11-19): `?ref=` is the inviting
- * player's referral code and `?region=` the region they're bringing friends
- * to. The code shows FIXED, a read-only Referral Code, and goes with the
- * account as `referral_code`. The region STARTS on the invite's and stays a
- * choice (the team, 2026-11-23: a friend may live elsewhere). A code that
- * isn't a username, or a region that isn't offered, is ignored and the form
- * is the ordinary one.
+ * player's referral code. It shows FIXED, a read-only Referral Code, and goes
+ * with the account as `referral_code`. A code that isn't a username is
+ * ignored and the form is the ordinary one. The link's `?region=` is not read.
  */
-export function SignUpForm({ messages, locale, regions }: { messages: Messages; locale: string; regions: readonly SignUpRegion[] }) {
+export function SignUpForm({ messages, locale }: { messages: Messages; locale: string }) {
   const t = messages.auth;
   const params = useSearchParams();
   const next = params.get("next");
   const referral = readReferral(params.get("ref"));
   const { navigate } = usePageTransition();
   const { pending, error, run } = useAuthSubmit();
-  const choices = regions.filter((r) => r.slug !== GLOBAL_REGION);
-  // The invite's region is where the picker starts; the player can change it.
-  const [form, setForm] = useState(() => ({
-    firstName: "",
-    lastName: "",
-    email: "",
-    regionId: readInviteRegion(params.get("region"), choices)?.id ?? "",
-    password: "",
-  }));
+  const [form, setForm] = useState({ firstName: "", lastName: "", email: "", password: "" });
   const [marketingOptIn, setMarketingOptIn] = useState(false);
   const terms = useRef<HTMLInputElement>(null);
   const strengthId = useId();
@@ -117,15 +104,11 @@ export function SignUpForm({ messages, locale, regions }: { messages: Messages; 
               required
             />
           </div>
-          <AuthSelect
-            label={t.fields.region}
-            placeholder={t.placeholders.region}
-            options={choices.map((r) => ({ value: r.id, label: r.name }))}
-            value={form.regionId}
-            onChange={set("regionId")}
-            required
-          />
-          {referral ? <AuthField label={t.fields.referral} value={referral} readOnly aria-readonly /> : null}
+          {referral ? (
+            <div className="sm:col-span-2">
+              <AuthField label={t.fields.referral} value={referral} readOnly aria-readonly />
+            </div>
+          ) : null}
           <div className="sm:col-span-2">
             <PasswordField
               label={t.fields.password}

@@ -1,24 +1,22 @@
 import {
   AccountId,
   Client,
-  Hbar,
   PublicKey,
   ReceiptStatusError,
   Status,
   TokenAssociateTransaction,
   TokenId,
   TransactionId,
-  TransferTransaction,
   type Transaction,
 } from "@hiero-ledger/sdk";
 
 import { HEDERA_NETWORK } from "@/lib/hedera/mode";
 
 /**
- * The two transactions a player's wallet signs on the website, built the same
+ * The one transaction a player's wallet signs on the website, built the same
  * way for HashPack and Magic. One SDK for both (`@hiero-ledger/sdk`, the copy
  * Hedera Wallet Connect requires). HashPack's library needs it from the start;
- * Magic loads it only to associate or pay, so signing in and linking don't.
+ * Magic loads it only to associate, so signing in and linking don't.
  */
 
 let client: Client | null = null;
@@ -45,18 +43,13 @@ export function prepared<T extends Transaction>(tx: T, payer: string): T {
     .freezeWith(c);
 }
 
-/** Lets `account` hold `tokenId`'s NFTs. A one-time step per collection, with a small network fee. */
-export function association(account: string, tokenId: string): TokenAssociateTransaction {
-  return new TokenAssociateTransaction().setAccountId(AccountId.fromString(account)).setTokenIds([TokenId.fromString(tokenId)]);
-}
-
-/** HBAR from the player to the treasury, carrying the order's memo, to the tinybar. */
-export function payment(from: string, { to, hbar, memo }: { to: string; hbar: number; memo: string }): TransferTransaction {
-  const tinybars = Math.round(hbar * 1e8);
-  return new TransferTransaction()
-    .addHbarTransfer(AccountId.fromString(from), Hbar.fromTinybars(-tinybars))
-    .addHbarTransfer(AccountId.fromString(to), Hbar.fromTinybars(tinybars))
-    .setTransactionMemo(memo);
+/**
+ * Lets `account` hold the NFTs of `tokenIds`. A one-time step per collection,
+ * with a small network fee for each. All or none: the network refuses the lot
+ * when the account already has one of them.
+ */
+export function association(account: string, tokenIds: readonly string[]): TokenAssociateTransaction {
+  return new TokenAssociateTransaction().setAccountId(AccountId.fromString(account)).setTokenIds(tokenIds.map((id) => TokenId.fromString(id)));
 }
 
 /**

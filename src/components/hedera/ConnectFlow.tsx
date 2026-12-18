@@ -15,7 +15,20 @@ import { walletName } from "@/lib/hedera/format";
 import { safeNext } from "@/lib/hedera/links";
 import type { Messages } from "@/lib/utils/messages";
 import { WALLETS_READY, WalletError, walletFor, type Pairing } from "@/lib/wallet";
+import { said } from "@/lib/wallet/encoding";
 import type { PendingLink } from "@/types/hedera";
+
+/**
+ * What actually stopped a step, in the wallet's or the API's own words
+ * (2026-12-11): shown small under the message, so a player or the team can
+ * say what broke instead of "something went wrong".
+ */
+function detailOf(e: unknown): string | null {
+  const inner = e instanceof WalletError ? e.cause : e;
+  if (inner === undefined || inner === null) return null;
+  const text = said(inner).replace(/\s+/g, " ").trim();
+  return text ? text.slice(0, 240) : null;
+}
 
 /** Magic is reached two ways: making a first wallet (door 1), or connecting one the player already has (door 2). */
 type MagicIntent = "create" | "connect";
@@ -24,7 +37,7 @@ type Step =
   | { at: "choose" }
   | { at: "provider" }
   /** `pairing`: the code once WalletConnect has one; `extension`: pairing through the browser extension instead. */
-  | { at: "hashpack"; phase: "pairing" | "rejected" | "timeout" | "error"; pairing: Pairing | null; extension: boolean }
+  | { at: "hashpack"; phase: "pairing" | "rejected" | "timeout" | "unreachable" | "error"; pairing: Pairing | null; extension: boolean }
   | { at: "magic"; intent: MagicIntent; phase: "choose" | "working" | "failed" | "error" }
   | { at: "confirm"; account: PendingLink; phase: "ready" | "signing" | "checking" | "rejected" | "mismatch" | "failed" }
   | { at: "done" };
@@ -61,6 +74,9 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
   const link = useWalletLink();
   const refresh = useRefreshHedera();
   const [step, setStep] = useState<Step>({ at: "choose" });
+  // What the wallet or the API said when a step broke (`detailOf`); cleared when the next try starts.
+  const [detail, setDetail] = useState<string | null>(null);
+  const shownDetail = detail ? <p className={`${QUIET} mt-2 max-w-[36rem] break-words`}>{t.detail.replace("{detail}", detail)}</p> : null;
   // A flow left part-way (Back) must not land on a later screen when its wallet answers.
   const run = useRef(0);
 
@@ -79,6 +95,7 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
     const id = ++run.current;
     const live = () => run.current === id;
     setStep({ at: "hashpack", phase: "pairing", pairing: null, extension: via === "extension" });
+    setDetail(null);
     try {
       const account = await walletFor("hashpack").connect({
         via,
@@ -88,7 +105,9 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
     } catch (e) {
       if (!live()) return;
       const reason = e instanceof WalletError ? e.reason : "failed";
-      setStep({ at: "hashpack", phase: reason === "rejected" ? "rejected" : reason === "timeout" ? "timeout" : "error", pairing: null, extension: false });
+      const phase = reason === "rejected" || reason === "timeout" || reason === "unreachable" ? reason : "error";
+      if (phase === "error") setDetail(detailOf(e));
+      setStep({ at: "hashpack", phase, pairing: null, extension: false });
     }
   };
 
@@ -96,6 +115,7 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
     const id = ++run.current;
     const live = () => run.current === id;
     setStep({ at: "magic", intent, phase: "working" });
+    setDetail(null);
     try {
       const account = await walletFor("magic").connect({ method, email });
       if (live()) setStep({ at: "confirm", account: { ...account, provider: "magic" }, phase: "ready" });
@@ -103,6 +123,7 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
       if (!live()) return;
       // Closing Magic's own code or Google window is a "no": back to the form, nothing to report.
       const reason = e instanceof WalletError ? e.reason : null;
+      if (reason !== "rejected") setDetail(detailOf(e));
       setStep({ at: "magic", intent, phase: reason === "rejected" ? "choose" : reason ? "failed" : "error" });
     }
   };
@@ -114,6 +135,7 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
       if (run.current === id) setStep({ at: "confirm", account, phase });
     };
     at("signing");
+    setDetail(null);
     try {
       const challenge = await createLinkChallenge();
       const signature = await walletFor(account.provider).signChallenge(account.accountId, challenge);
@@ -123,6 +145,8 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
       if (run.current === id) setStep({ at: "done" });
     } catch (e) {
       const reason = e instanceof WalletError ? e.reason : "failed";
+      // A refused verify is the API's (ApiError): its own words say why the signature didn't pass.
+      if (reason === "failed") setDetail(detailOf(e));
       at(reason === "rejected" ? "rejected" : reason === "mismatch" ? "mismatch" : "failed");
     }
   };
@@ -134,6 +158,7 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
    */
   const leave = (to: Step) => {
     run.current++;
+    setDetail(null);
     if (step.at === "hashpack" || step.at === "confirm") {
       const provider = step.at === "confirm" ? step.account.provider : "hashpack";
       void walletFor(provider)
@@ -203,7 +228,7 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
   if (step.at === "hashpack") {
     const p = t.pairing;
     const { pairing } = step;
-    const stopped = step.phase === "rejected" || step.phase === "timeout" || step.phase === "error";
+    const stopped = step.phase === "rejected" || step.phase === "timeout" || step.phase === "unreachable" || step.phase === "error";
     return (
       <ArtPanel art="connect">
         {back}
@@ -240,7 +265,10 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
             ) : null}
             {stopped ? (
               <>
-                <Stopped>{step.phase === "rejected" ? p.rejected : step.phase === "timeout" ? p.timeout : messages.hedera.error}</Stopped>
+                <Stopped>
+                  {step.phase === "rejected" ? p.rejected : step.phase === "timeout" ? p.timeout : step.phase === "unreachable" ? p.unreachable : messages.hedera.error}
+                </Stopped>
+                {step.phase === "error" ? shownDetail : null}
                 <button type="button" onClick={() => void startHashpack()} className={`${OUTLINE_BUTTON} mt-5`}>
                   {messages.hedera.retry}
                 </button>
@@ -268,6 +296,7 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
           stopped={step.phase === "failed" ? m.failed : step.phase === "error" ? messages.hedera.error : null}
           onGoogle={() => void startMagic(intent, "google")}
           onEmail={(email) => void startMagic(intent, "email", email)}
+          detail={step.phase === "failed" || step.phase === "error" ? detail : null}
         />
         <PublicNote messages={messages} className="mt-8 max-w-[30rem]" />
       </ArtPanel>
@@ -300,6 +329,7 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
         {phase === "rejected" ? <Stopped className="mt-6">{t.pairing.rejected}</Stopped> : null}
         {phase === "mismatch" ? <Stopped className="mt-6">{messages.hedera.mismatch.replace("{account}", step.account.accountId)}</Stopped> : null}
         {phase === "failed" ? <Stopped className="mt-6">{messages.hedera.error}</Stopped> : null}
+        {phase === "failed" ? shownDetail : null}
         <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-5">
           <BracketButton onClick={() => void confirm(step.account)} disabled={signing || checking} aria-busy={signing || checking || undefined} className={CTA}>
             {c.yes}
@@ -433,6 +463,7 @@ function MagicSignIn({
   messages,
   busy,
   stopped,
+  detail,
   onGoogle,
   onEmail,
 }: {
@@ -441,6 +472,8 @@ function MagicSignIn({
   busy: string | null;
   /** Why the last try stopped, or null. */
   stopped: string | null;
+  /** What Magic itself said, shown under it (`detailOf`). */
+  detail: string | null;
   onGoogle: () => void;
   onEmail: (email: string) => void;
 }) {
@@ -459,7 +492,8 @@ function MagicSignIn({
         <Busy className="py-6">{busy}</Busy>
       ) : (
         <>
-          {stopped ? <Stopped className="mb-5">{stopped}</Stopped> : null}
+          {stopped ? <Stopped className={detail ? "mb-1.5" : "mb-5"}>{stopped}</Stopped> : null}
+          {stopped && detail ? <p className={`${QUIET} mb-5 break-words`}>{messages.hedera.connect.detail.replace("{detail}", detail)}</p> : null}
           <form onSubmit={submit}>
             <label htmlFor={id} className="text-menu-fg font-body block text-[0.8125rem] leading-[1.2]">
               {t.emailLabel}

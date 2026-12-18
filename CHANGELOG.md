@@ -6,6 +6,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 delivery chunk: `0.1.0` for the shell, `0.2.0` for content pages, `0.3.0` for the remainder, and
 `1.0.0` at launch.
 
+Until the next version is cut, changes under Unreleased are grouped by the day they were made, newest
+first. Add a new one under today's date, starting that heading if it isn't there yet.
+
 Entries describe what changed from the outside. Internal reasoning, design token values and open
 blockers live in local working notes and are deliberately not repeated here.
 
@@ -13,7 +16,180 @@ blockers live in local working notes and are deliberately not repeated here.
 
 ## [Unreleased]
 
-### Added
+### 2026-12-17
+
+#### Added
+
+- A tournament can be open only to players who own a Hedera exclusive. It is marked HEDERA
+  EXCLUSIVE REQUIRED in the list and on its page, and Register Now says so before the form.
+- A player without an exclusive who tries to enter one of those tournaments is told what they need
+  and sent to the Hedera Game Store. Once they have one they can try again, with the form as they
+  left it. If what they own can't be checked at that moment, they are asked to try again shortly.
+- On the live service, a refunded game store order says so on its receipt: how much was sent back,
+  when, why, and a HashScan link when it was sent in HBAR. Hedera Activity lists the refund too.
+- Before paying for an exclusive or a bundle, a player whose HashPack wallet hasn't approved its
+  collection is asked to approve it first, since the wallet couldn't receive it otherwise. A bundle
+  from several collections takes one approval. Continue to Payment appears once Hedera has recorded
+  it, on the checkout and on the receipt of an order not paid yet. Magic wallets aren't asked.
+
+#### Fixed
+
+- The PlayStation Partners and Hedera Africa Hackathon articles have addresses that match their
+  stories, instead of ones left over from test posts. The old links still work and lead to them.
+
+### 2026-12-15
+
+#### Added
+
+- Sign In and Create Account have an X in the corner. It goes back to the page the visitor came
+  from, or to The Game when there isn't one.
+- Trophies and other exclusives earned in the game show in My Hedera Assets, under Earned, ready
+  to claim. Claiming one sends it to the player's linked wallet. They are never sold, and their
+  cards say what they were earned for.
+- Exclusives can be Mythic, a rarity above Legendary.
+- On the live service, Hedera Activity lists the player's game store orders. Each opens its
+  receipt, where an order left unpaid can still be paid.
+
+#### Changed
+
+- On the live service, paying for an exclusive or a bundle goes to the HBAR payment page, the same
+  way merch does, and comes back to a receipt that follows the payment and then the mint. The
+  checkout no longer shows an amount, an address and a memo to send, and the linked wallet is no
+  longer asked to pay.
+- The Hedera Game Store's types come from the collections the team makes in the admin, so a new one
+  can be filtered by as soon as something in it is on the store.
+
+### 2026-12-11
+
+#### Changed
+
+- On the live service, the Hedera Game Store's bundles come from the Hedera service: their status,
+  their items (including any sold only in the bundle) and their own page, which opens from a link
+  even before the bundle is on the store. Buying one buys the whole bundle.
+- The prize identity check uploads the pictures of the ID first, then sends the details, as the
+  live service now asks.
+- Registering for a tournament sends the region the player competes from with the entry.
+
+#### Fixed
+
+- A game store order opened on another device names what was bought, a bundle included, instead of
+  breaking on the missing picture.
+- Linking HashPack on a network that can't reach WalletConnect now says so, and suggests mobile
+  data or another Wi-Fi, instead of "Something went wrong".
+- When linking a wallet fails, the page now shows what the wallet or the service said, under the
+  message, so the problem can be reported.
+- The merch checkout shows the HBAR discount on the HBAR option and in the total as soon as the live
+  service publishes it. Until then it shows none rather than a guess.
+
+### 2026-12-10
+
+#### Added
+
+- My Hedera Assets can be filtered by season too, so players can see what they hold from each one.
+
+#### Fixed
+
+- An exclusive stays on My Hedera Assets after the store stops selling it, when its season is
+  over or its sale has closed. Before, it disappeared from the page while still in the wallet.
+- A deploy no longer fails when the game service is down while the site builds. The pages that
+  show its data (store, comics, competition, community, sign-up, Edit Profile) are then made when
+  first visited instead, and show live data as soon as the service is back.
+- While the game service is down, a comic or product page shows an error instead of "not found",
+  so the page works again once the service is back.
+
+### 2026-12-08
+
+#### Added
+
+- The Hedera Game Store has bundles: skins, weapons and characters sold together under one name
+  and one price. On the shelf a bundle is a stack of cards with one item on top. Its page shows
+  every item in it, the price, and how much it saves against buying the items one by one. Each item
+  is still sold on its own too. A player who already owns some of a bundle's items is sent to buy
+  the others one by one.
+- The Hedera Game Store can be filtered by season, such as Christmas 2026, as well as by type and
+  rarity, and an exclusive's page names its season.
+- Registering for a tournament asks which region the player competes in. It starts on their own
+  region, or on the tournament's when they have none, and a different choice becomes their region
+  on their profile too. An (i) beside it explains that a region is a league, not where someone
+  lives.
+- Registering for a tournament asks the player to confirm that they are 18 or older.
+- A tournament for one region only takes that region's players. Registering says so, and that a
+  player can switch to that region to join if they want to. CONFIRM REGISTRATION sends nothing
+  until the region fits and every box is ticked, and says what's missing.
+
+#### Changed
+
+- In the Hedera section, Game Store is now the Hedera Game Store and My Exclusives is now My Hedera
+  Assets. The store says it sells only Hedera network exclusive items, and points to the Merch
+  Store for merch and comics and to the game itself for everything else.
+- An HBAR prize's identity check now asks for pictures of the ID as well as the typed details:
+  the photo page of a passport, the front and back of a driver's licence or voter's card, and the
+  front of a NIN (its back too, if it has one). Each picture is made smaller on the phone before
+  it is sent.
+- The menu's COMPETITION link is now TOURNAMENTS. It goes to the same page.
+- The Community Wall's form button says POST instead of SUBMIT.
+- Edit Profile's Location field is now Region, with an (i) that explains what a region is and
+  that it can also be changed when registering for a tournament.
+
+#### Removed
+
+- Create Account no longer asks for a region. Players choose one when they register for a
+  tournament, or on Edit Profile. A region in an invite link is no longer used.
+
+#### Fixed
+
+- After registering for a tournament, REGISTER NOW no longer stays on screen. On the tournament's
+  page it becomes VIEW DETAILS, which goes to the tournament's details, and its card reads VIEW
+  DETAILS. The featured tournament, which already has VIEW DETAILS beside it, drops the button.
+- The REGISTER NOW button at the foot of a tournament's page opens registration. It did nothing
+  before.
+- REGISTER FOR A TOURNAMENT at the foot of the Competition page goes up to the tournament list,
+  and back to the Tournaments tab if the leaderboard is showing. On a tournament whose
+  registration has closed, it goes to the Competition page's list. It did nothing before.
+- Pressing Escape in an open list inside a dialog, such as the region list when registering,
+  closes the list and leaves the dialog open.
+
+### 2026-12-07
+
+#### Changed
+
+- Hedera is now one of the menu's main links, between Competition and About Goondu, instead of a
+  small link at the foot of the menu.
+
+### 2026-12-05
+
+#### Added
+
+- The profile's game account panel checks whether a Beyond Service game account uses the email
+  the player signed up with here. When none does, it says to download the game and sign up in it
+  with that same email, then tap I HAVE DOWNLOADED THE GAME to check again. Connecting with Google
+  Play Games stays, for a game account made with a different email.
+- On the live service, a tournament's page shows how it pays (cash, HBAR or both) and the HBAR
+  for each place, as the tournament was set up.
+
+#### Changed
+
+- The Hedera section can run on Hedera mainnet (`NEXT_PUBLIC_HEDERA_NETWORK=mainnet`): wallet
+  linking, signing, HBAR payments and HashScan links all follow it. Unset, it stays on testnet.
+- Create Account no longer asks for a region. A new player starts in Global, or in the region
+  their invite link names, and can change it in Edit Profile.
+- On the live service, the Hedera pages open for every signed-in player. A game account no
+  longer has to be connected first.
+
+#### Fixed
+
+- Create Account, Edit Profile and the Competition page's Regional Leagues list the live
+  service's own regions. Before, sign-up offered regions the live service didn't have, so every
+  new account was refused with "Provided region does not exist".
+- New players can create an account again. Create Account asks for a region once more (Lagos,
+  Abuja and the rest); starting everyone in Global was refused by the service. Global is no longer
+  offered at sign-up.
+- Game store pictures uploaded through the admin load, instead of stopping the page with an
+  error.
+
+### 2026-12-04
+
+#### Added
 
 - The Hedera section can run on the real Hedera service (`NEXT_PUBLIC_HEDERA_MODE=live`): the game
   store, an exclusive's page, My Exclusives, claims, HBAR checkout and receipts, prizes and the
@@ -39,19 +215,9 @@ blockers live in local working notes and are deliberately not repeated here.
 - On the live service, approving a collection and paying for an HBAR checkout happen in the
   player's own wallet. Without the wallet keys, HBAR checkout still shows the details to pay by
   hand.
-- The profile's game account panel checks whether a Beyond Service game account uses the email
-  the player signed up with here. When none does, it says to download the game and sign up in it
-  with that same email, then tap I HAVE DOWNLOADED THE GAME to check again. Connecting with Google
-  Play Games stays, for a game account made with a different email.
-- On the live service, a tournament's page shows how it pays (cash, HBAR or both) and the HBAR
-  for each place, as the tournament was set up.
 
-### Changed
+#### Changed
 
-- Create Account no longer asks for a region. A new player starts in Global, or in the region
-  their invite link names, and can change it in Edit Profile.
-- On the live service, the Hedera pages open for every signed-in player. A game account no
-  longer has to be connected first.
 - HBAR quotes now hold for 30 minutes, as the Hedera service holds them.
 - Linking a wallet asks "Is this your wallet?" first, as soon as the wallet answers with its
   account, and only then asks the wallet to sign. Signing in HashPack is labelled as a message,
@@ -59,6 +225,11 @@ blockers live in local working notes and are deliberately not repeated here.
 - If approving a collection doesn't go through, the claim stays on the approval step with Try
   Again, instead of going on to claim without it. A wallet that answers for a different account
   than the linked one is named as the problem.
+
+### 2026-12-01
+
+#### Changed
+
 - In the Hedera preview, the first card on Link a Wallet is now only for players with no wallet:
   create one with your email, through Magic. Players who already have a wallet use I Have a
   Hedera Wallet, which asks again whether it's HashPack or Magic.
@@ -78,10 +249,40 @@ blockers live in local working notes and are deliberately not repeated here.
 - In the Hedera preview, on wide screens, the prize, receipt and wallet-linking panels show the
   screen's picture in their right half instead of leaving it empty. The picture moves there from
   beside the page title, so each screen still has one.
+
+### 2026-11-26
+
+#### Added
+
+- Team members on the About page can have a line of personality. Hover over or tap their portrait
+  and a handwritten torn note slides up over it; a small "Psst…" note hints it is there. Editors
+  write it in the CMS under "A little about them". Cards without one are unchanged.
+- Every current team member has a starter note: Leslie, Goodness, Moses, Michael, Sophia and
+  Glory. Each person can rewrite their own in the CMS.
+- A torn-banner news cover has a Cover fit choice. Fill suits a designed banner: it fills the
+  cover with no dark bars, trimmed from the left where the band covers it. Show whole is for a
+  character cut-out, as before.
+- News has four more categories: Team, Gameplay, Community and Event, alongside News and
+  Announcement. Editors can now add their own under News categories in /admin. A new one shows
+  on articles as soon as it's published, with no developer needed.
+
+#### Changed
+
 - The plain merch store, the Your Seeds box in the checkout summary, the Calabash tabs on the
   profile, the seed mark and a finished tournament's page are now part of the Hedera preview only.
   With the preview off, the store, checkout, profile and tournaments are as they were. The new
   dropdowns are the one change everyone gets.
+- The Hedera explainer shows its own art beside the title: Soma sitting on the Hedera "H".
+
+#### Fixed
+
+- A long title on a news cover with the torn band no longer runs over the author line. The
+  title now shrinks to fit the band's height as well as its width.
+
+### 2026-11-23
+
+#### Changed
+
 - The merch store is a plain shop. Beside the featured product there is now its name, price,
   description and a View Product button, in place of the Seeds and the sign-in offer. A
   signed-in player's Seeds, rewards and codes are at checkout instead, under the order summary,
@@ -117,94 +318,39 @@ blockers live in local working notes and are deliberately not repeated here.
 - A prize's page has a View Tournament button to the tournament it was won in, and a finished
   tournament keeps its page, marked Completed, with no registration.
 - The "Not real money" tip is readable on the gold checkout summary.
-- The Hedera explainer shows its own art beside the title: Soma sitting on the Hedera "H".
 - Signing up from an invite link: the region now starts on the invite's region but can be
   changed, for a friend who lives somewhere else. The referral code stays fixed.
+
+### 2026-11-20
+
+#### Added
+
+- Your invite link on your profile, with COPY LINK: the same link the map hands out for your region.
+
+#### Changed
+
 - INVITE FRIENDS on the Active Player Map now hands out your own invite link: Create Account with
   your username as the referral code and a region. It invites to the region you pick on the map,
   or your own, and its heading says which. Without a username, it asks you to set one.
 - Create Account opened from an invite shows the inviter's referral code and the region, both
   fixed, so a new player only fills in their name, email and password.
-- Posting a note on the community wall now says only that it's posted: a note goes up straight
-  away rather than waiting for approval.
 
-- The site runs on the live API only. The stand-in data it used without one is gone: sample
-  products, comics, tournaments, leaderboard, wall notes, profile, points and shipping prices, the
-  in-browser accounts, and the Google button, which only ever worked on that stand-in. Without
-  `NEXT_PUBLIC_API_URL` the site now stops with a message instead of starting on sample data. The
-  Active Player Map keeps its sample data until the API has player locations, and Invite Friends
-  links to Create Account rather than a made-up code.
-- Accounts are real now. Creating an account, signing in, confirming your email, resending the
-  confirmation and resetting a forgotten password all go through Goondu's account service, so an
-  account works on any device. Create Account also asks for your Gamer ID and your region.
-- Google sign-in is hidden for now: the account service doesn't offer it yet.
-- Confirming your email and resetting your password now use a 6-digit code from the email
-  instead of a link: enter it on Confirm Email, or on Reset Password with your new password.
-- An uploaded comic cover is drawn in the Comics design: the torn band over the top with the
-  volume tag and title. A cover whose art already carries its title can be shown as it is instead.
-- The featured comic's cover opens its store page, and anyone who doesn't own it gets a GET THIS
-  COMIC button there (START READING stays for owners).
-- The Merch Store shows its login offer only to visitors who aren't signed in, and its LOGIN button
-  opens Sign In. Signed in, the same spot shows your claimable points.
-- Adding to the cart now confirms it with a short message naming the item, with a link to the cart.
-- Checkout reads your cart when it opens and shows the empty cart if there's nothing in it, instead
-  of letting PLACE ORDER end in "Cart is empty". An order left unpaid, by going back from Paystack
-  or because payment wouldn't start, is offered again with PAY NOW.
-- Paying for an order or a tournament entry opens Paystack again, after the payment reply changed.
-- The store respects stock: a sold-out size or print copy says so and can't be added, the quantity
-  stops at what's left, the cart flags a line that has run out, and a refusal for stock says that
-  instead of "Something failed on our side". An error no longer follows you to another product.
-- Every confirmation is now that same short message: profile and avatar saved, a link or invite
-  copied, a new confirmation code sent, password reset or email confirmed (on Sign In), and a
-  community note posted (it reaches the public wall once approved). Errors stay beside the form.
-- Payout settings are gone from Edit Profile, and the payout account line from the profile card.
-- A free comic chapter goes through checkout without Paystack: the order completes at once and the
-  confirmation opens. Paid orders and tournament fees still go to Paystack.
-- Create Account no longer asks for a Gamer ID.
-- An order of online comics now confirms as "YOUR COMIC IS READY", with START READING (the chapter, or
-  the Comics page for several), instead of talking about delivery. Comics bought with physical items
-  keep the usual message, plus a line that they can be read now.
-- The order confirmation's button is CONTINUE SHOPPING (back to the store) instead of BACK TO PROFILE,
-  which showed nothing about the order.
-- A tournament playing qualifiers shows its qualifier leaderboard: ranks, points, and who goes
-  through to the group stage.
-- Each stage of a tournament's journey shows when it runs, e.g. "Oct 26 – Nov 4".
-- Coming back from Paystack, the order confirmation waits while the payment is confirmed, then
-  shows the order number, what was bought and the total. If the payment isn't confirmed within a
-  minute it says so. BACK TO PROFILE opens your profile, and Continue shopping returns to the store.
+#### Fixed
 
-- Regional Leagues on the Competition page now lists the regions Goondu manages in its admin,
-  instead of a fixed list. A region added there appears on the site within the hour.
-- The Hall of Ascension on the Competition page is now edited in the CMS: each season's
-  champion, their portrait and the tournament they won. Until the first champion is published it
-  says Coming Soon.
-- The profile page shows the signed-in player's own name, avatar, level, standing and points.
-  Edit Profile saves their name, username and region, and uploads a new avatar. Payout details
-  aren't saved yet.
-- Tournaments, their pages and brackets come from Goondu's admin. REGISTER NOW signs the player
-  up for real (signing in first if needed).
-- The leaderboard is the real ranking, and a signed-in player sees their own row under YOUR
-  JOURNEY.
-- The Community Wall shows notes once a moderator approves them. Sharing a note or liking one
-  needs a signed-in player.
-- The store, cart and checkout are connected to Goondu's store: the cart is kept with the
-  player's account, checkout pays through Paystack, and a chapter the player owns opens in the
-  reader. While the store is closed to visitors who aren't signed in, the store and comics pages
-  say Coming Soon.
-- Merch, Comics and Competition are open again: their pages no longer stand behind the Coming
-  Soon page, and they are back in the sitemap.
-- Checkout sends where the order goes, prices shipping for the chosen state and local government
-  (free when a promotion's minimum is reached), and starts from the player's saved delivery
-  details. Choosing a place Goondu doesn't deliver to yet says so.
-- Community Wall notes show who wrote them, and the leaderboard shows players' own avatars.
-- Points are Seeds now, in the game's words: CALABASH is what a player can spend (it was CLAIMABLE
-  POINTS, on the profile and in the store), with the Legacy, everything they've ever earned, and
-  what's on hold beside it. The checkout's discount line is Seeds Discount, and the comic and
-  invite copy says Seeds.
-- The store's Seeds panel shows how far the next reward is and lists every reward with what it
-  costs.
+- The profile's Tournament Rankings lists every tournament a player is in, not just one. Running
+  tournaments come first. Pick a name to see that tournament's rank, points and win rate.
+- See Details on the profile now opens the tournament's page, with a proper arrow icon. A finished
+  tournament has no page, so it shows no See Details.
+- The profile no longer shows "points away from next rank" under a tournament. That figure came
+  from the public leaderboard, not from the tournament.
+- The menu fits a laptop screen: on a shorter window its links and spacing shrink so all five
+  links and Comics, News and Merch Store show without zooming out. A window too short even for
+  that, such as a phone on its side, scrolls the menu. The page behind it no longer scrolls
+  while the menu is open.
 
-### Added
+### 2026-11-19
+
+#### Added
 
 - A Hedera section, not public yet: it only appears where the `NEXT_PUBLIC_HEDERA_MOCK` preview
   switch is on, and runs on sample data until the Hedera services exist. Everywhere else the
@@ -221,18 +367,11 @@ blockers live in local working notes and are deliberately not repeated here.
   - A wallet badge on the profile, the linked wallet in account settings (change or unlink), HBAR
     beside Paystack at the merch and comics checkout, and each tournament's prize type, with a
     prompt to link a wallet on HBAR tournaments.
-- Team members on the About page can have a line of personality. Hover over or tap their portrait
-  and a handwritten torn note slides up over it; a small "Psst…" note hints it is there. Editors
-  write it in the CMS under "A little about them". Cards without one are unchanged.
-- Every current team member has a starter note: Leslie, Goodness, Moses, Michael, Sophia and
-  Glory. Each person can rewrite their own in the CMS.
-- A torn-banner news cover has a Cover fit choice. Fill suits a designed banner: it fills the
-  cover with no dark bars, trimmed from the left where the band covers it. Show whole is for a
-  character cut-out, as before.
-- News has four more categories: Team, Gameplay, Community and Event, alongside News and
-  Announcement. Editors can now add their own under News categories in /admin. A new one shows
-  on articles as soon as it's published, with no developer needed.
-- Your invite link on your profile, with COPY LINK: the same link the map hands out for your region.
+
+### 2026-11-18
+
+#### Added
+
 - Notes on the community wall are checked before they're sent. A note that breaks a community
   rule (strong language, threats, hate speech, contact details and links, scams, betting,
   politics, religion, ads, other games and the rest) stays in the box with a short message saying
@@ -240,6 +379,62 @@ blockers live in local working notes and are deliberately not repeated here.
   a calm support message with the support email instead. The word list comes from the team and
   updates without a new release.
 - The note box shows how many of its 140 characters you've used, in red once it's full.
+- Zoomed in on the Active Player Map, a region shows one anonymous pin for each of its active
+  players, placed at random around it. Nobody is identified.
+- INVITE FRIENDS shows on the Active Player Map on desktop too, under the readout. A signed-in
+  player whose region has few active players is asked to invite friends so tournaments can run
+  there.
+- Edit Profile's location switch is now "Count me on the player map": it adds the player to their
+  region's active count, and nobody sees who they are or where.
+
+#### Changed
+
+- Posting a note on the community wall now says only that it's posted: a note goes up straight
+  away rather than waiting for approval.
+
+#### Removed
+
+- The location switch on Edit Profile, added earlier in this release: every active player now
+  counts on the Active Player Map, and nobody is ever shown.
+
+#### Fixed
+
+- Notifications no longer open the admin dashboard: a notification only opens pages on this
+  website, and one that leads nowhere on it is simply marked read.
+- Marking a notification read, or all of them, now stays marked. They no longer turn unread
+  again while the account service is slow to save, and a mark it refuses is undone with a
+  message.
+
+### 2026-11-17
+
+#### Added
+
+- The profile's Seeds read USABLE SEEDS (what a player can spend, with any on hold beneath) and
+  LEGACY SEEDS (every Seed they've earned in their lifetime). Game points no longer show there:
+  the game keeps its own economy. The store's Seeds panel is headed USABLE SEEDS too.
+- The profile's Google Play Games panel is now BEYOND SERVICE GAME ACCOUNT: CONNECT GAME ACCOUNT
+  syncs the community account with the player's game account, so the Seeds they earn from playing
+  reach them.
+
+### 2026-11-16
+
+#### Added
+
+- Edit Profile has a "Make my location public" switch: on, the player appears on the public
+  Active Player Map, counted under their region. It is off unless they turn it on.
+- The Active Player Map shows live players: one pin for each region an admin has placed on the
+  map, with how many of its players are active now, busiest first. With no region chosen it reads
+  ALL REGIONS and everyone active. A pin pulses only while someone there is active.
+
+#### Removed
+
+- The Active Player Map's sample cities, and the player-by-player pins at street level: the live
+  count is per region.
+
+### 2026-11-15
+
+#### Added
+
 - Reading a comic earns Seeds: the reader reports the pages read and the time spent on them while
   the chapter is open.
 - Signed in, the comic share buttons share the player's own link to the chapter, so friends who
@@ -252,24 +447,143 @@ blockers live in local working notes and are deliberately not repeated here.
   Seeds Discount line takes it off; a code that can no longer be used is let go, with a message.
 - Google Play Games on the profile: CONNECT PLAY ACCOUNT links the player's Play Games account
   through Google, so the game's Seeds and points reach them; Disconnect unlinks it.
-- Edit Profile has a "Make my location public" switch: on, the player appears on the public
-  Active Player Map, counted under their region. It is off unless they turn it on.
-- The Active Player Map shows live players: one pin for each region an admin has placed on the
-  map, with how many of its players are active now, busiest first. With no region chosen it reads
-  ALL REGIONS and everyone active. A pin pulses only while someone there is active.
-- The profile's Seeds read USABLE SEEDS (what a player can spend, with any on hold beneath) and
-  LEGACY SEEDS (every Seed they've earned in their lifetime). Game points no longer show there:
-  the game keeps its own economy. The store's Seeds panel is headed USABLE SEEDS too.
-- The profile's Google Play Games panel is now BEYOND SERVICE GAME ACCOUNT: CONNECT GAME ACCOUNT
-  syncs the community account with the player's game account, so the Seeds they earn from playing
-  reach them.
-- Zoomed in on the Active Player Map, a region shows one anonymous pin for each of its active
-  players, placed at random around it. Nobody is identified.
-- INVITE FRIENDS shows on the Active Player Map on desktop too, under the readout. A signed-in
-  player whose region has few active players is asked to invite friends so tournaments can run
-  there.
-- Edit Profile's location switch is now "Count me on the player map": it adds the player to their
-  region's active count, and nobody sees who they are or where.
+
+#### Changed
+
+- Points are Seeds now, in the game's words: CALABASH is what a player can spend (it was CLAIMABLE
+  POINTS, on the profile and in the store), with the Legacy, everything they've ever earned, and
+  what's on hold beside it. The checkout's discount line is Seeds Discount, and the comic and
+  invite copy says Seeds.
+- The store's Seeds panel shows how far the next reward is and lists every reward with what it
+  costs.
+
+### 2026-11-07
+
+#### Changed
+
+- The site runs on the live API only. The stand-in data it used without one is gone: sample
+  products, comics, tournaments, leaderboard, wall notes, profile, points and shipping prices, the
+  in-browser accounts, and the Google button, which only ever worked on that stand-in. Without
+  `NEXT_PUBLIC_API_URL` the site now stops with a message instead of starting on sample data. The
+  Active Player Map keeps its sample data until the API has player locations, and Invite Friends
+  links to Create Account rather than a made-up code.
+
+### 2026-11-06
+
+#### Changed
+
+- Paying for an order or a tournament entry opens Paystack again, after the payment reply changed.
+- The store respects stock: a sold-out size or print copy says so and can't be added, the quantity
+  stops at what's left, the cart flags a line that has run out, and a refusal for stock says that
+  instead of "Something failed on our side". An error no longer follows you to another product.
+
+### 2026-11-04
+
+#### Changed
+
+- Checkout reads your cart when it opens and shows the empty cart if there's nothing in it, instead
+  of letting PLACE ORDER end in "Cart is empty". An order left unpaid, by going back from Paystack
+  or because payment wouldn't start, is offered again with PAY NOW.
+
+### 2026-11-02
+
+#### Changed
+
+- A free comic chapter goes through checkout without Paystack: the order completes at once and the
+  confirmation opens. Paid orders and tournament fees still go to Paystack.
+- Create Account no longer asks for a Gamer ID.
+- An order of online comics now confirms as "YOUR COMIC IS READY", with START READING (the chapter, or
+  the Comics page for several), instead of talking about delivery. Comics bought with physical items
+  keep the usual message, plus a line that they can be read now.
+- The order confirmation's button is CONTINUE SHOPPING (back to the store) instead of BACK TO PROFILE,
+  which showed nothing about the order.
+- A tournament playing qualifiers shows its qualifier leaderboard: ranks, points, and who goes
+  through to the group stage.
+- Each stage of a tournament's journey shows when it runs, e.g. "Oct 26 – Nov 4".
+
+### 2026-10-31
+
+#### Changed
+
+- Every confirmation is now that same short message: profile and avatar saved, a link or invite
+  copied, a new confirmation code sent, password reset or email confirmed (on Sign In), and a
+  community note posted (it reaches the public wall once approved). Errors stay beside the form.
+- Payout settings are gone from Edit Profile, and the payout account line from the profile card.
+
+### 2026-10-30
+
+#### Changed
+
+- An uploaded comic cover is drawn in the Comics design: the torn band over the top with the
+  volume tag and title. A cover whose art already carries its title can be shown as it is instead.
+- The featured comic's cover opens its store page, and anyone who doesn't own it gets a GET THIS
+  COMIC button there (START READING stays for owners).
+- The Merch Store shows its login offer only to visitors who aren't signed in, and its LOGIN button
+  opens Sign In. Signed in, the same spot shows your claimable points.
+- Adding to the cart now confirms it with a short message naming the item, with a link to the cart.
+- Coming back from Paystack, the order confirmation waits while the payment is confirmed, then
+  shows the order number, what was bought and the total. If the payment isn't confirmed within a
+  minute it says so. BACK TO PROFILE opens your profile, and Continue shopping returns to the store.
+
+### 2026-10-28
+
+#### Changed
+
+- Confirming your email and resetting your password now use a 6-digit code from the email
+  instead of a link: enter it on Confirm Email, or on Reset Password with your new password.
+
+### 2026-10-27
+
+#### Changed
+
+- Checkout sends where the order goes, prices shipping for the chosen state and local government
+  (free when a promotion's minimum is reached), and starts from the player's saved delivery
+  details. Choosing a place Goondu doesn't deliver to yet says so.
+- Community Wall notes show who wrote them, and the leaderboard shows players' own avatars.
+
+### 2026-10-26
+
+#### Changed
+
+- The profile page shows the signed-in player's own name, avatar, level, standing and points.
+  Edit Profile saves their name, username and region, and uploads a new avatar. Payout details
+  aren't saved yet.
+- Tournaments, their pages and brackets come from Goondu's admin. REGISTER NOW signs the player
+  up for real (signing in first if needed).
+- The leaderboard is the real ranking, and a signed-in player sees their own row under YOUR
+  JOURNEY.
+- The Community Wall shows notes once a moderator approves them. Sharing a note or liking one
+  needs a signed-in player.
+- The store, cart and checkout are connected to Goondu's store: the cart is kept with the
+  player's account, checkout pays through Paystack, and a chapter the player owns opens in the
+  reader. While the store is closed to visitors who aren't signed in, the store and comics pages
+  say Coming Soon.
+- Merch, Comics and Competition are open again: their pages no longer stand behind the Coming
+  Soon page, and they are back in the sitemap.
+
+### 2026-10-23
+
+#### Changed
+
+- Accounts are real now. Creating an account, signing in, confirming your email, resending the
+  confirmation and resetting a forgotten password all go through Goondu's account service, so an
+  account works on any device. Create Account also asks for your Gamer ID and your region.
+- Google sign-in is hidden for now: the account service doesn't offer it yet.
+
+### 2026-10-15
+
+#### Changed
+
+- Regional Leagues on the Competition page now lists the regions Goondu manages in its admin,
+  instead of a fixed list. A region added there appears on the site within the hour.
+- The Hall of Ascension on the Competition page is now edited in the CMS: each season's
+  champion, their portrait and the tournament they won. Until the first champion is published it
+  says Coming Soon.
+
+### 2026-10-03
+
+#### Added
+
 - Accounts. JOIN BEYOND SERVICE now opens Create Account, and there are Sign In, Forgot
   Password, Reset Password and Confirm Your Email pages, plus Google sign-in. After signing up,
   a player confirms their email from the link they are sent and is signed in. Accounts are
@@ -282,6 +596,120 @@ blockers live in local working notes and are deliberately not repeated here.
 - A password strength meter under the password on Create Account and Reset Password.
 - The profile pages are for signed-in players only. Anyone else is sent to Sign In and comes
   back to the profile afterwards.
+
+### 2026-10-02
+
+#### Changed
+
+- The footer has links to Goondu's social accounts, and its wordmark is the transparent
+  footer version, lined up with the copyright under it.
+- Sound plays in two layers, with the real tracks in place of the placeholders. One background
+  track runs under every page and never stops between them. In each of the four gates, that
+  gate's own track fades in on top of it and fades out on leaving. Every other page plays the
+  background alone.
+
+### 2026-10-01
+
+#### Changed
+
+- Comics are sold by the chapter. A chapter's page offers Online and Physical, each at its
+  own price; online is one copy, so it has no quantity. The store labels each comic with its
+  formats, volume and chapter, and the cart and checkout show which format each line is.
+- A cart of online chapters only skips shipping at checkout: no delivery method, no address
+  and no shipping charge, just contact details.
+- A finished volume can be bought as one printed book. Each of its chapters' pages offers
+  THE WHOLE VOLUME IN PRINT with its price, and the store shows the volume as its own card.
+  It is print only and always ships. Online, a volume is still bought chapter by chapter.
+- Free shipping is back as a promotion. While one is running, an order whose items reach the
+  minimum ships free, and the cart and checkout show Shipping as FREE. Below the minimum they
+  say how much more to add. With no promotion, the cart says shipping is calculated at
+  checkout instead of always showing FREE.
+
+### 2026-09-30
+
+#### Added
+
+- The Goondu Games logo in the footer links to goondu.games in a new tab.
+- The online comic reader discourages copying: no right-click, dragging or long-press saving
+  of pages, nothing when printed, and the pages are covered while the window is not being
+  read or a screenshot key is pressed. A website cannot fully prevent screenshots or
+  screen recording.
+
+#### Changed
+
+- The header button reads JOIN BEYOND SERVICE, shortened to JOIN BS on phones and on
+  screens where the header links leave it too little room.
+- The support email everywhere on the site is support@beyondservicegame.com.
+- The Game, The Characters and Competition pages now end with the site footer, after their
+  last section and before the scroll cue and the pull-up to the next gate.
+- Checkout never shows free shipping: every order pays the shipping price for where it is
+  going.
+
+#### Removed
+
+- The bank transfer page itself (`/merch/checkout/transfer`) is gone. Every payment goes
+  through Paystack, which offers bank transfer itself.
+
+### 2026-09-29
+
+#### Added
+
+- Payout Settings on the Edit Profile page: the bank, account number and account name a
+  player wants tournament prize money paid into. The account number takes digits only and
+  must be ten long. The profile shows a Payout Account line with a link to add the details.
+  Nothing is saved yet.
+
+#### Changed
+
+- Checkout asks how the order should arrive before anything else: Home Delivery, to your
+  address, or Pickup, to a partner collection centre near you. Home Delivery comes first and
+  is chosen to begin with.
+- Pickup asks only for your state and local government, never a home address, for anyone who
+  would rather not share one.
+- Checkout asks for your local government, from the full list for your state, and prices
+  shipping from where you are and how it is coming. The total follows as you choose.
+- A signed-in player finds their saved delivery details filled in, and can change any of them
+  to send the order to someone else.
+- Checkout has one payment step: PLACE ORDER, which opens Paystack to pay by card, bank
+  transfer or USSD. This build does not take payment yet and goes straight to the
+  confirmation.
+
+#### Removed
+
+- The choice between Paystack and Bank Transfer at checkout. The bank transfer page is no
+  longer reached from the checkout.
+
+### 2026-09-28
+
+#### Changed
+
+- Partners are no longer a tab of the About page's team. They have their own PARTNERS band
+  under it: a centred row of logos, each linking to the partner's site when one is given. They
+  are edited as their own Partners collection in the content editor (name, logo, website,
+  order, and a switch to hide one). The band stays hidden until the first partner is
+  published. The team keeps two tabs, Core Team and Contributors.
+
+### 2026-09-26
+
+#### Added
+
+- The About page's opening section carries an ABOUT GOONDU chip above the headline, on the
+  same torn plate as the back-to-gate chip.
+- A Contact Support link in the footer on every page, which opens an email to the support
+  inbox.
+- "Need support?" with the support email, under the checkout's order summary and under the
+  bank transfer details. The player profile shows the same line, with Log Out moved to the
+  right.
+- The order confirmation ends by saying where to get help.
+
+#### Changed
+
+- The bank transfer details sit closer together, with more room under the buttons.
+
+### 2026-09-24
+
+#### Added
+
 - On a character's page, the left and right edges of the opening section now lead to the
   previous and next character. With a mouse, the pointer turns into a torn cream plate that
   names who is next; click and the page wipes across to them. The roster wraps, so the last
@@ -302,124 +730,12 @@ blockers live in local working notes and are deliberately not repeated here.
 - Each core ability has its own action shot in the content editor, the picture on that
   ability's tile. The single action shot per character is gone; every ability starts on the
   picture that character's tiles already showed.
-- The About page's opening section carries an ABOUT GOONDU chip above the headline, on the
-  same torn plate as the back-to-gate chip.
-- A Contact Support link in the footer on every page, which opens an email to the support
-  inbox.
-- "Need support?" with the support email, under the checkout's order summary and under the
-  bank transfer details. The player profile shows the same line, with Log Out moved to the
-  right.
-- The order confirmation ends by saying where to get help.
 
-- Payout Settings on the Edit Profile page: the bank, account number and account name a
-  player wants tournament prize money paid into. The account number takes digits only and
-  must be ten long. The profile shows a Payout Account line with a link to add the details.
-  Nothing is saved yet.
-
-- The Goondu Games logo in the footer links to goondu.games in a new tab.
-- The online comic reader discourages copying: no right-click, dragging or long-press saving
-  of pages, nothing when printed, and the pages are covered while the window is not being
-  read or a screenshot key is pressed. A website cannot fully prevent screenshots or
-  screen recording.
-
-### Changed
+#### Changed
 
 - The Characters page opens with its name, THE CHARACTERS, as the title, and THE SOULS THAT
   SHAPE THE REALM moves above it as a smaller line, following the updated design.
 - A character with no core abilities written no longer shows an empty Core Abilities heading.
-- Partners are no longer a tab of the About page's team. They have their own PARTNERS band
-  under it: a centred row of logos, each linking to the partner's site when one is given. They
-  are edited as their own Partners collection in the content editor (name, logo, website,
-  order, and a switch to hide one). The band stays hidden until the first partner is
-  published. The team keeps two tabs, Core Team and Contributors.
-- The bank transfer details sit closer together, with more room under the buttons.
-- Checkout asks how the order should arrive before anything else: Home Delivery, to your
-  address, or Pickup, to a partner collection centre near you. Home Delivery comes first and
-  is chosen to begin with.
-- Pickup asks only for your state and local government, never a home address, for anyone who
-  would rather not share one.
-- Checkout asks for your local government, from the full list for your state, and prices
-  shipping from where you are and how it is coming. The total follows as you choose.
-- A signed-in player finds their saved delivery details filled in, and can change any of them
-  to send the order to someone else.
-- Checkout has one payment step: PLACE ORDER, which opens Paystack to pay by card, bank
-  transfer or USSD. This build does not take payment yet and goes straight to the
-  confirmation.
-
-- The header button reads JOIN BEYOND SERVICE, shortened to JOIN BS on phones and on
-  screens where the header links leave it too little room.
-- The support email everywhere on the site is support@beyondservicegame.com.
-
-- The Game, The Characters and Competition pages now end with the site footer, after their
-  last section and before the scroll cue and the pull-up to the next gate.
-
-- Checkout never shows free shipping: every order pays the shipping price for where it is
-  going.
-
-- Comics are sold by the chapter. A chapter's page offers Online and Physical, each at its
-  own price; online is one copy, so it has no quantity. The store labels each comic with its
-  formats, volume and chapter, and the cart and checkout show which format each line is.
-- A cart of online chapters only skips shipping at checkout: no delivery method, no address
-  and no shipping charge, just contact details.
-- A finished volume can be bought as one printed book. Each of its chapters' pages offers
-  THE WHOLE VOLUME IN PRINT with its price, and the store shows the volume as its own card.
-  It is print only and always ships. Online, a volume is still bought chapter by chapter.
-- Free shipping is back as a promotion. While one is running, an order whose items reach the
-  minimum ships free, and the cart and checkout show Shipping as FREE. Below the minimum they
-  say how much more to add. With no promotion, the cart says shipping is calculated at
-  checkout instead of always showing FREE.
-- The footer has links to Goondu's social accounts, and its wordmark is the transparent
-  footer version, lined up with the copyright under it.
-- Sound plays in two layers, with the real tracks in place of the placeholders. One background
-  track runs under every page and never stops between them. In each of the four gates, that
-  gate's own track fades in on top of it and fades out on leaving. Every other page plays the
-  background alone.
-
-### Removed
-
-- The location switch on Edit Profile, added earlier in this release: every active player now
-  counts on the Active Player Map, and nobody is ever shown.
-- The Active Player Map's sample cities, and the player-by-player pins at street level: the live
-  count is per region.
-- The choice between Paystack and Bank Transfer at checkout. The bank transfer page is no
-  longer reached from the checkout.
-- The bank transfer page itself (`/merch/checkout/transfer`) is gone. Every payment goes
-  through Paystack, which offers bank transfer itself.
-
-### Fixed
-
-- The PlayStation Partners and Hedera Africa Hackathon articles have addresses that match their
-  stories, instead of ones left over from test posts. The old links still work and lead to them.
-- A deploy no longer fails when the game service is down while the site builds. The pages that
-  show its data (store, comics, competition, community, sign-up, Edit Profile) are then made when
-  first visited instead, and show live data as soon as the service is back.
-- While the game service is down, a comic or product page shows an error instead of "not found",
-  so the page works again once the service is back.
-- Create Account, Edit Profile and the Competition page's Regional Leagues list the live
-  service's own regions. Before, sign-up offered regions the live service didn't have, so every
-  new account was refused with "Provided region does not exist".
-- New players can create an account again. Create Account asks for a region once more (Lagos,
-  Abuja and the rest); starting everyone in Global was refused by the service. Global is no longer
-  offered at sign-up.
-- Game store pictures uploaded through the admin load, instead of stopping the page with an
-  error.
-- A long title on a news cover with the torn band no longer runs over the author line. The
-  title now shrinks to fit the band's height as well as its width.
-- The profile's Tournament Rankings lists every tournament a player is in, not just one. Running
-  tournaments come first. Pick a name to see that tournament's rank, points and win rate.
-- See Details on the profile now opens the tournament's page, with a proper arrow icon. A finished
-  tournament has no page, so it shows no See Details.
-- The profile no longer shows "points away from next rank" under a tournament. That figure came
-  from the public leaderboard, not from the tournament.
-- The menu fits a laptop screen: on a shorter window its links and spacing shrink so all five
-  links and Comics, News and Merch Store show without zooming out. A window too short even for
-  that, such as a phone on its side, scrolls the menu. The page behind it no longer scrolls
-  while the menu is open.
-- Notifications no longer open the admin dashboard: a notification only opens pages on this
-  website, and one that leads nowhere on it is simply marked read.
-- Marking a notification read, or all of them, now stays marked. They no longer turn unread
-  again while the account service is slow to save, and a mark it refuses is undone with a
-  message.
 
 ---
 

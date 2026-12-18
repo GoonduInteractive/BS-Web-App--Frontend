@@ -67,10 +67,12 @@ export function TournamentFacts({
   if (tournament.format) facts.push({ label: f.format, value: tournament.format });
   // Cash, HBAR or both, per tournament (the Hedera doc), only while the Hedera section is on.
   const prize = HEDERA_ON ? getTournamentPrize(tournament) : null;
+  if (tournament.requiresExclusive) facts.push({ label: t.exclusive.entry, value: t.exclusive.badge });
   if (prize) facts.push({ label: messages.hedera.tournament.label, value: messages.hedera.tournament.fact[prize.type] });
 
   return (
-    <section>
+    // `#details`: where the hero's VIEW DETAILS goes once the player is registered.
+    <section id="details" className="scroll-mt-20">
       <TornDivider edge="top" seed={6104} className="text-roster-top relative z-20 -mt-14" />
       <Scene
         scene="facts"
