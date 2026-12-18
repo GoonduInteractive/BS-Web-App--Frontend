@@ -25,6 +25,18 @@ blockers live in local working notes and are deliberately not repeated here.
   jumping away.
 - Empty sections say what belongs there instead of COMING SOON!: no news, no comics, no merch, no
   characters, no tournament right now, no Hall of Ascension champions, and no one yet in a team tab.
+- Empty sections show a mark drawn for each one in the style of the site's nsibidi glyphs, framed by
+  the comics cover's corner marks, instead of a large generic icon: a talking drum for news, a bag for
+  the merch store, a cart, crossed swords for tournaments, a mask for characters, a cup for the Hall of
+  Ascension, linked figures for the team, and a clock, a gem and a magnifier on the Hedera pages. Each
+  empty state is about half as tall as before.
+- The Comics page with no chapter on sale shows a comic page still being drawn where the featured
+  comic would be: NO COMICS YET in the title panel, the book mark, two panels in pencil and a STILL
+  BEING INKED caption, with EXPLORE CHARACTERS beside it.
+
+#### Removed
+
+- The Competition page no longer shows EARN ACHIEVEMENTS.
 
 ### 2026-12-17
 

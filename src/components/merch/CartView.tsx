@@ -6,6 +6,7 @@ import { useEffect } from "react";
 
 import { useCart } from "@/components/merch/CartProvider";
 import { BracketButton } from "@/components/ui/BracketButton";
+import { EmptyMark } from "@/components/ui/EmptyState";
 import { formatPrice } from "@/lib/utils/price";
 import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
@@ -313,16 +314,12 @@ export function EmptyCart({
 
   return (
     <div className="flex flex-col items-center pt-14 text-center md:pt-29.5">
-      <Image
-        src="/assets/merch/cart-m.svg"
-        alt=""
-        aria-hidden
-        width={300}
-        height={300}
-        className="w-52 select-none md:w-75"
-      />
+      {/* The cart glyph in the viewfinder, like every empty state (human,
+          2026-12-18), in place of the frame's flat `cart-m.svg`, which still
+          draws the header's cart button. */}
+      <EmptyMark glyph="cart" />
 
-      <h1 className="font-display text-menu-fg mt-10.75 text-[2.25rem] leading-none font-semibold tracking-tighter uppercase">
+      <h1 className="font-display text-menu-fg mt-12 text-[2.25rem] leading-none font-semibold tracking-tighter uppercase">
         {t.title}
       </h1>
       <p className="text-menu-fg font-body text-body mt-0.75 leading-none">
