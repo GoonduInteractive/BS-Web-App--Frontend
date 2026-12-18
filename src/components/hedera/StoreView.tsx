@@ -143,7 +143,7 @@ export function StoreView({ shelf: built, messages, locale }: { shelf: HederaShe
           </ul>
         </section>
       ) : bundles.length ? null : (
-        <EmptyState icon={SearchX} title={t.store.empty.title} body={t.store.empty.body} className="pt-16" />
+        <EmptyState glyph="lens" title={t.store.empty.title} body={t.store.empty.body} className="pt-16" />
       )}
     </div>
   );

@@ -1,5 +1,3 @@
-import { Swords } from "lucide-react";
-
 import { FeaturedCard } from "@/components/competition/FeaturedCard";
 import { TrialIntro } from "@/components/competition/TrialIntro";
 import { Reveal } from "@/components/motion/Reveal";
@@ -56,7 +54,7 @@ export async function FeaturedTournament({
           </div>
         ) : (
           <EmptyState
-            icon={Swords}
+            glyph="swords"
             title={messages.competition.featured.empty.title}
             body={messages.competition.featured.empty.body}
             className="mt-14 xl:mt-23"

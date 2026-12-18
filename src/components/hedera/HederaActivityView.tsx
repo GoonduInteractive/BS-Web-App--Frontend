@@ -1,7 +1,5 @@
 "use client";
 
-import { History } from "lucide-react";
-
 import { ActivityList } from "@/components/hedera/ActivityList";
 import { OrderList } from "@/components/hedera/OrderList";
 import { PANEL, PANEL_TITLE } from "@/components/hedera/styles";
@@ -23,7 +21,7 @@ export function HederaActivityView({ messages, locale }: { messages: Messages; l
 
   if (activity.isPending || orders.isPending) return <div aria-busy className="h-64" />;
   if (!activity.data?.length && !orders.data?.length) {
-    return <EmptyState icon={History} title={t.empty.title} body={t.empty.body} cta={{ href: `/${locale}/hedera/store`, label: t.empty.cta }} className="pt-10" />;
+    return <EmptyState glyph="clock" title={t.empty.title} body={t.empty.body} cta={{ href: `/${locale}/hedera/store`, label: t.empty.cta }} className="pt-10" />;
   }
   return (
     <div className="flex flex-col gap-6 md:gap-8">

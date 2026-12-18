@@ -1,12 +1,11 @@
-import { BookOpen } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { HiddenSection } from "@/components/chrome/HiddenSection";
 import { SiteFooter } from "@/components/chrome/SiteFooter";
+import { EmptyComics } from "@/components/comics/EmptyComics";
 import { ExploreComics, FeaturedComic } from "@/components/comics/FeaturedComic";
 import { OwnTheStory } from "@/components/comics/OwnTheStory";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { orOnRequest } from "@/lib/api/build";
 import { getComics } from "@/lib/api/merch";
 import { isHidden } from "@/lib/hidden-sections";
@@ -88,8 +87,10 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           </div>
         ) : (
           // Live with no chapter on sale (or the API closed to anyone signed out):
-          // NO COMICS YET, the page's own lines (human, 2026-12-18). No frame draws it.
-          <EmptyState icon={BookOpen} title={messages.comics.empty.title} body={messages.comics.empty.body} className="mt-24 pb-28 md:mt-50" />
+          // a cover still to be drawn, in the featured comic's slot (`EmptyComics`).
+          <div className="mt-16 pb-24 md:mt-36 md:pb-56">
+            <EmptyComics messages={messages} locale={locale} />
+          </div>
         )}
 
         {explore.length > 0 ? (

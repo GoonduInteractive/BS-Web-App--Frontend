@@ -2,8 +2,6 @@
 
 import { useState } from "react";
 
-import { Swords } from "lucide-react";
-
 import { CharacterCard } from "@/components/characters/CharacterCard";
 import { CharacterModal, type RosterEntry } from "@/components/characters/CharacterModal";
 import { rosterEntry } from "@/components/characters/roster-entry";
@@ -163,10 +161,10 @@ export function RosterSection({
       >
         {groups.length === 0 ? (
           // Nobody switched on yet: the roster's own lines (human, 2026-12-18)
-          // under a pair of swords, to the cart's empty-state anatomy. No CTA -
+          // under the mask glyph, to the cart's empty-state anatomy. No CTA -
           // this is the middle of a gate page.
           <EmptyState
-            icon={Swords}
+            glyph="mask"
             title={messages.characters.roster.empty.title}
             body={messages.characters.roster.empty.body}
             className="pt-24 md:pt-[12rem]"
