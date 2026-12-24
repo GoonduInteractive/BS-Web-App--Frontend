@@ -9,18 +9,6 @@ import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 import type { HederaAsset } from "@/types/hedera";
 
-/**
- * One exclusive on a shelf: its art on its rarity's ground, the name, the kind
- * and the price - the merch store's `ProductCard` in this section's terms. The
- * card is a link to the exclusive; anything that acts (CLAIM) goes in
- * `children`, under the link rather than inside it. An owned exclusive the
- * store no longer lists has no page, so its card isn't a link (`linked`), and
- * a price nobody knows any more isn't shown.
- *
- * A TROPHY (`access: "earned"`) is an achievement, not something on sale: its
- * card says EARNED and why it was awarded where the others have a price, and
- * it has no page either.
- */
 export function AssetCard({
   asset,
   messages,
@@ -33,10 +21,8 @@ export function AssetCard({
   asset: HederaAsset;
   messages: Messages;
   locale: Locale;
-  /** A word on the art: SOLD OUT, OWNED. */
   badge?: string | null;
   priority?: boolean;
-  /** False: no page to go to (the store no longer lists it). */
   linked?: boolean;
   children?: ReactNode;
 }) {
@@ -51,7 +37,6 @@ export function AssetCard({
         ? t.until.replace("{date}", formatDay(asset.saleEndsAt))
         : null;
   const shownBadge = badge ?? (soldOut ? t.soldOut : earned ? messages.hedera.exclusives.earnedBadge : null);
-  // Sold, but the price isn't known (an owned exclusive the store no longer lists): no figure at all, not FREE.
   const priceKnown = asset.access === "free" || asset.price !== null;
 
   const body = (

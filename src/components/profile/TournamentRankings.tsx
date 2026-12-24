@@ -10,18 +10,6 @@ import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 import type { TournamentStanding } from "@/types/profile";
 
-/**
- * TOURNAMENT RANKINGS on the profile card (`Player profile (1).png`).
- *
- * The frame draws ONE tournament: its name after a gild dot, the strip, See
- * Details at the panel's head. A player can be in several, so each name
- * becomes a choice and the dot marks the one shown. With one tournament it is
- * the frame exactly: a plain line, nothing to pick. No frame for several;
- * FLAGGED.
- *
- * See Details opens the shown tournament's page; a finished one has no page,
- * so it gets no link.
- */
 export function TournamentRankings({
   standings,
   messages,
@@ -42,7 +30,7 @@ export function TournamentRankings({
 
         {shown?.hasPage ? (
           <Link
-            href={`/${locale}/competition/${shown.slug}`}
+            href={`/${locale}/tournament/${shown.slug}`}
             className="text-menu-fg/85 font-body focus-visible:outline-signal group inline-flex shrink-0 items-center gap-1.5 text-[0.8125rem] whitespace-nowrap leading-none transition-colors duration-150 ease-gate hover:text-menu-fg focus-visible:outline-2 focus-visible:outline-offset-4"
           >
             {t.rankings.seeDetails}
@@ -72,7 +60,7 @@ export function TournamentRankings({
                     type="button"
                     aria-pressed={on}
                     onClick={() => setPicked(i)}
-                    // Not cn(): tailwind-merge reads text-body-sm as a colour and would drop it for the colour.
+                    // not cn(): tailwind-merge would drop text-body-sm next to a color class
                     className={`font-body text-body-sm focus-visible:outline-signal flex cursor-pointer items-center gap-2.5 leading-none transition-colors duration-150 ease-gate focus-visible:outline-2 focus-visible:outline-offset-4 ${
                       on ? "text-menu-fg" : "text-menu-fg/55 hover:text-menu-fg/85"
                     }`}

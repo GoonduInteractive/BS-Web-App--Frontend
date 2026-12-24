@@ -15,68 +15,6 @@ import { cn } from "@/lib/utils/cn";
 import type { Messages } from "@/lib/utils/messages";
 import type { PlayerHotspot } from "@/types/players";
 
-/**
- * The Active Player Map: a world in a disc that you pan and zoom like a map
- * app, with a pin wherever players are - and, per the human, THE SNAPCHAT
- * FEEL: tap a pin and the map flies down to the streets of that city.
- * Figma: `05-community/Active player map.png` - the disc 524..1256 x 664..1342
- * at 1440, white dots on an 8px grid over --color-globe, Europe and Africa in
- * view, pins in West Africa.
- *
- * WHAT DRAWS IT. MapLibre GL, on WebGL, over OpenFreeMap's vector tiles (see
- * STYLE) - since 2026-10-01. It was Leaflet over Stadia's raster tiles, and
- * Stadia's free tier is for non-commercial sites only; OpenFreeMap is free for
- * commercial use with no key and no limits, but serves vector tiles only, which
- * need WebGL. The team lifted the project's no-WebGL rule FOR THIS MAP ALONE
- * to take it (the gates are still static plates). ~230KB of JS gzipped, in
- * this chunk alone; the map loads when its tab is chosen. Below continent
- * level the basemap is switched off, so no tiles are fetched at rest.
- *
- * WEBGL, SO THE MOTION IS THE GPU'S:
- * - a live pulse rippling from under every city pin (`map-pulse.ts`, its own
- *   shader), which stops while the disc is off screen;
- * - a flight to a city tilts the camera as it lands, so the streets recede
- *   into the distance;
- * - from street level the buildings rise out of the ground as you zoom in
- *   (an extrusion whose height grows with the zoom).
- *
- * A PIN PER REGION, THEN ONE PER ACTIVE PLAYER. The region pins are the API's
- * (`/v1/regions/active`): each where an admin set it, with its active count.
- * From PLAYERS_FROM a region's pin gives way to one anonymous pin per active
- * player, placed AT RANDOM around it (`map-scatter.ts`), per the team
- * (2026-11-17): the API never says where anyone is and nobody is shown; the
- * pins say how busy the region is. A region with nobody active keeps its own
- * pin. A pin pulses only while someone in its region is active.
- *
- * TWO LOOKS, CROSS-FADED BY ZOOM. At rest the frame's dotted world: Natural
- * Earth's 1:110m land filled with an 8px dot pattern over the disc's own
- * colour, laid over a cover of that colour that hides the basemap. From
- * continent level (DOTS_UNTIL) the cover and the dots fade out and the streets
- * show through; by TILES_FROM the city is all streets.
- *
- * GESTURES: drag pans, the wheel zooms about the cursor, the keyboard pans and
- * zooms (the canvas is focusable), pins are focusable and Enter chooses one.
- * No rotation and no hand-tilting - the disc always reads north-up. On a touch
- * screen one finger scrolls the PAGE and two fingers move the map - the
- * cooperative rule map embeds settled on, because a 630px disc that fills a
- * phone's width would otherwise trap a thumb.
- *
- * Reduced motion: no pulse, no tilt, no rising buildings, every flight is a
- * jump and the fades are instant.
- *
- * NO WEBGL, NO MAP. A browser with WebGL switched off gets the empty disc and
- * one line saying why; the readout and the search beside it still work.
- *
- * `data-lenis-prevent` on the disc: the wheel zooms it, and Lenis must not
- * scroll the page under a zoom.
- */
-
-/**
- * The basemap: OpenFreeMap's Dark style over OpenStreetMap data - the site's
- * near-black, roads and names at street level. Free for commercial use, no
- * key, no request limit. `NEXT_PUBLIC_MAP_STYLE` swaps in any other MapLibre
- * style URL. The attribution is the providers' required line, not copy.
- */
 const STYLE = {
   url: process.env.NEXT_PUBLIC_MAP_STYLE ?? "https://tiles.openfreemap.org/styles/dark",
   attribution: [
@@ -86,48 +24,22 @@ const STYLE = {
   ],
 } as const;
 
-/*
- * ZOOM LEVELS ARE MAPLIBRE'S: one less than Leaflet's for the same view
- * (MapLibre's tiles are 512px), so each of these is the Leaflet build's
- * value minus one.
- */
-
-/**
- * Where a fresh visitor looks: the frame's view - the Americas' east coast to
- * India, Africa low-centre - at the frame's 732px disc. A smaller disc opens
- * a step further out so it shows the same slice of the world, as the phone
- * frame does, rather than a narrower one.
- */
 const HOME = { center: [6.5, 20] as [number, number], zoom: 1.85, disc: 732 };
-/** Where a pin takes you: the city's streets. */
 const STREET_ZOOM = 12;
-/** From this zoom a region's pin gives way to its players' anonymous pins, and the pulse fades out. */
 const PLAYERS_FROM = 9;
 const ZOOM = { min: 1, max: 17 };
-/** The dots are whole below this zoom and gone above the next; the streets the reverse. */
 const DOTS_UNTIL = 3;
 const TILES_FROM = 5.5;
-/** The camera's tilt at street level, and the zoom below which it levels out again. */
 const PITCH = 50;
 const PITCH_FROM = 7;
-/** Buildings start flat here and reach their full height by BUILDINGS_FULL. */
 const BUILDINGS_FROM = 13;
 const BUILDINGS_FULL = 15;
 
 const topology = land110 as unknown as Topology<{ land: GeometryCollection }>;
 const land = unwrap(feature(topology, topology.objects.land).features[0] as Feature<MultiPolygon>);
 
-/**
- * Natural Earth cuts its polygons at the antimeridian, and three of them -
- * Fiji, Wrangel Island and the Chukotka tip of Afro-Eurasia - carry an edge
- * that jumps from 180° to −180°. On a sphere that is nothing; on a flat
- * Mercator map it is a straight line across the whole world, one dot row wide,
- * at 16°S. So every ring is unwrapped - a jump of more than 180° shifts what
- * follows by a full turn - and a ring that ends up past ±180° is drawn twice,
- * a turn apart, so it shows at both edges of the world. Antarctica goes:
- * Mercator clamps its coast to the world's bottom edge as a solid band the
- * frame does not draw.
- */
+// Natural Earth splits Fiji, Wrangel Island and Chukotka at the antimeridian, which draws a line across
+// a flat map. Unwrap each ring and draw anything past ±180 twice, a full turn apart.
 function unwrap(input: Feature<MultiPolygon>): Feature<MultiPolygon> {
   const polygons: Position[][][] = [];
   for (const polygon of input.geometry.coordinates) {
@@ -155,14 +67,12 @@ function unwrap(input: Feature<MultiPolygon>): Feature<MultiPolygon> {
   return { type: "Feature", properties: {}, geometry: { type: "MultiPolygon", coordinates: polygons } };
 }
 
-/** A stable 0..1 from a city's id, so its pulse keeps the same phase on every visit. */
 function seedOf(id: string): number {
   let h = 2166136261;
   for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
   return (h >>> 0) / 4294967296;
 }
 
-/** The 8px dot the land is filled with, drawn at the screen's density. */
 function dotImage(color: string, ratio: number): ImageData {
   const size = 8 * ratio;
   const canvas = document.createElement("canvas");
@@ -175,7 +85,6 @@ function dotImage(color: string, ratio: number): ImageData {
   return ctx.getImageData(0, 0, size, size);
 }
 
-/** A pin's element: a div wearing the artwork. MapLibre's translate lives on the div; the hover scale is on the <img>. */
 function pinElement(className: string): HTMLDivElement {
   const el = document.createElement("div");
   el.className = className;
@@ -192,13 +101,10 @@ export function ActiveMap({
   discClassName,
 }: {
   hotspots: readonly PlayerHotspot[];
-  /** The chosen region; null for none. */
   selected: PlayerHotspot | null;
   onSelect: (spot: PlayerHotspot) => void;
   messages: Messages;
-  /** The stage: the box the zoom controls pin to, which clips a disc wider than it. */
   className?: string;
-  /** The disc's own size, centred in the stage. */
   discClassName?: string;
 }) {
   const t = messages.community.map;
@@ -207,7 +113,6 @@ export function ActiveMap({
   const markers = useRef(new Map<string, Marker>());
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
-  // The latest handler, for markers created once.
   const select = useRef(onSelect);
   useEffect(() => {
     select.current = onSelect;
@@ -219,8 +124,6 @@ export function ActiveMap({
     [t.pinLabel],
   );
 
-  // Build the map once the disc has a box. MapLibre is imported here, not at
-  // the top: it reads `window` as it loads, and it is most of this chunk.
   useEffect(() => {
     const el = disc.current;
     if (!el) return;
@@ -250,7 +153,6 @@ export function ActiveMap({
           maxPitch: PITCH,
           attributionControl: false,
           renderWorldCopies: true,
-          // One finger is the page's on a touch screen; two are the map's.
           dragPan: !coarse,
           dragRotate: false,
           pitchWithRotate: false,
@@ -259,7 +161,6 @@ export function ActiveMap({
           fadeDuration: reduced ? 0 : 300,
         });
       } catch {
-        // No WebGL in this browser (switched off, or a very old device).
         setFailed(true);
         return;
       }
@@ -272,9 +173,6 @@ export function ActiveMap({
       m.on("load", () => {
         if (cancelled) return;
 
-        // ---- the streets, switched off until the zoom asks for them ----
-        // A hidden layer's source is not fetched, so the world at rest costs
-        // no tiles; everything the style drew is the basemap.
         const basemap = m.getStyle().layers.map((layer) => layer.id);
         let streetsOn = true;
         const streets = () => {
@@ -284,7 +182,6 @@ export function ActiveMap({
           for (const id of basemap) m.setLayoutProperty(id, "visibility", on ? "visible" : "none");
         };
 
-        // ---- the buildings, rising out of the ground as the zoom gets close ----
         if (m.getSource("openmaptiles")) {
           m.addLayer({
             id: "buildings-3d",
@@ -311,7 +208,6 @@ export function ActiveMap({
           });
         }
 
-        // ---- the cover and the dotted world, over the streets ----
         const fade = (from: number, to: number) =>
           ["interpolate", ["linear"], ["zoom"], DOTS_UNTIL, from, TILES_FROM, to] as unknown as number;
         m.addLayer({ id: "globe-cover", type: "background", paint: { "background-color": globe, "background-opacity": fade(1, 0) } });
@@ -325,7 +221,6 @@ export function ActiveMap({
           paint: { "fill-pattern": "map-dots", "fill-opacity": fade(1, 0), "fill-antialias": false },
         });
 
-        // ---- the pulse under every pin with someone active ----
         const live = hotspots.filter((spot) => spot.active > 0);
         if (!reduced && live.length) {
           const pulse = pulseLayer({
@@ -340,7 +235,6 @@ export function ActiveMap({
             toMercator: (lngLat) => ml.MercatorCoordinate.fromLngLat(lngLat),
           });
           m.addLayer(pulse);
-          // Stop asking for frames while nobody can see the disc.
           let onScreen = true;
           const update = () => pulse.setRunning(onScreen && document.visibilityState === "visible");
           visibility = new IntersectionObserver(([entry]) => {
@@ -352,7 +246,6 @@ export function ActiveMap({
           document.addEventListener("visibilitychange", update);
         }
 
-        // ---- the pins ----
         markers.current.clear();
         for (const spot of hotspots) {
           const pin = pinElement("map-pin");
@@ -373,11 +266,6 @@ export function ActiveMap({
           markers.current.set(spot.id, marker);
         }
 
-        // ---- one anonymous pin per active player, at random in the region ----
-        // Decorative (no keyboard, no role): the readout carries the count and the region
-        // pin the name. A region's pins are added while the map is close enough and the
-        // region is near the view, removed otherwise; a region with nobody active keeps its
-        // own pin at every zoom, since nothing would take its place.
         const groups = new Map<string, Marker[]>();
         for (const spot of hotspots) {
           groups.set(
@@ -424,7 +312,6 @@ export function ActiveMap({
           }
         };
 
-        // Back out past city level and the camera levels off again.
         const level = () => {
           if (m.getZoom() < PITCH_FROM && m.getPitch() > 0 && !m.isMoving())
             m.easeTo({ pitch: 0, duration: reduced ? 0 : 500 });
@@ -438,10 +325,6 @@ export function ActiveMap({
         streets();
         sync();
 
-        // The pins drop onto the map, busiest first, as they were added. The
-        // tween is on the artwork, not the marker (MapLibre's translate lives
-        // there), and clears the transform properties it neutralised so the
-        // hover pop works again once they have landed.
         if (!reduced && hotspots.length) {
           void import("gsap").then(({ gsap }) => {
             if (cancelled) return;
@@ -469,17 +352,13 @@ export function ActiveMap({
       pins.clear();
       setReady(false);
     };
-    // Hotspots and labels are the page's data; a new set is a new map.
   }, [hotspots, pinLabel, t.mapLabel]);
 
-  // Fly to whatever is selected - a pin, a search result - down to its streets.
-  // `undefined` until the first selection is seen; null is "nothing chosen".
   const lastSelected = useRef<string | null | undefined>(undefined);
   useEffect(() => {
     const m = map.current;
     if (!m || !ready) return;
     const chosen = selected?.id ?? null;
-    // The chosen pin stands a little taller, as the first build's did.
     for (const [id, marker] of markers.current) {
       marker.getElement().classList.toggle("is-selected", id === chosen);
       marker.getElement().setAttribute("aria-pressed", String(id === chosen));
@@ -487,13 +366,12 @@ export function ActiveMap({
     if (lastSelected.current === chosen) return;
     const first = lastSelected.current === undefined;
     lastSelected.current = chosen;
-    if (first || !selected) return; // the frame's opening view, not a flight to the busiest region
+    if (first || !selected) return;
     const center: [number, number] = [selected.lon, selected.lat];
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) m.jumpTo({ center, zoom: STREET_ZOOM });
     else m.flyTo({ center, zoom: STREET_ZOOM, pitch: PITCH, duration: 2200, curve: 1.5 });
   }, [selected, ready]);
 
-  // The disc's box can change (a resize, the tab shown); MapLibre must hear of it.
   useEffect(() => {
     const el = disc.current;
     if (!el || typeof ResizeObserver === "undefined") return;
@@ -502,15 +380,9 @@ export function ActiveMap({
     return () => observer.disconnect();
   }, []);
 
-  // + and − zoom INTO THE CHOSEN PLACE - the one LOCATION names - not the
-  // middle of the disc. At rest that middle is the Sahara, and a step in there
-  // is a screen of dark desert with nothing on it, which read as the map being
-  // covered (the human's phone screenshot, 2026-09-16). A short flight keeps
-  // the place centred while the zoom changes; reduced motion jumps.
   const zoomBy = (delta: number) => {
     const m = map.current;
     if (!m) return;
-    // Nothing chosen: about the middle of the view.
     const center: [number, number] = selected ? [selected.lon, selected.lat] : m.getCenter().toArray();
     const zoom = Math.max(ZOOM.min, Math.min(ZOOM.max, m.getZoom() + delta));
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) m.jumpTo({ center, zoom });
@@ -519,7 +391,6 @@ export function ActiveMap({
 
   return (
     <div className={cn("relative", className)}>
-      {/* The clip: a disc wider than the stage is cut at the stage's edges. */}
       <div className="flex justify-center overflow-hidden">
         <div
           ref={disc}
@@ -539,8 +410,6 @@ export function ActiveMap({
         </div>
       </div>
 
-      {/* Zoom, for anyone without a wheel or two fingers. Pinned to the stage,
-          not the disc: on a phone the disc runs past both edges of the screen. */}
       {!failed && (
         <div className="absolute right-5 bottom-5 flex flex-col gap-1.5 lg:right-6 lg:bottom-6">
           <ZoomButton label={t.zoomIn} onClick={() => zoomBy(1)}>
@@ -552,7 +421,6 @@ export function ActiveMap({
         </div>
       )}
 
-      {/* The map providers' required credit, under the disc. */}
       <p className="text-menu-fg/45 font-body pointer-events-none absolute -bottom-4 left-1/2 -translate-x-1/2 text-[0.625rem] leading-none whitespace-nowrap">
         {STYLE.attribution.map((a, i) => (
           <a

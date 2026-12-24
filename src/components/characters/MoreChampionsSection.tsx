@@ -16,12 +16,7 @@ export function MoreChampionsSection({
   footer,
 }: {
   messages: Messages;
-  /** The door the cue leads to, on the portal. */
   nextGate: GateId;
-  /**
-   * The site footer, on a gate page: drawn after the section and above the scroll
-   * cue, so the page ends content, footer, cue, then the pull-up to the next gate.
-   */
   footer?: ReactNode;
 }) {
   const t = messages.characters.more;
@@ -48,7 +43,6 @@ export function MoreChampionsSection({
 
       <div className="relative z-10 mx-auto w-full max-w-360 px-6 lg:px-0">
         <div className="grid grid-cols-1 lg:grid-cols-2">
-          {/* ---- Left: glyph strip, heading, CTA ---- */}
           <div className="relative pt-24 lg:pt-[20%] lg:pl-[25%]">
 
             <Image
@@ -74,7 +68,6 @@ export function MoreChampionsSection({
             </h2>
 
             <div data-more-cta className="mt-16 lg:mt-[13.47%]">
-              {/* JOIN THE TRIAL, for now DOWNLOAD GAME (2026-09-19). */}
               <DownloadGameButton label={messages.site.downloadCta} className="px-4 py-[1.1875rem] leading-none tracking-normal whitespace-nowrap" />
             </div>
           </div>

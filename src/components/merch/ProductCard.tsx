@@ -7,7 +7,6 @@ import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 import type { Product, TileField } from "@/types/merch";
 
-/** Tile fields, as tokens. A raw hex never reaches a component. */
 const FIELD: Record<TileField, string> = {
   linen: "bg-linen",
   crimson: "bg-crimson",

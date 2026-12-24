@@ -44,8 +44,6 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           </p>
         </header>
 
-        {/* The lead block: one large article, two beside it - or, until the
-            first article is published, the empty state. */}
         {!lead ? <EmptyNews messages={messages} locale={locale} /> : null}
         {lead ? (
           <div className="mt-16 grid grid-cols-1 gap-10 lg:mt-28.75 lg:grid-cols-[57.4%_40.5%] lg:justify-between lg:gap-0">

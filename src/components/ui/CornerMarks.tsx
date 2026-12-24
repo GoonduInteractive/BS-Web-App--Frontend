@@ -5,14 +5,6 @@ const CORNERS = [
   { side: "bottom-right", box: "border-b-2 border-r-2", a: "-bottom-[22px] -right-[26px]", b: "-bottom-[28px] -right-[20px]" },
 ] as const;
 
-/**
- * The viewfinder corners: two offset L-marks at each corner of the box they
- * sit in, as the featured comic's cover draws them (`One Comics.png`). The
- * parent must be `relative`; the marks hang 22-28px outside it.
- *
- * Moved here from `FeaturedComic` when the empty states took them up (human,
- * 2026-12-18): the featured cover, `EmptyComics` and every `EmptyState`.
- */
 export function CornerMarks() {
   return (
     <>

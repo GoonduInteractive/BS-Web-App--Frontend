@@ -13,12 +13,6 @@ import { pageMetadata } from "@/lib/seo";
 import { LOCALES, isLocale } from "@/lib/utils/locales";
 import { getMessages } from "@/lib/utils/messages";
 
-/**
- * One exclusive (the doc's screen 9). The mock's catalogue is built ahead,
- * one page per exclusive. Live the store is one player's (the API refuses it
- * to anyone signed out), so nothing is built ahead: any asset ID renders the
- * frame and `LiveAsset` reads it in the browser.
- */
 export async function generateStaticParams() {
   const catalogue = await pathsOrNone("hedera/store/[assetId]", getCatalogue);
   return LOCALES.flatMap((locale) => catalogue.map((a) => ({ locale, assetId: a.id })));

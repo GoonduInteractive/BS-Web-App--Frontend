@@ -6,18 +6,9 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { getSession, signOut as endSession } from "@/lib/api/auth";
 import type { AuthUser } from "@/types/auth";
 
-/**
- * Who is signed in, for every client component. Global client state, so
- * Context (coding standard, State management).
- *
- * `loading` until the session has been read once. The pages are static, so the
- * server never knows who is looking; the header holds its place until this
- * settles rather than flashing JOIN at someone who is signed in.
- */
 type AuthState = {
   status: "loading" | "signed-in" | "signed-out";
   user: AuthUser | null;
-  /** After a sign-in, a confirmed email or a Google return. */
   setUser: (user: AuthUser) => void;
   signOut: () => Promise<void>;
 };
@@ -53,7 +44,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     await endSession();
     setUserState(null);
-    // The player's own data (profile, cart, registrations) goes with them.
     queries.clear();
   }, [queries]);
 

@@ -12,11 +12,6 @@ import { pageMetadata } from "@/lib/seo";
 import { LOCALES, isLocale } from "@/lib/utils/locales";
 import { getMessages } from "@/lib/utils/messages";
 
-/**
- * One bundle in the game store. As an exclusive's page: the mock's bundles
- * are built ahead; live nothing is (the store is one player's), and
- * `LiveBundle` reads it in the browser.
- */
 export async function generateStaticParams() {
   const { bundles } = await getShelf();
   return LOCALES.flatMap((locale) => bundles.map((b) => ({ locale, bundleId: b.id })));

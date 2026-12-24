@@ -7,16 +7,6 @@ import { AuthClose } from "@/components/auth/AuthClose";
 import { cn } from "@/lib/utils/cn";
 import type { Messages } from "@/lib/utils/messages";
 
-/**
- * The card every auth frame is drawn on (`context/design/auth-flow/`): the
- * roster's red-to-black ground, a 628-wide pitch card with a smoke hairline
- * and 20px corners, the wordmark, then the title in Teko.
- *
- * `offset` is the card's distance from the top at 1440, which the frames do
- * not keep constant: Create Account and Confirm Email sit at 113, the shorter
- * three at 153. Phones get no frame; the card goes full width inside the 16px
- * gutter and its 70px side padding drops to 20.
- */
 export function AuthCard({
   messages,
   locale,
@@ -30,12 +20,9 @@ export function AuthCard({
   messages: Messages;
   locale: string;
   title: string;
-  /** Forgot Password's arrow, left of the title. */
   back?: { href: string; label: string };
-  /** The X in the corner, back to the page the visitor came from. Sign In and Create Account have it. */
   closable?: boolean;
   offset?: "high" | "low";
-  /** Logo to title, from `sm` up. Sign In draws 61px, Create Account 47, Confirm Email 36. */
   titleGap?: string;
   children: ReactNode;
 }) {
@@ -85,7 +72,6 @@ export function AuthCard({
   );
 }
 
-/** "Don't have an account? Create Account", centred at the foot of the card. */
 export function AuthSwitch({
   prompt,
   link,
@@ -95,7 +81,6 @@ export function AuthSwitch({
   prompt: string;
   link: string;
   href: string;
-  /** Create Account sets it 33px under the Google button; the others 52. */
   tight?: boolean;
 }) {
   return (
@@ -111,13 +96,11 @@ export function AuthSwitch({
   );
 }
 
-/** An error or a notice under a form. */
 export function AuthNotice({ id, tone, children }: { id?: string; tone: "error" | "info"; children: ReactNode }) {
   return (
     <p
       id={id}
       role={tone === "error" ? "alert" : "status"}
-      // Not `cn()`: twMerge reads `text-body-sm` as a colour and would drop one of the two.
       className={`font-body text-body-sm mt-5 ${tone === "error" ? "text-flare" : "text-white/80"}`}
     >
       {children}

@@ -10,12 +10,6 @@ import type { Collection } from "@/lib/hedera/collections";
 import { walletName } from "@/lib/hedera/format";
 import type { Messages } from "@/lib/utils/messages";
 
-/**
- * Stands where a payment button goes, and gives way to it (`children`) once the
- * linked wallet can receive what's being bought: paid for first, an exclusive
- * the wallet hadn't allowed couldn't be sent. The player presses to pay
- * themselves afterwards; nothing moves on to the payment page on its own.
- */
 export function ApproveFirst({
   collections,
   name,
@@ -23,7 +17,6 @@ export function ApproveFirst({
   children,
 }: {
   collections: readonly Collection[];
-  /** What's being bought, as the player knows it. */
   name: string;
   messages: Messages;
   children: ReactNode;

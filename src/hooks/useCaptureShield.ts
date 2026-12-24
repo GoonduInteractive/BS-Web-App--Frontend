@@ -2,23 +2,6 @@
 
 import { useEffect, useState } from "react";
 
-/**
- * Covers the comic pages whenever they are likely being captured, and is
- * true while they should stay covered.
- *
- * A WEB PAGE CANNOT BLOCK SCREENSHOTS OR SCREEN RECORDING. The operating
- * system captures the screen below the browser, and no browser API stops it
- * (DRM exists for video only). This is deterrence, not protection:
- *
- * - The window losing focus or the tab being hidden covers the pages. Opening
- *   Windows' Snipping Tool (Win+Shift+S), macOS's screenshot bar, or switching
- *   to a capture app all do this, so most quick captures get the cover.
- * - Print Screen, and macOS's Cmd+Shift+3/4/5, cover the pages for a moment,
- *   and the clipboard is emptied where the browser allows it. Often the OS has
- *   already taken the picture by the time the page hears the key.
- * - It does nothing about a recording started before the page opened, a
- *   second screen, or a phone camera.
- */
 export function useCaptureShield(): boolean {
   const [away, setAway] = useState(false);
   const [flash, setFlash] = useState(false);
@@ -31,7 +14,6 @@ export function useCaptureShield(): boolean {
       timer = window.setTimeout(() => setFlash(false), 1500);
     };
     const emptyClipboard = () => {
-      // Best effort: some browsers refuse without a user gesture, and that's fine.
       navigator.clipboard?.writeText("").catch(() => {});
     };
 
@@ -44,7 +26,6 @@ export function useCaptureShield(): boolean {
         cover();
         emptyClipboard();
       }
-      // Save and Print from the keyboard; printing is also hidden by CSS.
       if ((event.ctrlKey || event.metaKey) && ["s", "p"].includes(event.key.toLowerCase())) {
         event.preventDefault();
         cover();

@@ -6,11 +6,6 @@ import { formatHbar, formatMoment } from "@/lib/hedera/format";
 import type { Messages } from "@/lib/utils/messages";
 import type { HederaActivity } from "@/types/hedera";
 
-/**
- * Purchases, claims, prizes and refunds, newest first, each with its HashScan
- * link. The kind, title, date and link stack in one column and only the HBAR
- * sits beside them, so a phone's row keeps room for the title.
- */
 export function ActivityList({ rows, messages, locale }: { rows: readonly HederaActivity[]; messages: Messages; locale: string }) {
   const t = messages.hedera;
 
@@ -38,7 +33,6 @@ export function ActivityList({ rows, messages, locale }: { rows: readonly Hedera
               {row.txId ? <HashscanLink kind="transaction" value={row.txId} label={t.viewOnHashscan} className="mt-2" /> : null}
             </div>
             {row.amountText || row.hbar !== null ? (
-              // Capitals for a refund's "+1.5 hbar", so it reads like the rest.
               <p className="font-display text-menu-fg shrink-0 pt-6 text-[1.25rem] leading-none font-semibold tracking-[-0.02em] uppercase">
                 {row.amountText ?? `${(row.hbar ?? 0) > 0 ? "+" : "−"}${formatHbar(Math.abs(row.hbar ?? 0), messages)}`}
               </p>

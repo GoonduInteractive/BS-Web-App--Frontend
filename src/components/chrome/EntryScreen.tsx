@@ -5,22 +5,11 @@ import { SoundToggle } from "@/components/chrome/SoundToggle";
 import { EnterButton } from "@/components/chrome/EnterButton";
 import type { Messages } from "@/lib/utils/messages";
 
-/**
- * Full-screen entry gate, before the site proper (overview section 3).
- * Figma: context/design/01-entry/page entry.png
- *
- * Not yet built, and each needs its own intake:
- *  - the loader that precedes this (motion moment 7)
- *  - the language choice. The frame shows ONE button; the overview describes a
- *    NNOO *and* WELCOME choice. Awaiting the second frame.
- *  - the transition from here into the gate sequence
- */
 export function EntryScreen({ messages }: { messages: Messages }) {
   const t = messages.entry;
 
   return (
     <main className="bg-entry relative grid min-h-dvh grid-rows-[auto_1fr] overflow-hidden">
-      {/* Nsibidi marquee. Decorative, so it is hidden from assistive tech. */}
       <NsibidiField />
 
       <header className="relative z-10 flex justify-center pt-16">
@@ -47,7 +36,6 @@ export function EntryScreen({ messages }: { messages: Messages }) {
         <EnterButton label={t.enterIgbo} hoverLabel={t.enterEnglish} />
       </div>
 
-      {/* Absolutely placed so it never pushes the centred block off-centre. */}
       <footer className="absolute bottom-20 left-6 z-10 md:bottom-15 md:left-22.5">
         <SoundToggle onLabel={t.soundOn} offLabel={t.soundOff} />
       </footer>

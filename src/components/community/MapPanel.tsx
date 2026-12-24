@@ -11,57 +11,11 @@ import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 import type { ActivePlayers, PlayerHotspot } from "@/types/players";
 
-/**
- * The Active Player Map panel: the search, the copy column and the disc.
- * Figma: `05-community/Active player map.png` at 1440 and
- * `05-community/mobile-active-map/home/game.png` at 360.
- *
- * WHAT THE 1440 FRAME MEASURES:
- *
- *   search   537..903 x 498..545 - a 366 x 48 pill in the CTA's slot, a
- *            --color-disabled-fg ring, "Search a Location" 14px, a pin glyph
- *   LOCATION 16px at cap 740, x 164; the place Teko cap 36 at 775 → 56px
- *   ACTIVE   14px at cap 879; the count Teko cap 22 at 905 → 35px
- *   disc     524..1256 x 664..1342; the footer's rule at 1614
- *
- * AND THE 360 FRAME: the pill 15..344 x 617..664; the disc 734..1363 tall and
- * wider than the screen, centred, cut at both edges; LOCATION cap 1472, the
- * place 1502, ACTIVE PLAYERS 1623, the count 1642; INVITE FRIENDS from 1753
- * (see `InviteFriends`); the footer's rule at 2064.
- *
- * THE DISC IS A CIRCLE. Both frames draw it as an ellipse - 732 x 678 at 1440,
- * ~738 x 629 at 360, two different ratios - which reads as a circle resized
- * off-square in Figma rather than a shape, since the dotted world inside it is
- * not squashed. Built round, at each frame's WIDTH (732; 175vw on a phone),
- * with the top where each frame puts it, so the circle runs 27px lower than
- * the ellipse at 1440. FLAGGED for Design.
- *
- * The copy column sits in the disc's upper third, not centred on it: LOCATION's
- * cap is 76 below the disc's top at 1440. Below `lg` the column follows the disc,
- * as the phone frame stacks it.
- *
- * (The torn glyph at 96..152 x 762..818 is the SoundToggle where the first
- * viewport puts it, as on the merch and competition frames - not the panel's.)
- *
- * THE MAP LOADS WHEN THE TAB DOES. `next/dynamic` with no server render:
- * Leaflet, the land data and the pins are ~70KB gzipped the wall's visitors
- * never need, and a map is nothing a crawler reads.
- *
- * The search is a combobox over the hotspots - the regions with a pin on the
- * map. Choosing one selects it: the copy column reads it and the map flies
- * there. A pin does the same. With no region pinned (or none chosen), the
- * column reads ALL REGIONS and everyone active (`activeTotal`).
- */
 const ActiveMap = dynamic(() => import("@/components/community/ActiveMap").then((m) => m.ActiveMap), {
   ssr: false,
   loading: () => <div aria-hidden className="bg-globe aspect-square w-full rounded-full" />,
 });
 
-/**
- * Below this many active players a signed-in player's region asks them to
- * invite friends, so tournaments can run there (the team, 2026-11-17).
- * FLAGGED: the number is ours; the meeting named the idea, not a threshold.
- */
 const FEW_PLAYERS = 50;
 
 export function MapPanel({
@@ -75,47 +29,33 @@ export function MapPanel({
   locale,
 }: {
   hotspots: readonly PlayerHotspot[];
-  /** The chosen region; null for none, while no region has a pin. */
   selected: PlayerHotspot | null;
-  /** Everyone active, every region: what the readout says with nothing chosen. Null: unknown. */
   activeTotal: number | null;
-  /** Every region's active count, pinned or not: the nudge reads the viewer's own. */
   regionCounts: ActivePlayers["regions"];
   onSelect: (spot: PlayerHotspot) => void;
-  /** The region the visitor picked (a pin or a search), which INVITE FRIENDS invites to; null for none. */
   inviteTo: PlayerHotspot | null;
   messages: Messages;
   locale: Locale;
 }) {
   const t = messages.community.map;
 
-  // A signed-in player whose region is short of players is asked to bring more in.
   const me = useMyProfile();
   const mine = me.data?.regionSlug ? regionCounts.find((r) => r.slug === me.data?.regionSlug) : undefined;
-  // INVITE FRIENDS invites to the region picked on the map, else the player's own (the backend, 2026-11-19).
   const inviteRegion = inviteTo ? { slug: inviteTo.slug, name: inviteTo.city } : mine ? { slug: mine.slug, name: mine.name } : null;
   const nudge =
     mine && mine.active < FEW_PLAYERS && (!inviteTo || inviteTo.slug === mine.slug)
       ? messages.community.invite.nudge.replaceAll("{region}", mine.name)
       : undefined;
-  // With nothing chosen the readout is the whole map: every region's active players.
   const place = selected ? t.place.replace("{city}", selected.city).replace("{country}", selected.country) : t.everywhere;
   const count = selected ? selected.active : activeTotal;
   const placeId = selected?.id ?? "everywhere";
 
-  // A new place re-deals the readout: the name and the count rise in
-  // (`readout-in`), as the leaderboard's rows do on a filter. Keyed on the
-  // place so React remounts the two lines and the animation restarts; not on
-  // the first place - the Reveal brings the column up. CSS, not GSAP, for the
-  // panel's reason: the flight it coincides with keeps the main thread busy
-  // and a JS tween started beside it arrived already finished.
   const [firstPlace] = useState(placeId);
   const redeal = placeId !== firstPlace;
 
   return (
     <section className="w-full px-5 pb-[8.5625rem] lg:pl-[11.4%] lg:pr-[12.8%] lg:pb-[13.625rem]">
       <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
-        {/* ---- LOCATION / ACTIVE PLAYERS ---- */}
         <Reveal className="mt-[6.375rem] lg:col-start-1 lg:row-start-1 lg:mt-0 lg:pt-17 lg:pr-8">
           <div key={placeId}>
             <p className="text-menu-fg font-body text-body">{t.location}</p>
@@ -141,8 +81,6 @@ export function MapPanel({
           </div>
         </Reveal>
 
-        {/* ---- The disc: full-bleed and wider than the screen on a phone, the
-            frame's 732 at the right of the copy from lg ---- */}
         <Reveal delay={80} className="order-first -mx-5 lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:w-[50.8vw] lg:max-w-[45.75rem]">
           <ActiveMap
             hotspots={hotspots}
@@ -153,9 +91,6 @@ export function MapPanel({
           />
         </Reveal>
 
-        {/* ---- INVITE FRIENDS: the phone frame's under the readout; from lg in the same
-            column, under the count (the 1440 frame ends at the disc; shown there too, per
-            the human, 2026-11-17) ---- */}
         <Reveal delay={40} className="lg:col-start-1 lg:row-start-2 lg:pr-8">
           <InviteFriends region={inviteRegion} body={nudge} messages={messages} locale={locale} className="mt-[4.875rem] lg:mt-16" />
         </Reveal>
@@ -164,10 +99,6 @@ export function MapPanel({
   );
 }
 
-/**
- * The search pill from the hero's CTA slot: a combobox over the hotspots.
- * Typing filters by city or country; arrows move, Enter chooses, Escape closes.
- */
 export function MapSearch({
   hotspots,
   onSelect,
@@ -283,7 +214,6 @@ export function MapSearch({
   );
 }
 
-/** The location mark at the search's right, 16 square, drawn: no icon was delivered. */
 function PinGlyph() {
   return (
     <svg aria-hidden viewBox="0 0 16 16" className="text-menu-fg/80 size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.3">

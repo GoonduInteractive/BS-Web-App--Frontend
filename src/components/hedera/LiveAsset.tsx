@@ -11,10 +11,6 @@ import { authHref } from "@/lib/utils/auth-links";
 import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 
-/**
- * An exclusive's page, live: the store is one player's (the API refuses it to
- * anyone signed out), so the page can't be built ahead and is read here.
- */
 export function LiveAsset({ assetId, messages, locale }: { assetId: string; messages: Messages; locale: Locale }) {
   const t = messages.hedera;
   const pathname = usePathname();

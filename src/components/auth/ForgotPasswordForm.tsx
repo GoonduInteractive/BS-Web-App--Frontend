@@ -12,12 +12,6 @@ import { useAuthSubmit } from "@/hooks/useAuthSubmit";
 import { requestPasswordReset } from "@/lib/api/auth";
 import type { Messages } from "@/lib/utils/messages";
 
-/**
- * Forgot Password (`auth-flow/Forgot password.png`). A send goes on to Reset
- * Password with the address (`?email=`), where the emailed 6-digit code and the
- * new password are entered; neither page says whether the address has an
- * account. `?email=` here too, from Reset Password's "Get a new code".
- */
 export function ForgotPasswordForm({ messages, locale }: { messages: Messages; locale: string }) {
   const t = messages.auth;
   const { navigate } = usePageTransition();

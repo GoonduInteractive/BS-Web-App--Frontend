@@ -11,11 +11,6 @@ import { authHref } from "@/lib/utils/auth-links";
 import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 
-/**
- * A bundle's page, live: like an exclusive's, the store is one player's, so
- * the page can't be built ahead. The bundle comes from its own route (so a
- * link to one that isn't on the shelf yet still opens), the shelf for its items.
- */
 export function LiveBundle({ bundleId, messages, locale }: { bundleId: string; messages: Messages; locale: Locale }) {
   const t = messages.hedera;
   const pathname = usePathname();

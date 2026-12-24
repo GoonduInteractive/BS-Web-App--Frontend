@@ -17,33 +17,8 @@ import { authHref } from "@/lib/utils/auth-links";
 import { readReferral } from "@/lib/utils/invite";
 import type { Messages } from "@/lib/utils/messages";
 
-/** Minimum password length until the backend states its own rule. FLAGGED. */
 export const PASSWORD_MIN = 8;
 
-/**
- * Create Account (`auth-flow/Create Account.png`). Empty and malformed fields
- * get the browser's own messages, in its language, as the old JOIN sheet did.
- * A new account is unconfirmed, so success goes to Confirm Email.
- *
- * TWO BOXES IN PLACE OF THE FRAME'S CONSENT PARAGRAPH (human, 2026-10-03). The
- * frame says joining is agreeing; the team wants it explicit, because the store
- * takes payments and has returns rules. So: the Terms of Use and Privacy Policy
- * box is required (the browser's own message if it is left empty), and the
- * marketing email box is its own choice and starts unticked, since consent to
- * marketing cannot be assumed. Both links open in a new tab so the form is not
- * lost. FLAGGED: no frame draws the boxes.
- *
- * NO REGION (the team, 2026-12-08). A region is the league a player competes
- * in, not where they live, so it's chosen when they register for a tournament
- * (and on Edit Profile), never here. `/v1/auth/create` still requires
- * `region_id` in the spec of 2026-12-08; the backend is dropping that. Until
- * it does, a sign-up is refused.
- *
- * FROM AN INVITE (`lib/utils/invite.ts`, 2026-11-19): `?ref=` is the inviting
- * player's referral code. It shows FIXED, a read-only Referral Code, and goes
- * with the account as `referral_code`. A code that isn't a username is
- * ignored and the form is the ordinary one. The link's `?region=` is not read.
- */
 export function SignUpForm({ messages, locale }: { messages: Messages; locale: string }) {
   const t = messages.auth;
   const params = useSearchParams();
@@ -152,7 +127,6 @@ export function SignUpForm({ messages, locale }: { messages: Messages; locale: s
   );
 }
 
-/** A ticked box and its line. Native, so required-ness and keyboard come free. */
 function Checkbox({
   ref,
   required,
@@ -181,7 +155,6 @@ function Checkbox({
   );
 }
 
-/** The terms line, with Terms of Use and Privacy Policy as red links to their pages. */
 function TermsLine({ messages, locale }: { messages: Messages; locale: string }) {
   const t = messages.auth.signUp;
   const links = {

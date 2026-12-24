@@ -27,24 +27,6 @@ const EARN = [
   ["events", Gamepad2],
 ] as const;
 
-/**
- * THE CALABASH, the player's wallet on the site: the same on their profile
- * and their Hedera hub (the human, 2026-11-23). One tab per thing it holds,
- * each saying what it is and what it's for:
- *
- * - USABLE SEEDS: the balance and the bar to the next reward, then the
- *   rewards with REDEEM and the codes bought - the card that sat beside the
- *   store, and then under checkout, lives here now.
- * - LEGACY SEEDS: everything ever earned, and how Seeds are earned.
- * - HBAR, while the Hedera section runs: passed in as `hbar` (the wallet's
- *   balance and the linked wallet, `components/hedera/CalabashHbar.tsx`), so
- *   the profile loads none of the Hedera mock when the section is off.
- *
- * Each tab is a pair: the figure card on the left (with what the thing is,
- * in a line or two), what you can do with it on the right. Stacks on a phone.
- * No frame draws it: the profile's ash tiles, the site's tabs, the store
- * panel's own rows.
- */
 export function Calabash({
   messages,
   locale,
@@ -54,9 +36,7 @@ export function Calabash({
 }: {
   messages: Messages;
   locale: Locale;
-  /** The HBAR tab's two halves; absent, there is no HBAR tab. */
   hbar?: ReactNode;
-  /** On its own (the hub): a panel of its own. Inside the profile card: bare. */
   framed?: boolean;
   className?: string;
 }) {
@@ -66,7 +46,6 @@ export function Calabash({
   const tiers = useRewardTiers();
   const codes = useMyRewardCodes();
   const [purse, setPurse] = useState<Purse>("usable");
-  // Each opening is one attempt: `key` starts the dialog afresh.
   const [redeeming, setRedeeming] = useState<{ tier: RewardTier; attempt: number } | null>(null);
   const flag = hbar ? <SeedsFlag messages={messages} /> : null;
 
@@ -165,7 +144,6 @@ export function Calabash({
   );
 }
 
-/** A tab's left half: what it is, how much, and a line or two on what it's for. */
 export function CalabashFigure({
   label,
   flag,
@@ -179,7 +157,6 @@ export function CalabashFigure({
   label: string;
   flag?: ReactNode;
   glyph: ReactNode;
-  /** Null when there's nothing to count yet: `empty` says why. */
   value: string | null;
   unit?: string;
   empty?: string;
@@ -204,14 +181,12 @@ export function CalabashFigure({
         <p className="text-menu-fg/85 font-body text-body mt-6">{empty}</p>
       )}
       {children}
-      {/* What it's for sits at the card's foot, however tall the right half makes the row. */}
       <div aria-hidden className="min-h-7 flex-1" />
       <p className="border-menu-fg/12 text-menu-fg/80 font-body text-body-sm border-t pt-5">{about}</p>
     </div>
   );
 }
 
-/** A tab's right half: what you can do with it. */
 export function CalabashCard({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="bg-ash rounded-lg px-6 pt-6 pb-7 md:px-7">
@@ -221,7 +196,6 @@ export function CalabashCard({ title, children }: { title: string; children: Rea
   );
 }
 
-/** The Seeds' seed on gold, as every Seeds tile carries it. */
 function SeedGlyph() {
   return (
     <span className="bg-gild grid size-9 shrink-0 place-items-center rounded-sm">

@@ -8,13 +8,6 @@ import { LOCALES, isLocale } from "@/lib/utils/locales";
 import { getMessages } from "@/lib/utils/messages";
 import { pageMetadata } from "@/lib/seo";
 
-/**
- * The player profile. Figma: `context/design/12-player-profile/`.
- *
- * Both profile frames are this one route: the data decides whether the player
- * is in a tournament, and the card renders the state it describes: the
- * signed-in player's own, read in the browser (`ProfileView`).
- */
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }

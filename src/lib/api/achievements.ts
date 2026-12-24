@@ -1,10 +1,5 @@
 import type { Achievement } from "@/types/achievement";
 
-/**
- * Achievements, behind a typed contract. The Competition frame's four, with the
- * emblems Design delivered as `earn-1` to `earn-4`. NO BACKEND: nothing here
- * knows whether a player has earned anything, and the cards do not claim to.
- */
 const ACHIEVEMENTS: readonly Achievement[] = [
   {
     slug: "arena-conqueror",

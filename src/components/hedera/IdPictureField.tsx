@@ -8,7 +8,6 @@ import { Stopped } from "@/components/hedera/bits";
 import { ID_PICTURE_ACCEPT, prepareIdPicture } from "@/lib/hedera/id-picture";
 import type { Messages } from "@/lib/utils/messages";
 
-/** A picked picture, ready to send, and what the tile shows of it. */
 export type PickedPicture = { file: File; preview: string };
 
 const readAsDataUrl = (file: File) =>
@@ -19,12 +18,6 @@ const readAsDataUrl = (file: File) =>
     reader.readAsDataURL(file);
   });
 
-/**
- * One side of the ID, for the identity check. NO FRAME DRAWS IT: the auth
- * fields' smoke border, dashed while empty, at an ID card's proportions; the
- * whole tile is the button, so a phone has a large target. The phone offers
- * its camera or its gallery, as it does for any picture.
- */
 export function IdPictureField({
   label,
   value,
@@ -83,7 +76,6 @@ export function IdPictureField({
         hidden
         onChange={(event) => {
           const file = event.target.files?.[0];
-          // Cleared, so picking the same file again still counts.
           event.target.value = "";
           if (file) void pick(file);
         }}

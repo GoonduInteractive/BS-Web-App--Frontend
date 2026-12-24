@@ -5,13 +5,6 @@ import { useMyProfile } from "@/hooks/useMyProfile";
 import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 
-/**
- * The profile card with the signed-in player's own data, read in the browser:
- * the page is static and can't know who is looking.
- *
- * While it loads, the card's own height holds the page still. No frame draws a
- * loading or failed state; a failure says so in the site's error line.
- */
 export function ProfileView({ messages, locale }: { messages: Messages; locale: Locale }) {
   const profile = useMyProfile();
 

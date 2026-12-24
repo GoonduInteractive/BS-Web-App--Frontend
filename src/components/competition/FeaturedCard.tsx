@@ -19,7 +19,6 @@ export function FeaturedCard({
   locale: Locale;
 }) {
   const t = messages.competition;
-  // The slot can hold a running tournament when none is open: nothing to join.
   const canRegister = tournament.status === "registrationOpen" || tournament.status === "open";
 
   const days = tournament.closesAt ? daysUntil(tournament.closesAt) : null;
@@ -42,7 +41,6 @@ export function FeaturedCard({
         className="object-cover lg:object-fill"
       />
 
-      {/* ---- The sheet ---- */}
       <div className="relative px-6 pt-10 pb-10 lg:pl-9 lg:pt-13 lg:pb-12.25">
 
         <h3 className="font-display text-ink text-section-heading max-w-104 font-semibold tracking-[-0.058em] uppercase">
@@ -77,7 +75,6 @@ export function FeaturedCard({
               messages={messages}
               locale={locale}
               profileHref={`/${locale}/profile`}
-              // Its own VIEW DETAILS is beside it: once the player is in, REGISTER NOW just goes.
               registeredHref={null}
             />
           ) : null}
@@ -85,7 +82,7 @@ export function FeaturedCard({
           <BracketButton
             tone="outline"
             field="light"
-            href={`/${locale}/competition/${tournament.slug}`}
+            href={`/${locale}/tournament/${tournament.slug}`}
             className="px-3.5 py-4.25 leading-none tracking-normal whitespace-nowrap"
           >
             {t.cta.details}
@@ -93,7 +90,6 @@ export function FeaturedCard({
         </div>
       </div>
 
-      {/* ---- The plate ---- */}
       <div className="group bg-tournament-plate relative aspect-631/593 overflow-hidden lg:aspect-auto">
         <Image
           src="/assets/competition/nze.png"
@@ -107,7 +103,6 @@ export function FeaturedCard({
   );
 }
 
-/** One label-over-value pair of the card's fact rows. */
 function Field({ label, value }: { label: string; value: string }) {
   return (
     <div>

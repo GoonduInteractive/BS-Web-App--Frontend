@@ -10,10 +10,8 @@ import { LOCALES, isLocale } from "@/lib/utils/locales";
 import { getMessages } from "@/lib/utils/messages";
 import { pageMetadata } from "@/lib/seo";
 
-/** Location's region list comes from the API: rebuilt at most hourly, as Create Account is. */
 export const revalidate = 3600;
 
-/** Edit profile. Figma: `context/design/12-player-profile/Edit profile.png`. */
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }

@@ -9,24 +9,6 @@ import { HEDERA_NETWORK } from "@/lib/hedera/mode";
 import { said, toHex } from "./encoding";
 import { WalletError, type WalletConnector } from "./types";
 
-/**
- * MAGIC, the embedded wallet (`magic-sdk` + `@magic-ext/hedera`, Google
- * through `@magic-ext/oauth2`). Loaded only when a Magic step runs
- * (`index.ts`). The wallet is made in the browser, never on Goondu's servers
- * (the backend dev, 2026-12-04): signing in (an emailed code, or Google) is
- * the whole of "create a wallet". Magic derives the Hedera key and answers the
- * account ID and the public key (DER), which verify needs: a fresh Magic
- * account isn't on the Mirror Node yet, so the backend checks the signature
- * against that key.
- *
- * The challenge is signed as its raw UTF-8 bytes, as Magic signs anything;
- * the signature goes up as hex.
- *
- * Magic keeps the player signed in for as long as Goondu's Magic dashboard
- * says (7 days by default). Paying or associating after that fails until the
- * player links again, since the site doesn't know which email the wallet uses.
- */
-
 const KEY = process.env.NEXT_PUBLIC_MAGIC_PUBLISHABLE_KEY ?? "";
 
 function create() {
@@ -36,10 +18,6 @@ function create() {
 let magic: ReturnType<typeof create> | null = null;
 const instance = () => (magic ??= create());
 
-/**
- * How long Magic's frame has to load. A refused key or domain, or no
- * connection, leaves it silent, and the sign-in would wait for ever.
- */
 const LOAD_MS = 20_000;
 
 async function loaded(): Promise<void> {
@@ -56,7 +34,6 @@ async function loaded(): Promise<void> {
   }
 }
 
-/** What `hedera_getPublicKey` answers. */
 const publicKeyReply = z.object({ accountId: z.string().regex(/^\d+\.\d+\.\d+$/), publicKeyDer: z.string().min(1) });
 
 async function account(): Promise<z.infer<typeof publicKeyReply>> {
@@ -65,7 +42,6 @@ async function account(): Promise<z.infer<typeof publicKeyReply>> {
   return reply.data;
 }
 
-/** Magic's iframe answers a signature as bytes, an array, an index-keyed object or hex, depending on how it was carried. */
 function bytes(value: unknown): Uint8Array {
   if (value instanceof Uint8Array) return value;
   if (Array.isArray(value)) return Uint8Array.from(value);
@@ -80,7 +56,6 @@ function bytes(value: unknown): Uint8Array {
   throw new WalletError("failed", { cause: new Error("Magic answered a signature in a shape it doesn't use") });
 }
 
-/** The player closing Magic's code or Google window is a "no", not a failure. */
 const DECLINED: number[] = [RPCErrorCode.UserRejectedAction, RPCErrorCode.RequestCancelled];
 
 function failure(e: unknown): WalletError {
@@ -90,7 +65,6 @@ function failure(e: unknown): WalletError {
   return new WalletError("failed", { cause: e });
 }
 
-/** Signs in with the email or Google account the player chose, leaving any other Magic session first. */
 async function signIn(method: "google" | "email", email: string | undefined): Promise<void> {
   const m = instance();
   const current = (await m.user.isLoggedIn()) ? ((await m.user.getInfo()).email ?? "").toLowerCase() : null;
@@ -108,12 +82,6 @@ async function signIn(method: "google" | "email", email: string | undefined): Pr
 
 type Chain = typeof import("./transactions");
 
-/**
- * Magic signs each node's copy of the transaction with the player's key, and
- * the page sends it and waits for the receipt. Hedera's SDK loads here, the
- * first time a Magic player associates: signing in and linking don't
- * need it.
- */
 async function submit(accountId: string, build: (chain: Chain) => Transaction, options?: { alreadyAssociated?: boolean }): Promise<string> {
   const m = instance();
   try {

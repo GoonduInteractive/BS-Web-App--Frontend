@@ -2,21 +2,6 @@
 
 import { useSyncExternalStore } from "react";
 
-/**
- * HH:MM:SS to an ISO instant, ticking. The match cards' "ENDS 24 :00:00".
- *
- * A static page cannot print a countdown that is right for more than a second,
- * so this is the one place on the site that runs a clock. It is read through
- * `useSyncExternalStore`: the clock is an external source of truth, the
- * subscription is a one-second interval, and THE SERVER SNAPSHOT IS NULL - a
- * figure computed at build and one computed on the client can never agree to
- * the second, and React rightly refuses the mismatch, so the HTML carries
- * "--:--:--" and the first client read fills it in. Floors at zero rather than
- * counting past the end.
- *
- * Hours are not capped at 24 - a match that ends in two days reads 48:00:00,
- * which is what a countdown means.
- */
 export function Countdown({ to, pattern }: { to: string; pattern: string }) {
   const now = useSyncExternalStore(subscribe, getSeconds, getServerSeconds);
 
@@ -31,7 +16,6 @@ export function Countdown({ to, pattern }: { to: string; pattern: string }) {
   return <>{pattern.replace("{time}", `${pad(h)}:${pad(m)}:${pad(s)}`)}</>;
 }
 
-/** Whole seconds, so the snapshot only changes when the display would. */
 function getSeconds(): number {
   return Math.floor(Date.now() / 1000);
 }

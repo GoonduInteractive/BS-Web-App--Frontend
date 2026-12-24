@@ -33,42 +33,13 @@ import { ApiError, apiGet, fromMinor } from "./client";
 import { startPayment } from "./payments";
 import { authedRequest, readTokens } from "./session";
 
-/**
- * THE HEDERA SECTION, LIVE: the website backend's `/v1/hedera/*` (in the API
- * spec since 2026-12-04), as the signed-in player. Only `lib/api/hedera.ts`
- * imports this, and only when `NEXT_PUBLIC_HEDERA_MODE=live`. Every reply is
- * checked with Zod and mapped onto the contracts in `types/hedera.ts`, so the
- * screens never see the API's field names.
- *
- * The spec types every reply (the update of 2026-12-04 added the claim,
- * association and activity DTOs; 2026-12-15 the orders', when the game store
- * moved to NOWPayments). Where it types a field only as `object` (an order's
- * `item`), the backend's own note gives the shape.
- *
- * EVERYTHING HERE IS ONE PLAYER'S, store included: the API answers the store
- * with 401 to anyone signed out. So nothing is read on the server (no session
- * there): the store and an exclusive's page read in the browser.
- *
- * Every call also needs the player's game account: without one the API
- * answers 400 "No game profile linked" (`access` says so, and the pages show
- * the profile's CONNECT GAME ACCOUNT).
- */
-
-// ------------------------------------------------------------------ shapes
-
-/** HBAR amounts arrive as strings ("17.31"), sometimes as numbers. */
 const hbarAmount = z.union([z.string(), z.number()]).transform((v) => Number(v));
 const hbarOrNull = hbarAmount.nullish().transform((v) => (v === undefined || v === null || Number.isNaN(v) ? null : v));
 
-/**
- * A season tag. Known to the site by the game's own ID ("XMAS26"), which every
- * reply carries; an owned exclusive's may come without the row's `id`.
- */
 const season = z
   .object({ id: z.string().nullish(), season_id: z.string().nullish(), name: z.string() })
   .transform((s): HederaSeason => ({ id: s.season_id ?? s.id ?? s.name, name: s.name }));
 
-/** A list whose entries are read one by one: one the site can't read is left out, rather than taking the whole store down. */
 const readable = <T extends z.ZodType>(entry: T) =>
   z.array(z.unknown()).transform((rows) =>
     rows.flatMap((row): z.output<T>[] => {
@@ -77,7 +48,6 @@ const readable = <T extends z.ZodType>(entry: T) =>
     }),
   );
 
-/** FamilyDto. */
 const familyRow = z.object({ family: z.string(), name: z.string(), purchasable: z.boolean() });
 
 const storefrontItem = z.object({
@@ -100,7 +70,6 @@ const storefrontItem = z.object({
   season: season.nullish().catch(null),
 });
 
-/** StoreBundleItemDto: an item as its bundle carries it. */
 const bundleItem = z.object({
   asset_id: z.string(),
   name: z.string(),
@@ -111,12 +80,6 @@ const bundleItem = z.object({
   currency: z.string().nullish(),
 });
 
-/**
- * StoreBundleDto (dev API, 2026-12-10): a bundle on the store, by its slug.
- * `image_url` is null as a rule: the store stacks the items' pictures. On the
- * detail route it also says which items the player owns; the site works that
- * out from the wallet, the same live and in the mock.
- */
 const storefrontBundle = z.object({
   slug: z.string(),
   name: z.string(),
@@ -131,7 +94,6 @@ const storefrontBundle = z.object({
   status: z.string().nullish(),
 });
 
-/** The store (StoreResponseDto). A shelf the API sends without bundles or seasons reads as none. */
 const store = z.object({
   for_sale: readable(storefrontItem),
   free_to_claim: readable(storefrontItem),
@@ -162,16 +124,13 @@ const ownedExclusive = z.object({
   token_id: z.string(),
   serial: z.union([z.string(), z.number()]).nullish(),
   source: z.string().nullish(),
-  // The wallet's own record of it: what keeps it on My Hedera Assets once the store stops listing it.
   name: z.string().nullish(),
   image_url: z.string().nullish(),
   rarity: z.string().nullish(),
   family: z.string().nullish(),
-  /** The season it came out in (since 2026-12-11), so a player can filter what they own by it, past seasons too. */
   season: season.nullish().catch(null),
 });
 
-/** An owned exclusive's own record, when it says enough to draw it. */
 function snapshotOf(o: z.output<typeof ownedExclusive>, families: readonly HederaFamily[]): OwnedSnapshot | undefined {
   const rarity = ASSET_RARITIES.find((r) => r === o.rarity);
   if (!o.name || !o.family || !rarity) return undefined;
@@ -187,11 +146,6 @@ function snapshotOf(o: z.output<typeof ownedExclusive>, families: readonly Heder
   };
 }
 
-/**
- * A trophy the player was awarded and hasn't claimed (2026-12-15). It shares
- * `claimable` with the free exclusives, told apart by `earned`, and carries
- * only what a claim needs: no price, no supply, none of the store's flags.
- */
 const trophy = z.object({
   asset_id: z.string(),
   name: z.string(),
@@ -205,10 +159,8 @@ const trophy = z.object({
   season: season.nullish().catch(null),
 });
 
-/** Of `claimable`, only the trophies are read here: the free exclusives come with the store, which says more about them. */
 const exclusives = z.object({ owned: z.array(ownedExclusive), claimable: readable(trophy) });
 
-/** CheckoutResponseDto (2026-12-15): the order placed, unpaid. `payments/init` takes it from there. */
 const checkout = z.object({ order_id: z.string() });
 
 const ORDER_STATUSES: Record<string, OrderStatus> = {
@@ -220,11 +172,6 @@ const ORDER_STATUSES: Record<string, OrderStatus> = {
 };
 const orderStatus = z.string().transform((s): OrderStatus => ORDER_STATUSES[s] ?? "awaiting");
 
-/**
- * An order's `item`: `{ type: "asset", asset_id, name }`, or `{ type: "bundle",
- * slug, name, items: [{ asset_id, name }] }` as they were when bought. The
- * history's leaves out the names.
- */
 const orderItem = z.object({
   type: z.string().nullish(),
   asset_id: z.string().nullish(),
@@ -233,7 +180,6 @@ const orderItem = z.object({
   items: z.array(z.object({ asset_id: z.string(), name: z.string().nullish() })).nullish(),
 });
 
-/** ReceiptPaymentDto: NOWPayments' side of the order. `pay_amount` is what it asked for, `actually_paid` what arrived. */
 const receiptPayment = z.object({
   status: z.string(),
   pay_amount: hbarOrNull,
@@ -241,7 +187,6 @@ const receiptPayment = z.object({
   actually_paid: hbarOrNull,
 });
 
-/** The receipt's `refund` (2026-12-17). Its `method` isn't read: every refund is the team's own transfer, and any other word is to be shown as one. */
 const receiptRefund = z.object({
   amount: hbarOrNull,
   currency: z.string().nullish(),
@@ -250,7 +195,6 @@ const receiptRefund = z.object({
   refunded_at: z.string().nullish(),
 });
 
-/** ReceiptResponseDto (2026-12-15). `mints` fills in as each NFT confirms. */
 const receipt = z.object({
   order_id: z.string(),
   order_ref: z.string().nullish(),
@@ -268,13 +212,11 @@ const receipt = z.object({
       }),
     )
     .nullish(),
-  // A refund the site can't read mustn't cost the player the whole receipt.
   refund: receiptRefund.nullish().catch(null),
   paid_at: z.string().nullish(),
   created_at: z.string(),
 });
 
-/** PaymentIntentDto: despite the name, one order in the player's history (2026-12-15). */
 const orderRow = z.object({
   order_id: z.string(),
   order_ref: z.string().nullish(),
@@ -313,7 +255,6 @@ const prizeDetail = prizeItem.extend({
     .nullish(),
 });
 
-/** ActivityResponseDto. `hbar_amount` is signed, purchases negative; a refund's names its currency too ("+1.5 hbar"). */
 const activityItem = z.object({
   kind: z.string(),
   label: z.string(),
@@ -323,18 +264,14 @@ const activityItem = z.object({
 });
 const activityReply = z.object({ items: z.array(activityItem) });
 
-/** WalletAssociationResponseDto. `associated` is null while the Mirror Node can't answer (a fresh, unfunded Magic wallet). */
 const association = z.object({ associated: z.boolean().nullish() });
 
-/** ClaimResponseDto: the claim and where its mint stands. */
 const claimReply = z.object({
   asset_id: z.string(),
   mint_status: z.enum(["queued", "submitted", "confirmed", "failed"]),
   tx_id: z.string().nullish(),
   created_at: z.string().nullish(),
 });
-
-// ------------------------------------------------------------------ mapping
 
 const inBrowser = () => typeof window !== "undefined";
 
@@ -343,7 +280,6 @@ function toPrice(minor: number | null | undefined, currency: string | null | und
   return { amount: fromMinor(minor), currency: currency === "USD" ? "USD" : "NGN" };
 }
 
-/** A family as the admin named it; its slug, capitalised, while the families can't be read ("trophy" → "Trophy"). */
 const familyName = (slug: string, families: readonly HederaFamily[]) =>
   families.find((f) => f.id === slug)?.name ??
   slug
@@ -380,7 +316,6 @@ function toAsset(i: z.output<typeof storefrontItem>, families: readonly HederaFa
   };
 }
 
-/** A trophy waiting to be claimed. */
 function toTrophy(i: z.output<typeof trophy>, families: readonly HederaFamily[]): HederaAsset {
   return {
     id: i.asset_id,
@@ -402,7 +337,6 @@ function toTrophy(i: z.output<typeof trophy>, families: readonly HederaFamily[])
   };
 }
 
-/** An item of a bundle, drawn from the bundle's own copy of it. Its season isn't sent, so none is claimed. */
 function toBundleItem(i: z.output<typeof bundleItem>, families: readonly HederaFamily[]): HederaAsset | null {
   if (!i.family || !i.rarity) return null;
   return {
@@ -417,7 +351,6 @@ function toBundleItem(i: z.output<typeof bundleItem>, families: readonly HederaF
     games: [],
     access: "sale",
     price: toPrice(i.price_minor, i.currency),
-    // The API sends no estimate for a bundle's item: none, so the naira shows, not a figure from the mock's rate.
     hbarEstimate: null,
     supply: null,
     saleEndsAt: null,
@@ -454,11 +387,6 @@ const ID_TYPES: Record<IdentityCheck["idType"], string> = {
   voters: "voters_card",
 };
 
-/**
- * Where a prize stands for the player, from the payout's status and its
- * identity check: the player's move first (send or resend the ID), then the
- * team's (reviewing, approval), then the outcome.
- */
 function prizeStatus(p: z.output<typeof prizeItem>): PrizeStatus {
   if (p.status === "sent") return "sent";
   if (p.status === "failed" || p.status === "rejected") return "failed";
@@ -467,7 +395,6 @@ function prizeStatus(p: z.output<typeof prizeItem>): PrizeStatus {
   return "pending";
 }
 
-/** "Lagos Weekly Clash · 1st place" → the tournament and the place, when the detail has no card. */
 function fromLabel(label: string | null | undefined): { tournament: string; place: number | null } {
   const [tournament = "", place = ""] = (label ?? "").split(" · ");
   const n = /\d+/.exec(place)?.[0];
@@ -495,18 +422,10 @@ function toPrize(p: z.output<typeof prizeDetail>): HederaPrize {
   };
 }
 
-// ------------------------------------------------------------------ the store
-
 const EMPTY_SHELF: HederaShelf = { assets: [], bundles: [], seasons: [], families: [] };
 
 let named: { at: number; families: Promise<HederaFamily[]> } | null = null;
 
-/**
- * GET /v1/hedera/families: the collections the admin has made, by name. The
- * store and My Hedera Assets build their type filters from it, so a new one
- * shows up without a change here. Asked for with every other read and kept
- * five minutes. None when it can't be read: items then show their slug.
- */
 function families(): Promise<HederaFamily[]> {
   if (!named || Date.now() - named.at > 5 * 60_000) {
     const read = authedRequest("GET", "/v1/hedera/families", z.array(familyRow))
@@ -520,20 +439,16 @@ function families(): Promise<HederaFamily[]> {
   return named.families;
 }
 
-/** One read of the store serves the shelf, the catalogue and a bundle asked for at the same moment. */
 let reading: { at: number; shelf: Promise<HederaShelf> } | null = null;
 
-/** The game store: exclusives, bundles and season tags. Empty on the server: the API has no anonymous store. */
 export async function shelf(): Promise<HederaShelf> {
   if (!inBrowser() || !readTokens()) return EMPTY_SHELF;
   if (!reading || Date.now() - reading.at > 5_000) {
     const shelf = Promise.all([authedRequest("GET", "/v1/hedera/store", store), families()]).then(([s, known]): HederaShelf => {
       const assets = [...s.for_sale, ...s.free_to_claim].map((i) => toAsset(i, known));
       const bundles = (s.bundles ?? []).flatMap((b) => toBundle(b, known) ?? []);
-      // The order the API gives, newest first; without a list, the order the shelf meets them in.
       const tagged = [...assets, ...bundles].flatMap((x) => x.season ?? []);
       const seasons: HederaSeason[] = s.seasons ?? tagged.filter((t, i) => tagged.findIndex((u) => u.id === t.id) === i);
-      // Without the list, the families the shelf itself shows.
       const stocked = [...new Set(assets.map((a) => a.family))].map((id): HederaFamily => ({ id, name: familyName(id, []), purchasable: true }));
       return { assets, bundles, seasons, families: known.length ? known : stocked };
     });
@@ -543,12 +458,10 @@ export async function shelf(): Promise<HederaShelf> {
   return reading.shelf;
 }
 
-/** The game store's exclusives, for sale and free to claim. */
 export async function catalogue(): Promise<readonly HederaAsset[]> {
   return (await shelf()).assets;
 }
 
-/** GET /v1/hedera/store/bundles/{slug}: one bundle, on the shelf or not (scheduled, say). Null when there's none. */
 export async function bundle(slug: string): Promise<HederaBundle | null> {
   if (!inBrowser() || !readTokens()) return null;
   try {
@@ -571,9 +484,6 @@ export async function asset(assetId: string): Promise<HederaAsset | null> {
   }
 }
 
-// ------------------------------------------------------------------ access
-
-/** Whether the section can be used: the hub answers, or says why not (no game account; the service down). */
 export async function access(): Promise<HederaAccess> {
   try {
     await authedRequest("GET", "/v1/hedera/hub", z.unknown());
@@ -586,8 +496,6 @@ export async function access(): Promise<HederaAccess> {
   }
 }
 
-// ------------------------------------------------------------------ the wallet link
-
 export async function walletLink(): Promise<WalletLink | null> {
   const w = await authedRequest("GET", "/v1/hedera/wallet", walletStatus);
   if (!w.linked || !w.hedera_account_id) return null;
@@ -596,23 +504,14 @@ export async function walletLink(): Promise<WalletLink | null> {
     accountId: w.hedera_account_id,
     provider,
     linkedAt: w.linked_at ?? new Date().toISOString(),
-    // A Magic wallet is made with automatic token association on.
     autoAssociation: provider === "magic",
   };
 }
 
-/** The exact message the wallet must sign: the API issues it and checks it on verify. */
 export async function linkChallenge(): Promise<string> {
   return (await authedRequest("POST", "/v1/hedera/wallet/challenge", challenge)).message;
 }
 
-/**
- * The API links on verify. The screens ask "is this your wallet?" BEFORE the
- * challenge is issued (`ConnectFlow`), so nothing waits here: the signature
- * comes straight from the wallet. `public_key` goes with a Magic wallet (a
- * fresh one isn't on the Mirror Node, so the backend checks against it);
- * HashPack's key is read from the chain.
- */
 export async function link(account: PendingLink, signature: string): Promise<WalletLink> {
   await authedRequest("POST", "/v1/hedera/wallet/verify", verified, {
     hedera_account_id: account.accountId,
@@ -629,19 +528,9 @@ export async function unlink(): Promise<void> {
   await authedRequest("DELETE", "/v1/hedera/wallet", z.unknown());
 }
 
-// ------------------------------------------------------------------ holdings
-
-/** The trophies last seen waiting, and those claimed in this tab whose NFT hasn't landed: meanwhile the API lists them nowhere. */
 let waiting: { wallet: string | null | undefined; trophies: readonly HederaAsset[] } = { wallet: null, trophies: [] };
 const onTheirWay = new Map<string, { wallet: string | null | undefined; trophy: HederaAsset }>();
 
-/**
- * What the linked wallet holds: its HBAR (read live from the Mirror Node by
- * the backend), the exclusives in it, and - as "minting" - a free one or a
- * trophy this player has claimed that hasn't reached it yet. The trophies
- * still to claim come with it (`earned`). Associations are asked per
- * collection (`associated`), so the list here stays empty.
- */
 export async function holdings(): Promise<HederaHoldings> {
   const [w, x, s, known] = await Promise.all([
     authedRequest("GET", "/v1/hedera/wallet", walletStatus),
@@ -669,33 +558,18 @@ export async function holdings(): Promise<HederaHoldings> {
   const earned = x.claimable.map((t) => toTrophy(t, known)).filter((t) => !owned.has(t.id));
   waiting = { wallet: w.hedera_account_id, trophies: earned };
   for (const [id, { wallet, trophy: t }] of onTheirWay) {
-    // Another player's, signed in to this tab before.
     if (wallet !== w.hedera_account_id) continue;
-    // Landed, or waiting to be claimed after all.
     if (owned.has(id) || earned.some((e) => e.id === id)) onTheirWay.delete(id);
     else assets.push({ assetId: id, tokenId: t.tokenId, serial: null, status: "minting", via: "claim", acquiredAt: "", snapshot: t });
   }
   return { hbar: w.balance_hbar ?? 0, assets, earned, associated: [] };
 }
 
-/**
- * Whether the linked wallet has associated a collection. Null while the
- * Mirror Node can't say (a fresh Magic wallet, which associates by itself),
- * and the claim then decides as it would for one.
- */
 export async function associated(tokenId: string): Promise<boolean | null> {
   const reply = await authedRequest("GET", `/v1/hedera/wallet/association/${encodeURIComponent(tokenId)}`, association);
   return reply.associated ?? null;
 }
 
-// ------------------------------------------------------------------ claims
-
-/**
- * Claims a free exclusive, or a trophy the player was awarded (without an
- * award the API refuses: 400 "This item is earned, not bought"). The API has
- * no claim to look up afterwards, so the claim is known by its exclusive:
- * `claim(assetId)` watches the wallet until it arrives.
- */
 export async function requestClaim(assetId: string): Promise<ClaimJob> {
   const reply = await authedRequest("POST", "/v1/hedera/claims", claimReply, { asset_id: assetId });
   const status: ClaimStatus = reply.mint_status;
@@ -710,22 +584,12 @@ export async function claim(assetId: string): Promise<ClaimJob> {
   return { id: assetId, assetId, status: arrived ? "confirmed" : "submitted", txId: null, createdAt: new Date().toISOString() };
 }
 
-// ------------------------------------------------------------------ paying in HBAR
-
-/**
- * Places an order for an exclusive (`asset_id`) or a bundle (`bundle_slug`);
- * its ID, for `payOrder`. Since 2026-12-15 the game store is paid as merch is,
- * on NOWPayments' page: no HBAR leaves the linked wallet from this site, and
- * nothing is ever sent to the Treasury. A merch or comics order is placed and
- * paid from its own checkout, never here.
- */
 export async function createOrder(item: PaymentItem): Promise<string> {
   if (item.kind === "order") throw new ApiError(409, "Store orders are paid in HBAR from the merch checkout");
   const body = item.kind === "bundle" ? { bundle_slug: item.bundleId } : { asset_id: item.assetId };
   return (await authedRequest("POST", "/v1/hedera/store/checkout", checkout, body)).order_id;
 }
 
-/** NOWPayments' page for an unpaid order. Asked for again, an unpaid order gets a fresh one. */
 export function payOrder(orderId: string, callbackUrl: string): Promise<string> {
   return startPayment("hedera_order", orderId, callbackUrl, "nowpayments");
 }
@@ -766,7 +630,6 @@ export async function order(orderId: string): Promise<HederaOrder> {
   };
 }
 
-/** The player's game store orders, newest first. The history names no item, so each is looked up on the shelf. */
 export async function orders(): Promise<HederaOrderSummary[]> {
   const [rows, s] = await Promise.all([
     authedRequest("GET", "/v1/hedera/payment-intents", z.array(orderRow)),
@@ -787,9 +650,6 @@ export async function orders(): Promise<HederaOrderSummary[]> {
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-// ------------------------------------------------------------------ prizes
-
-/** The player's HBAR prizes, each with its tournament (the list carries only a label, so each detail is read). */
 export async function prizes(): Promise<HederaPrize[]> {
   const list = await authedRequest("GET", "/v1/hedera/prizes", z.array(prizeItem));
   return Promise.all(
@@ -801,22 +661,12 @@ export async function prizes(): Promise<HederaPrize[]> {
   );
 }
 
-/** One ID picture, uploaded the way `SubmitPrizeIdentityDto` asks: its address names it in the check. */
 async function uploadIdPicture(file: File): Promise<string> {
   const body = new FormData();
   body.append("file", file);
   return (await authedRequest("POST", "/v1/files/upload", z.object({ url: z.string() }), body)).url;
 }
 
-/**
- * SubmitPrizeIdentityDto (2026-12-10): the pictures go up first through
- * `/v1/files/upload`, then the details name them. A passport sends no back
- * (the form never asks for one); a licence and a voter's card always do.
- *
- * THE USER'S DECISION (2026-12-10): live now, though that upload is the one
- * the avatars use and answers with a link. The backend keeps a key and shows
- * reviewers short-lived links; it has been asked to keep ID pictures private.
- */
 export async function submitIdentity(prizeId: string, check: IdentityCheck): Promise<HederaPrize> {
   const id = encodeURIComponent(prizeId);
   const [front, back] = await Promise.all([uploadIdPicture(check.front), check.back ? uploadIdPicture(check.back) : null]);
@@ -831,11 +681,8 @@ export async function submitIdentity(prizeId: string, check: IdentityCheck): Pro
   return toPrize(await authedRequest("GET", `/v1/hedera/prizes/${id}`, prizeDetail));
 }
 
-// ------------------------------------------------------------------ activity
-
 const ACTIVITY_KINDS: Record<string, HederaActivity["kind"]> = { prize: "payout", purchase: "purchase", refund: "refund", claim: "claim" };
 
-/** Purchases, claims, prizes and refunds, newest first. The API gives no order or prize ID, so rows don't link. */
 export async function activity(): Promise<HederaActivity[]> {
   const { items } = await authedRequest("GET", "/v1/hedera/activity", activityReply);
   return items
@@ -849,28 +696,14 @@ export async function activity(): Promise<HederaActivity[]> {
     .sort((a, b) => b.at.localeCompare(a.at));
 }
 
-// ------------------------------------------------------------------ the rest
-
-/** Live, a prize's notifications are ordinary rows in `GET /v1/notifications`, written by the backend. */
 export async function notices(): Promise<PlayerNotification[]> {
   return [];
 }
 
 export async function readNotices(): Promise<void> {}
 
-/**
- * GET /v1/hedera/pricing (PricingResponseDto, dev API 2026-12-11): public, no
- * login. The admin's `hbar_checkout_discount_pct` exactly as set; "0" is none.
- */
 const pricing = z.object({ hbar_checkout_discount_pct: z.union([z.string(), z.number()]) });
 
-/**
- * The HBAR checkout discount for merch and comics orders, in percent. The
- * backend applies it at the gateway (`provider: nowpayments`); the site shows
- * it from the route above. Where the route isn't (production until it's
- * deployed), or it fails, the site shows no discount rather than a guess. The
- * admin caps it at 20%.
- */
 export async function hbarDiscountPct(): Promise<number> {
   try {
     const pct = Number((await apiGet("/v1/hedera/pricing", pricing)).hbar_checkout_discount_pct);

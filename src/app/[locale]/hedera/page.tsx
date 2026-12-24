@@ -16,11 +16,6 @@ import { pageMetadata } from "@/lib/seo";
 import { LOCALES, isLocale } from "@/lib/utils/locales";
 import { getMessages } from "@/lib/utils/messages";
 
-/**
- * What Hedera exclusives are (the doc's screen 1, public). No frame: the hero
- * is the Community page's - the entry screen's gradient and drifting Nsibidi
- * rows, no plate - and the rest is the profile's tiles.
- */
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }
@@ -61,7 +56,6 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           <p className="text-menu-fg/70 font-body text-body-sm mt-3">{t.optional}</p>
           <ExplainerActions messages={messages} locale={locale} className="mt-10" />
 
-          {/* The right half: a character with HBAR's mark and the Hedera logo (stand-in art, `lib/hedera/art.ts`). */}
           <div className="pointer-events-none absolute top-32 right-20 bottom-0 hidden w-[40%] lg:block">
             <HederaArt art="explainer" variant="hero" />
           </div>
@@ -85,10 +79,6 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
             ))}
           </ul>
 
-          {/* GOOD TO KNOW, two columns (the human, 2026-11-23: the list alone left the right of the
-              page empty): the heading, a line and the public-network note on the left, held in view
-              while the questions run down the right. Questions that open: what Hedera is, then each
-              rule as the question a player would ask, its answer the rule itself. Stacked on a phone. */}
           <div className="mt-20 grid grid-cols-1 gap-x-16 gap-y-10 md:mt-28 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
             <div className="lg:sticky lg:top-32 lg:self-start">
               <h2 className="font-display text-menu-fg text-h2 leading-none font-semibold tracking-[-0.075em] uppercase">{t.rulesTitle}</h2>

@@ -13,22 +13,8 @@ import { LOCALES, isLocale } from "@/lib/utils/locales";
 import { getMessages } from "@/lib/utils/messages";
 import { pageMetadata } from "@/lib/seo";
 
-/**
- * The catalogue is the API's (`lib/api/merch.ts`): rebuilt in the
- * background at most hourly, so what an admin publishes shows without a
- * redeploy. A failed refresh keeps the last good page.
- */
 export const revalidate = 3600;
 
-/**
- * Checkout. Figma: `Merch Store- Checkout-New User.png`.
- *
- * NO CART CONTROL IN THE HEADER ROW, because the frame draws none - this is the
- * end of the funnel and the cart is already on screen to the right.
- *
- * The container is 93px, wider than the store's 80: the frame's panels run
- * 93..1347, symmetric.
- */
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }
@@ -54,7 +40,6 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   if (!isLocale(locale)) notFound();
 
   const messages = getMessages(locale);
-  // Not public yet - the Coming Soon page stands in. See `lib/hidden-sections.ts`.
   if (isHidden("merch")) return <HiddenSection section="merch" locale={locale} messages={messages} />;
 
   const [products, comics, countries, states, lgasByState] = await orOnRequest("merch/checkout", () =>

@@ -17,14 +17,6 @@ import type { Messages } from "@/lib/utils/messages";
 import type { JourneyEntry, LeaderboardEntry, LeaderboardFilter, PodiumEntry } from "@/types/leaderboard";
 import { isRemoteImage } from "@/lib/utils/remote-image";
 
-/**
- * The LEADERBOARD panel: filters, the podium, the table, and YOUR JOURNEY.
- *
- * THE FILTERS OFFER WHAT THE BOARD HOLDS: its regions, A-Z, and its seasons,
- * newest first. A board with no seasons (the live API keeps none) has no
- * season filter. YOUR JOURNEY is read in the browser as the signed-in player
- * (`lib/api/standing.ts`).
- */
 export function Leaderboard({
   podium,
   rows,
@@ -86,11 +78,6 @@ export function Leaderboard({
 
   return (
     <div ref={root} className="mx-auto w-full px-5 pt-16 lg:px-20 lg:pt-[6.3125rem]">
-      {/* ---- FILTER BY ---- */}
-      {/* Above the podium: the Reveal's translate makes it a stacking context,
-          so the menu's own z-index cannot climb out of it - the row lifts as a
-          whole, or the podium card drawn after it covers the open menu (the
-          human's phone screenshot). */}
       <Reveal className="relative z-20 flex flex-wrap items-center justify-end gap-x-3.5 gap-y-3">
         <span className="text-menu-fg font-body text-[0.8125rem] leading-none font-semibold tracking-[0.02em] uppercase">
           {t.leaderboard.filterBy}
@@ -111,16 +98,12 @@ export function Leaderboard({
         ) : null}
       </Reveal>
 
-      {/* ---- The podium ---- */}
       <Podium entries={shownPodium} messages={messages} />
 
-      {/* ---- The table: the `board` scene brings the rows in one after
-          another. ---- */}
       <Scene scene="board" className="mt-12 lg:mx-5 lg:mt-18">
         <Board rows={shownRows} messages={messages} />
       </Scene>
 
-      {/* ---- YOUR JOURNEY ---- */}
       {own ? (
         <Reveal delay={80} className="mt-16 lg:mt-[6.25rem]">
           <h3 className="font-display text-menu-fg text-h5 font-semibold tracking-[-0.055em] uppercase">
@@ -135,7 +118,6 @@ export function Leaderboard({
   );
 }
 
-/* -------------------------------------------------------------------------- */
 function FilterChip<V extends string | number>({
   label,
   options,
@@ -246,8 +228,6 @@ function FilterChip<V extends string | number>({
   );
 }
 
-/* -------------------------------------------------------------------------- */
-
 const STEP_ORDER: Record<PodiumEntry["step"], number> = { silver: 0, gold: 1, bronze: 2 };
 const CHIP: Record<PodiumEntry["step"], string> = {
   gold: "bg-podium-gold",
@@ -318,7 +298,6 @@ function Podium({ entries, messages }: { entries: readonly PodiumEntry[]; messag
         })}
       </Scene>
 
-      {/* Phone: stacked cards, 318 x 153 in the 360 frame, in rank order. */}
       <Scene scene="podium" className="mt-14 space-y-5 lg:hidden">
         {byRank.map((entry) => (
           <div
@@ -342,7 +321,6 @@ function Podium({ entries, messages }: { entries: readonly PodiumEntry[]; messag
                 {points(entry)}
               </p>
             </div>
-            {/* The numeral, cut by the card's bottom-right corner. */}
             <span
               aria-hidden
               className="font-display text-stone pointer-events-none absolute -right-1 -bottom-6 text-[6.25rem] leading-none font-semibold"
@@ -356,11 +334,6 @@ function Podium({ entries, messages }: { entries: readonly PodiumEntry[]; messag
   );
 }
 
-/* -------------------------------------------------------------------------- */
-
-/**
- * The ranking table, and YOUR JOURNEY's single row with its extra column
- */
 function Board({
   rows,
   journey = false,
@@ -431,7 +404,6 @@ function Board({
                 <td className={`${body} ${centre}`}>{row.rank}</td>
                 <td className={`${body} ${left}`}>
                   <span className="flex items-center gap-3">
-                    {/* 33 in the frame, with a thin dark-red ring. */}
                     <span className="ring-ember relative size-8.25 shrink-0 overflow-hidden rounded-full ring-1">
                       <Image src={row.player.avatar} unoptimized={isRemoteImage(row.player.avatar)} alt="" fill sizes="33px" className="object-cover object-top" />
                     </span>
@@ -469,7 +441,6 @@ function Board({
   );
 }
 
-/** A cell the source has nothing for. */
 const DASH = "—";
 
 function EmptyNote({ children }: { children: ReactNode }) {

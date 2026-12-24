@@ -19,19 +19,6 @@ import {
 
 export { AuthError };
 
-/**
- * Accounts and the session, on the game backend: `/v1/auth/*` and the player's
- * profile.
- *
- * Probed 2026-10-23: a wrong password is a 401 "Invalid credentials";
- * forgot-password and resend answer 200 for any address. Since 2026-10-28 the
- * emails carry a 6-digit code, not a link: a wrong or expired one is a 401
- * "Invalid or expired code". What the API says for a taken email, or for
- * signing in before confirming, isn't documented: the reasons below read the
- * status and the message. Sign-up takes no Gamer ID since 2026-11-02.
- */
-
-/** The avatar the profile frames draw, Soma's render, until the player sets their own. */
 const DEFAULT_AVATAR = "/assets/comics/soma-gate-character.png";
 
 const profileSchema = z.object({
@@ -59,7 +46,6 @@ function toUser(p: Profile): AuthUser {
 
 const profile = (tokens?: Tokens) => authedRequest("GET", "/v1/player/profile", profileSchema, undefined, tokens);
 
-/** The form's reason for a failed call. `on401` is what a 401 means for this call. */
 function reasonFor(e: unknown, on401: AuthErrorReason): AuthError {
   if (e instanceof AuthError) return e;
   if (!(e instanceof ApiError)) return new AuthError("unknown");
@@ -70,7 +56,6 @@ function reasonFor(e: unknown, on401: AuthErrorReason): AuthError {
   return new AuthError("unknown");
 }
 
-/** The signed-in player, or null. Signed out if the tokens are dead. */
 export async function getSession(): Promise<AuthUser | null> {
   if (!readTokens()) return null;
   try {
@@ -80,10 +65,6 @@ export async function getSession(): Promise<AuthUser | null> {
   }
 }
 
-/**
- * Creates the account. The API answers with tokens, but the player isn't
- * signed in until they confirm their email: the pair waits as pending.
- */
 export async function signUp(input: SignUpInput): Promise<void> {
   try {
     const tokens = await apiRequest("POST", "/v1/auth/create", tokensSchema, {
@@ -92,7 +73,6 @@ export async function signUp(input: SignUpInput): Promise<void> {
         password: input.password,
         first_name: input.firstName.trim(),
         last_name: input.lastName.trim(),
-        // No region: it's chosen at a tournament's registration (the team, 2026-12-08).
         ...(input.referralCode && { referral_code: input.referralCode }),
       },
     });
@@ -102,7 +82,6 @@ export async function signUp(input: SignUpInput): Promise<void> {
   }
 }
 
-/** Throws `unverified` for an account whose email isn't confirmed yet. */
 export async function signIn(input: SignInInput): Promise<AuthUser> {
   try {
     const tokens = await apiRequest("POST", "/v1/auth/login", tokensSchema, {
@@ -126,11 +105,6 @@ export async function signOut(): Promise<void> {
   clearPending();
 }
 
-/**
- * The emailed code, entered on Confirm Email. In the browser that signed up,
- * the pending pair becomes the session and the player is returned; on any
- * other device there is no pair, so null: they sign in.
- */
 export async function verifyEmail(email: string, code: string): Promise<AuthUser | null> {
   try {
     await apiRequest("POST", "/v1/auth/verify-email", z.unknown(), { body: { email: email.trim(), code: code.trim() } });
@@ -157,7 +131,6 @@ export async function resendVerification(email: string): Promise<void> {
   }
 }
 
-/** Says nothing about whether the address has an account; neither does the API. */
 export async function requestPasswordReset(email: string): Promise<void> {
   try {
     await apiRequest("POST", "/v1/auth/forgot-password", z.unknown(), { body: { email: email.trim() } });

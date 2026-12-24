@@ -30,11 +30,8 @@ export function CartView({
   const { lines, count, failed, clearFailed } = useCart();
   const t = messages.merch;
 
-  // What was refused on the page before isn't about this one.
   useEffect(() => clearFailed(), [clearFailed]);
 
-  // Products AND comics. Searching the product list alone dropped every comic
-  // line while still counting it in the badge - see `resolveCartLines`.
   const resolved = resolveCartLines({ lines, products, comics, messages, locale });
 
   if (count === 0 || resolved.length === 0) {
@@ -59,7 +56,6 @@ export function CartView({
             />
           ))}
         </ul>
-        {/* A quantity change or removal the API refused. Always here, so a screen reader hears it; empty, it takes no room. */}
         <p role="alert" className={`text-signal font-body text-body-sm leading-snug ${failed ? "mt-4" : ""}`}>
           {failed ? messages.auth.errors[failed] : null}
         </p>
@@ -117,13 +113,11 @@ function CartRow({
           </button>
         </div>
 
-        {/* A comic has no colourway and no size; it shows its format instead. */}
         {entry.formatLabel ? (
           <p className="text-menu-fg font-body text-body mt-0.5 leading-none">{entry.formatLabel}</p>
         ) : null}
         {entry.variant ? (
           <>
-            {/* A product sold in one colour, or one size, has nothing to say there. */}
             {line.colourId ? (
               <p className="text-menu-fg font-body text-body mt-0.5 leading-none">
                 <span className="font-bold">{t.cart.colour}</span>{" "}
@@ -143,7 +137,6 @@ function CartRow({
             {formatPrice(entry.price, locale, t.price)}
           </p>
 
-          {/* An online chapter is one copy: it unlocks in the reader, so there is no quantity to change. */}
           {entry.singleCopy ? (
             <span className="text-menu-fg/70 font-body text-body-sm shrink-0">× 1</span>
           ) : (
@@ -179,7 +172,6 @@ function CartRow({
             </div>
           )}
         </div>
-        {/* Stock ran out while it sat here: checkout would be refused, so the row says which line. */}
         {stock !== null && line.quantity > stock ? (
           <p className="text-signal font-body text-body-sm mt-2 leading-snug">
             {stock === 0 ? t.cart.soldOut : t.cart.onlyLeft.replace("{count}", String(stock))}
@@ -197,7 +189,6 @@ function OrderSummary({
   locale,
 }: {
   lines: readonly CartEntry[];
-  /** False when nothing in the cart ships (online chapters only). */
   ships: boolean;
   messages: Messages;
   locale: Locale;
@@ -209,8 +200,6 @@ function OrderSummary({
 
   const pointDiscount = 0;
   const total = itemTotal - pointDiscount;
-  // The frame draws Shipping FREE. The price, and any free-shipping promotion,
-  // come with the place chosen at checkout: the API's quote.
 
   return (
     <aside className="bg-gild text-ink px-6 pt-7.25 pb-5.75 lg:mt-16.75">
@@ -314,9 +303,6 @@ export function EmptyCart({
 
   return (
     <div className="flex flex-col items-center pt-14 text-center md:pt-29.5">
-      {/* The cart glyph in the viewfinder, like every empty state (human,
-          2026-12-18), in place of the frame's flat `cart-m.svg`, which still
-          draws the header's cart button. */}
       <EmptyMark glyph="cart" />
 
       <h1 className="font-display text-menu-fg mt-12 text-[2.25rem] leading-none font-semibold tracking-tighter uppercase">
@@ -364,7 +350,6 @@ function Step({
   );
 }
 
-/** The bin. Drawn - no icon was delivered, and ornaments here are SVG. */
 function TrashGlyph() {
   return (
     <svg

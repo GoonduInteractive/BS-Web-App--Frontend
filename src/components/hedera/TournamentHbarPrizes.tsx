@@ -11,12 +11,6 @@ import { formatHbar } from "@/lib/hedera/format";
 import { connectHref } from "@/lib/hedera/links";
 import type { Messages } from "@/lib/utils/messages";
 
-/**
- * Under a tournament's facts, when it pays in HBAR (the doc's changed
- * screens): the HBAR per place, and - for anyone without a linked wallet -
- * "link a wallet to receive HBAR prizes". No frame draws it: the facts'
- * own type, centred under them, and the section's outline button.
- */
 export function TournamentHbarPrizes({ hbar, messages, locale }: { hbar: readonly number[]; messages: Messages; locale: string }) {
   const t = messages.hedera.tournament;
   const pathname = usePathname();

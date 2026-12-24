@@ -5,14 +5,6 @@ import { hallFrontmatter, type HallFrontmatter } from "@/lib/schemas/hall";
 import type { Locale } from "@/lib/utils/locales";
 import type { HallEntry } from "@/types/hall";
 
-/**
- * The hall's champions, from the CMS (human, 2026-10-15).
- *
- * `src/content/hall/<locale>/<slug>.md`, read through `lib/content.ts` like
- * the partners, checked against `lib/schemas/hall.ts`. Cards switched off in
- * the editor are left out here. Order is the season, then the handle.
- */
-
 const COLLECTION = "hall";
 
 function toEntry({ slug, data }: Entry<HallFrontmatter>): HallEntry {

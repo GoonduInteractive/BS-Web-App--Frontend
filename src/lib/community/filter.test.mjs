@@ -1,21 +1,12 @@
-/**
- * The community wall filter against product's list. `npm run test:filter`.
- *
- * GUIDE is the guide's own test table, word for word; READINGS are the cases
- * behind the choices noted at the top of `filter.ts`. Shared with the backend
- * so the server check passes the same table.
- */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { checkNote, compileWallFilter } from "./filter.ts";
 
-// Product's v1.0.3 as delivered: a fixed list, so the table tests the engine, not whatever the API serves today.
 const list = JSON.parse(readFileSync(new URL("./fixtures/community-wall-filter.json", import.meta.url), "utf8"));
 const filter = compileWallFilter(list);
 
-/** [note, the warning it should get, or null to pass] */
 const GUIDE = [
   ["This class is fire", null],
   ["F*ck this boss fight", "profanity"],
@@ -45,7 +36,7 @@ const READINGS = [
   ["F*ck!", "profanity"],
   ["sh1t!", "profanity"],
   ["f.u.c.k", "profanity"],
-  ["fuсk", "profanity"], // Cyrillic с
+  ["fuсk", "profanity"],
   ["fu​ck", "profanity"],
   ["fvck", "profanity"],
   ["phuck", "profanity"],
@@ -61,12 +52,9 @@ const READINGS = [
   ["beyondservicegame.com.evil.xyz", "contact"],
   ["I want to die", "self_harm"],
   ["kill myself and fuck it", "self_harm"],
-  // Stretched letters in a phrase that has a real double letter of its own.
   ["mkpuuuru mmiri dey sell", "drugs"],
   ["kiss my aaaass", "profanity"],
-  // Stretching an ordinary word stays ordinary.
   ["sooooo good, I loooove this game", null],
-  // A misspelling isn't the entry: the list has "mkpuru mmiri" (the human's test, 2026-11-20).
   ["mmpuru mmiri", null],
 ];
 

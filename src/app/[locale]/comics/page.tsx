@@ -13,30 +13,8 @@ import { LOCALES, isLocale } from "@/lib/utils/locales";
 import { getMessages } from "@/lib/utils/messages";
 import { pageMetadata } from "@/lib/seo";
 
-/**
- * The catalogue is the API's (`lib/api/merch.ts`): rebuilt in the
- * background at most hourly, so what an admin publishes shows without a
- * redeploy. A failed refresh keeps the last good page.
- */
 export const revalidate = 3600;
 
-/**
- * The Comics. Figma: `context/design/09-comics/One Comics.png` and
- * `More than one comic.png`.
- *
- * ONE PAGE, TWO FRAMES, AND THE DIFFERENCE IS THE DATA. The second frame adds
- * EXPLORE MORE COMICS between the featured issue and the OWN THE STORY band.
- * That section appears when there is more than one issue and is absent when
- * there is not - no flag, and the single-comic frame is simply what one issue
- * looks like.
- *
- * THE GROUND IS THE GRADIENT THE HUMAN SUPPLIED - `180deg, #170303, #010101`,
- * which is `--color-roster-top` to `--color-roster-bottom`, already in `@theme`
- * as the `bg-roster` utility. No new token.
- *
- * The comics themselves come from the same adapter the merch store reads, so an
- * issue is one record with one cover wherever it appears.
- */
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }
@@ -57,13 +35,11 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   if (!isLocale(locale)) notFound();
 
   const messages = getMessages(locale);
-  // Not public yet - the Coming Soon page stands in. See `lib/hidden-sections.ts`.
   if (isHidden("comics")) return <HiddenSection section="comics" locale={locale} messages={messages} />;
 
   const comics = await orOnRequest("comics", getComics);
   const [featured] = comics;
 
-  // The explore grid: every issue once, when there's more than the featured one.
   const explore = comics.length > 1 ? comics : [];
 
   return (
@@ -86,8 +62,6 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
             <FeaturedComic issue={featured} messages={messages} locale={locale} />
           </div>
         ) : (
-          // Live with no chapter on sale (or the API closed to anyone signed out):
-          // a cover still to be drawn, in the featured comic's slot (`EmptyComics`).
           <div className="mt-16 pb-24 md:mt-36 md:pb-56">
             <EmptyComics messages={messages} locale={locale} />
           </div>

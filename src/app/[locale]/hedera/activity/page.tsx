@@ -10,7 +10,6 @@ import { pageMetadata } from "@/lib/seo";
 import { LOCALES, isLocale } from "@/lib/utils/locales";
 import { getMessages } from "@/lib/utils/messages";
 
-/** Hedera activity (the doc's screen 14). */
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }

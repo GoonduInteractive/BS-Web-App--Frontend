@@ -2,19 +2,6 @@
 
 import { cn } from "@/lib/utils/cn";
 
-/**
- * One tab of a two-panel switcher: a 6px square marker, the label, and a
- * 1px underline with end ticks under the active one. The Competition frame
- * drew it first (Tournaments / Leaderboards) and the Community frame draws
- * the same control centred in its hero (Community Wall / Active Player Map),
- * so it lives here and both use it.
- *
- * Arrow keys move between the tabs, per the tabs pattern: right to the next,
- * left to the previous, wrapping at each end.
- *
- * With `indicator={false}` the underline is the tablist's `TabSlider`, which
- * travels between the tabs; the tab keeps its slot, invisible, for height.
- */
 export function PanelTab({
   id,
   panelId,
@@ -29,13 +16,7 @@ export function PanelTab({
   label: string;
   active: boolean;
   onSelect: () => void;
-  /**
-   * Drawn at full strength but not selectable - for a panel that has no design
-   * yet. A tab that looked live and did nothing would mislead a keyboard user
-   * twice; `disabled` says so once. FLAGGED wherever it is set.
-   */
   disabled?: boolean;
-  /** Draw the underline here (default), or leave it to a `TabSlider` in the list. */
   indicator?: boolean;
 }) {
   return (
@@ -49,11 +30,6 @@ export function PanelTab({
       disabled={disabled}
       onClick={onSelect}
       onKeyDown={(event) => {
-        // Right to the next tab, left to the previous, wrapping at each end.
-        // IT USED TO TAKE "THE OTHER TAB", which was the same thing while every
-        // tablist here held two; the About page's team has three since
-        // 2026-09-22, and with three that sent both arrows to the first tab
-        // that was not this one.
         if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
         const list = event.currentTarget.parentElement?.querySelectorAll<HTMLElement>("[role=tab]");
         if (!list?.length) return;

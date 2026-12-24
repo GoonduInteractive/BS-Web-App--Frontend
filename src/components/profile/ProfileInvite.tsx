@@ -6,14 +6,6 @@ import { toast } from "@/components/ui/Toaster";
 import { useInviteLink } from "@/hooks/useInviteLink";
 import type { Messages } from "@/lib/utils/messages";
 
-/**
- * The player's invite link on their profile (the backend, 2026-11-19): Create
- * Account with their code and their own region (`lib/utils/invite.ts`), the
- * same link the Active Player Map hands out for their region. No frame draws
- * it: the Play Games panel's ash tile, the map's INVITE FRIENDS copy, and
- * EDIT PROFILE's outline button for COPY LINK. A player without a username is
- * asked to set one; the link still carries their region.
- */
 export function ProfileInvite({ messages, locale }: { messages: Messages; locale: string }) {
   const t = messages.community.invite;
   const { link, needsUsername } = useInviteLink(locale);

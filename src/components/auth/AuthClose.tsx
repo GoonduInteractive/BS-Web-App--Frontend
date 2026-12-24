@@ -6,14 +6,8 @@ import { useSyncExternalStore } from "react";
 
 import { afterAuthHref, closeAuthHref } from "@/lib/utils/auth-links";
 
-/** The history behind this page doesn't change while it is open. */
 const subscribe = () => () => {};
 
-/**
- * The X on Sign In and Create Account (the team's frame, 2026-12-15): out of
- * the form, to the page the visitor came from. A link, so it works before the
- * page's scripts do, to The Game. Level with the logo, in a 44px target.
- */
 export function AuthClose({ locale, label }: { locale: string; label: string }) {
   const href = useSyncExternalStore(
     subscribe,

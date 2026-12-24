@@ -8,15 +8,8 @@ import { getLibrary } from "@/lib/api/library";
 import type { Locale } from "@/lib/utils/locales";
 import type { ComicIssue } from "@/types/merch";
 
-/** The library's cache key: the reader and this button share it. */
 export const LIBRARY = ["comics", "library"] as const;
 
-/**
- * START READING, for a chapter the visitor can read: one the signed-in player
- * owns (their library, `/v1/comics`).
- * Anyone else gets GET THIS COMIC, to the chapter's store page. Nothing shows
- * until that's known, so a player who owns it never sees the wrong one first.
- */
 export function ReadButton({
   issue,
   label,

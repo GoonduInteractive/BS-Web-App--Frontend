@@ -69,7 +69,7 @@ their token, through TanStack Query.
   discount codes used at checkout; Legacy Seeds are every Seed ever earned. Reading and sharing
   comics, bringing friends and playing the game earn them.
 - **Notifications** (`/v1/notifications`): the bell beside the avatar.
-- **Tournaments** (`/v1/tournaments/*`, `/v1/leaderboards`), on `/competition`: the list, a
+- **Tournaments** (`/v1/tournaments/*`, `/v1/leaderboards`), on `/tournament` (was `/competition`, which redirects): the list, a
   tournament's page and bracket, the leaderboard, and registering. A player picks the **region**
   they compete in when they register (a region is a league, not where someone lives) and confirms
   they are 18 or older. A tournament can be open only to players who own a Hedera exclusive.

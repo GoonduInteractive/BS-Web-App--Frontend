@@ -5,16 +5,8 @@ import { useEffect } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { sendHeartbeat } from "@/lib/api/player";
 
-/** The API asks for about one a minute. */
 const EVERY = 60_000;
 
-/**
- * Tells the API a signed-in player has the site open, for the active-player
- * map: a heartbeat on arrival, then one a minute while the tab is in view.
- * A hidden tab stops beating, so a forgotten one doesn't count as active, and
- * one that comes back beats again unless it beat less than a minute ago.
- * A missed beat is not worth telling anyone about.
- */
 export function ActivityHeartbeat() {
   const { status } = useAuth();
 

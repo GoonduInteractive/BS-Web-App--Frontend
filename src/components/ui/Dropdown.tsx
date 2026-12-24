@@ -3,24 +3,6 @@
 import { Check, ChevronDown } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
-/**
- * THE SITE'S DROPDOWN, in place of the browser's own select (the human,
- * 2026-11-23: "custom made, not default ugly ones"). Each form keeps its own
- * field - the trigger takes that form's border, height and radius - and every
- * list opens the same way: a dark `pitch` panel under the field, the choices
- * in the body face, the one chosen marked with a gild check, the one the
- * keyboard is on lit in `ash`. It opens upwards when there's no room below.
- *
- * The WAI-ARIA select-only combobox: the trigger keeps focus and points at
- * the active option (`aria-activedescendant`). Arrows, Home/End, Enter or
- * Space to choose, Escape to close, and typing jumps to the first choice that
- * starts with what was typed (the state and LGA lists are long). A click
- * outside closes it. `required` is kept for the browser's own check by a
- * transparent input over the field, so an empty one stops the form and the
- * message points at it.
- *
- * The list scrolls inside itself (`data-lenis-prevent`), never the page.
- */
 export type DropdownOption = { value: string; label: string };
 
 export function Dropdown({
@@ -38,9 +20,7 @@ export function Dropdown({
   invalid = false,
   describedBy,
 }: {
-  /** The trigger's id, for a `<label htmlFor>`. */
   id?: string;
-  /** The label's id: the combobox's accessible name. */
   labelledBy: string;
   options: readonly DropdownOption[];
   value: string;
@@ -48,15 +28,10 @@ export function Dropdown({
   placeholder: string;
   required?: boolean;
   disabled?: boolean;
-  /** The field's own look: border, height, radius, padding, type. */
   triggerClassName: string;
-  /** How the placeholder reads while nothing is chosen. */
   placeholderClassName?: string;
-  /** What sits at the field's right; the chevron by default. */
   caret?: ReactNode;
-  /** Marks the field wrong (`aria-invalid`); how it looks is the caller's `triggerClassName`. */
   invalid?: boolean;
-  /** The id of the line that says what's wrong. */
   describedBy?: string;
 }) {
   const ownId = useId();
@@ -76,7 +51,6 @@ export function Dropdown({
   const show = () => {
     if (disabled || !options.length) return;
     setActive(selectedIndex >= 0 ? selectedIndex : 0);
-    // Room below the field for the list's 18rem, or open upwards.
     const box = trigger.current?.getBoundingClientRect();
     setUpwards(!!box && window.innerHeight - box.bottom < 300 && box.top > window.innerHeight - box.bottom);
     setOpen(true);
@@ -87,7 +61,6 @@ export function Dropdown({
     setOpen(false);
   };
 
-  // A click outside closes it.
   useEffect(() => {
     if (!open) return;
     const onPointerDown = (event: PointerEvent) => {
@@ -97,17 +70,11 @@ export function Dropdown({
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [open]);
 
-  // The active option stays in view as the keyboard moves.
   useLayoutEffect(() => {
     if (!open || active < 0) return;
     document.getElementById(`${ownId}-option-${active}`)?.scrollIntoView({ block: "nearest" });
   }, [open, active, ownId]);
 
-  /**
-   * Typing jumps to a choice starting with what was typed in the last 0.7s.
-   * One letter, or the same letter again, steps on to the next choice that
-   * starts with it; more letters ("la") narrow from where it is.
-   */
   const jump = (key: string) => {
     const now = Date.now();
     const text = (now - typed.current.at > 700 ? "" : typed.current.text) + key.toLowerCase();
@@ -169,7 +136,6 @@ export function Dropdown({
   };
 
   return (
-    // Open, it rises above the fields after it, whatever stacking they make of their own.
     <div ref={root} className={`relative ${open ? "z-40" : ""}`}>
       <button
         ref={trigger}
@@ -200,7 +166,6 @@ export function Dropdown({
         </span>
       </button>
 
-      {/* The browser's own "required" check, pointing at the field; focus goes on to the trigger. */}
       {required ? (
         <input
           tabIndex={-1}

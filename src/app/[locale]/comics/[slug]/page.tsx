@@ -16,13 +16,8 @@ import { comicLabel } from "@/lib/utils/comic-sales";
 import { getMessages } from "@/lib/utils/messages";
 import { pageMetadata } from "@/lib/seo";
 
-/** The catalogue is the API's: rebuilt at most hourly. */
 export const revalidate = 3600;
 
-/**
- * A reader for every chapter: the pages are the owner's to read
- * (`ComicReader`), not the page's to carry.
- */
 export async function generateStaticParams() {
   const comics = await pathsOrNone("comics/[slug]", getComics);
   return LOCALES.flatMap((locale) =>
@@ -61,7 +56,6 @@ export default async function Page({
   if (!issue) notFound();
 
   const messages = getMessages(locale);
-  // Not public yet - the Coming Soon page stands in. See `lib/hidden-sections.ts`.
   if (isHidden("comics")) return <HiddenSection section="comics" locale={locale} messages={messages} />;
 
   const related = await getRelatedComics(slug);
@@ -102,8 +96,6 @@ export default async function Page({
         </div>
       ) : null}
 
-      {/* The same section The Game page closes on, reused rather than rebuilt.
-          No scroll cue here: the frame ends on the footer. */}
       <SummonsSection messages={messages} variant="comics" />
 
       <SiteFooter messages={messages} locale={locale} />

@@ -7,12 +7,6 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { ShareMarks } from "@/components/ui/ShareMarks";
 import { getShareLink } from "@/lib/api/library";
 
-/**
- * A chapter's share marks. Signed in, they share the player's own link to
- * it, which earns them Seeds when a friend reads through it; read ahead, so a
- * tap opens the share at once. Signed out, or before the link arrives, they
- * share the page's address, as everywhere else.
- */
 export function ComicShareMarks({
   chapterId,
   ...marks

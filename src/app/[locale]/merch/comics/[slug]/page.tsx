@@ -12,11 +12,6 @@ import { LOCALES, isLocale } from "@/lib/utils/locales";
 import { getMessages } from "@/lib/utils/messages";
 import { pageMetadata } from "@/lib/seo";
 
-/**
- * One comic issue. Figma: `Merch Store- Comics Detail.png`.
- */
-
-/** The catalogue is the API's: rebuilt at most hourly, and a new chapter renders on its first visit. */
 export const revalidate = 3600;
 
 export async function generateStaticParams() {
@@ -55,7 +50,6 @@ export default async function Page({
   if (!issue) notFound();
 
   const messages = getMessages(locale);
-  // Not public yet - the Coming Soon page stands in. See `lib/hidden-sections.ts`.
   if (isHidden("merch")) return <HiddenSection section="merch" locale={locale} messages={messages} />;
 
   const related = await getRelatedComics(slug);

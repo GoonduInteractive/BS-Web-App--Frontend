@@ -25,7 +25,6 @@ export async function RegionalLeagues({ messages }: { messages: Messages }) {
       />
 
       <div className="relative mx-auto w-full px-6 pt-24 pb-24 lg:grid lg:grid-cols-2 lg:px-20 lg:pt-80 lg:pb-30">
-        {/* ---- Left: heading, pitch, CTA. 24 inside the container. ---- */}
         <div className="lg:pl-6">
           <Reveal
             as="h2"
@@ -46,7 +45,6 @@ export async function RegionalLeagues({ messages }: { messages: Messages }) {
           </Reveal>
         </div>
 
-        {/* ---- The spindle, in the gutter. ---- */}
         <Divider className="text-ember absolute top-88.5 left-1/2 hidden -translate-x-1/2 lg:block" />
 
         <Reveal delay={160} className="mt-16 lg:mt-9.25 lg:pr-3.25 lg:pl-28.75">

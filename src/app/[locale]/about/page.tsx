@@ -37,7 +37,6 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
     <main>
       <AboutHero messages={messages} />
       <StudioStory messages={messages} />
-      {/* The team cards' torn notes are in the wall's handwriting (`lib/hand-font.ts`). */}
       <div className={handFont.variable}>
         <TeamSection members={team} messages={messages} />
       </div>
