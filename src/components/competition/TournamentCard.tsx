@@ -18,15 +18,10 @@ export function TournamentCard({
 }) {
   const facts = factsFor(tournament, messages, locale);
   const cta = ctaFor(tournament.status, messages);
-  // One CTA per card, as the frame draws it, and it goes to the tournament's
-  // own page whatever it says: VIEW DETAILS is the page, and REGISTER NOW is
-  // the page too, because that is where the facts and the registration sheet
-  // both are - a card has no room to show what someone is signing up for.
   const href = `/${locale}/competition/${tournament.slug}`;
 
   return (
     <article className="group @container bg-arena-card relative flex flex-col overflow-hidden">
-      {/* ---- The plate ---- */}
       <div aria-hidden className="pointer-events-none relative h-[70.15cqw] select-none">
         <div className="absolute top-[-33.01cqw] left-[-56.8cqw] w-[178.88cqw]">
           <Image
@@ -50,7 +45,6 @@ export function TournamentCard({
         </div>
       </div>
 
-      {/* Said before anyone reaches the registration sheet (2026-12-17). The exclusives' own badge, from their cards. */}
       {tournament.requiresExclusive ? (
         <p className="bg-ink/85 text-menu-fg font-display absolute top-5 left-5 z-10 inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-[0.9375rem] leading-none font-semibold tracking-[0.06em]">
           <LockKeyhole aria-hidden className="size-3.5 shrink-0" strokeWidth={2.25} />
@@ -91,10 +85,6 @@ export function TournamentCard({
   );
 }
 
-/**
- * The fact rows a status shows, in the frame's order. The CTA, when there is
- * one, takes the fourth cell, which is why STATUS always comes third.
- */
 function factsFor(tournament: Tournament, messages: Messages, locale: Locale) {
   const t = messages.competition;
   const region = { label: t.active.labels.region, value: tournament.region };
@@ -125,12 +115,6 @@ function ctaFor(status: Tournament["status"], messages: Messages): string | null
   return null;
 }
 
-/**
- * "OCTOBER 12", as the frame writes it - month first, which is `en-US` rather
- * than Nigeria's day-first `en-NG`. Igbo has its own month names in ICU and
- * takes them. The card sets it in caps. Nothing to print is an empty cell, not
- * a placeholder.
- */
 function formatDay(iso: string | undefined, locale: Locale): string {
   if (!iso) return "";
   const date = new Date(iso);

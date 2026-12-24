@@ -15,17 +15,8 @@ import { authHref } from "@/lib/utils/auth-links";
 import type { Messages } from "@/lib/utils/messages";
 import type { HederaAsset } from "@/types/hedera";
 
-/**
- * What the player can do with an exclusive (the doc's screen 9 states: for
- * sale, claimable, owned, sold out), decided in the browser because the page
- * is static: sign in, link a wallet, buy, claim, or nothing - it's theirs, or
- * there are none left.
- */
 export function AssetActions(props: { asset: HederaAsset; messages: Messages; locale: string }) {
   const [claiming, setClaiming] = useState(false);
-  // THE SHEET OUTLIVES THE BUTTON THAT OPENED IT: a claim puts the exclusive in the wallet
-  // mid-way, which swaps CLAIM for "minting" and then "owned" - the sheet has to stay to say
-  // "it's yours".
   return (
     <>
       <Action {...props} onClaim={() => setClaiming(true)} />
@@ -55,7 +46,6 @@ function Action({
 
   const free = asset.access === "free";
   const checkout = `/${locale}/hedera/checkout?asset=${encodeURIComponent(asset.id)}`;
-  // A sale window that has closed is the checkout's to refuse: the clock isn't read while rendering a static page.
   const soldOut = asset.supply?.remaining === 0;
 
   if (!free && soldOut) return <p className="text-menu-fg/85 font-body text-body">{t.soldOut}</p>;

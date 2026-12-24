@@ -11,7 +11,6 @@ import { pageMetadata } from "@/lib/seo";
 import { LOCALES, isLocale } from "@/lib/utils/locales";
 import { getMessages } from "@/lib/utils/messages";
 
-/** Link a wallet (the doc's screens 3 to 6). `?next=` is where to go after. */
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }

@@ -1,24 +1,5 @@
 import type { CustomLayerInterface, CustomRenderMethodInput, Map as MapLibreMap } from "maplibre-gl";
 
-/**
- * The Active Player Map's live pulse: two rings ripple out from under every
- * city pin, forever, like sonar - the map's way of saying these places are
- * playing now. Drawn by its own shader inside MapLibre's GL context (a custom
- * layer), so a hundred cities cost one draw call per world copy and no DOM.
- *
- * Each city is a screen-space quad centred on its point; the fragment shader
- * draws the rings by distance from the centre. A city's `seed` offsets its
- * phase, so the map breathes rather than blinking in unison, and `size` grows
- * the ring a little with the city's player count.
- *
- * The rings belong to the city pins: they fade out over the half-level before
- * PLAYERS_FROM, where the city pins give way to one pin per player.
- *
- * IT ONLY ANIMATES WHILE SOMEONE CAN SEE IT. `setRunning(false)` (the disc off
- * screen, the tab hidden) stops asking for frames; MapLibre then sits idle.
- * Reduced motion never adds this layer at all.
- */
-
 export type PulsePoint = { lon: number; lat: number; seed: number; size: number };
 
 const VERTEX = `
@@ -61,7 +42,6 @@ void main() {
   gl_FragColor = vec4(u_color * a, a);
 }`;
 
-/** Ring radius at size 1, in CSS pixels. */
 const RADIUS = 30;
 
 function compile(gl: WebGLRenderingContext, type: number, source: string): WebGLShader {
@@ -72,7 +52,6 @@ function compile(gl: WebGLRenderingContext, type: number, source: string): WebGL
   return shader;
 }
 
-/** `#fb0b01` → [r, g, b] in 0..1. Anything unreadable falls back to the signal red. */
 function rgb(hex: string): [number, number, number] {
   const m = hex.trim().match(/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
   if (!m) return [0.984, 0.043, 0.004];
@@ -87,9 +66,7 @@ export function pulseLayer({
 }: {
   points: readonly PulsePoint[];
   color: string;
-  /** The zoom at which the rings are gone (PLAYERS_FROM). */
   fadeFrom: number;
-  /** `MercatorCoordinate.fromLngLat`, passed in so this file needs no runtime import. */
   toMercator: (lngLat: [number, number]) => { x: number; y: number };
 }): CustomLayerInterface & { setRunning: (on: boolean) => void } {
   let map: MapLibreMap | null = null;
@@ -136,7 +113,6 @@ export function pulseLayer({
       for (const name of ["u_matrix", "u_viewport", "u_radius", "u_offset", "u_time", "u_alpha", "u_color"])
         uni[name] = gl.getUniformLocation(program, name);
 
-      // Two triangles per city: [merc.x, merc.y, corner.x, corner.y, seed, size].
       const corners = [-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1];
       const data: number[] = [];
       for (const p of points) {
@@ -148,9 +124,6 @@ export function pulseLayer({
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
 
-      // MapLibre draws through vertex array objects. Pointing attributes while
-      // one of ITS arrays is bound would rewrite that array, so on WebGL2 the
-      // pulse records its own and binds it only for its own draw.
       if ("createVertexArray" in gl) {
         const gl2 = gl as WebGL2RenderingContext;
         vao = gl2.createVertexArray();
@@ -182,7 +155,6 @@ export function pulseLayer({
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-        // The world repeats sideways; draw the copy either side as well.
         for (const offset of [-1, 0, 1]) {
           gl.uniform1f(uni.u_offset, offset);
           gl.drawArrays(gl.TRIANGLES, 0, count);

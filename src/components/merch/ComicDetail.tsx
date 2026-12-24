@@ -14,16 +14,6 @@ import { comicFormats, comicLabel } from "@/lib/utils/comic-sales";
 import { roomLeft } from "@/lib/utils/stock";
 import type { ComicFormat, ComicIssue } from "@/types/merch";
 
-/**
- * One comic issue. Figma: `Merch Store- Comics Detail.png`.
- *
- * Frame at 1440 - cover 189..598 x 190..751, copy column 719..1252. Title ink
- * 215, meta 285, a rule under it, five description lines from 366, price 583,
- * and the quantity plus ADD TO CART at 640..695.
- *
- * NO COLOUR AND NO SIZE, which is the whole difference from a garment. What a
- * chapter has instead is a format - online or print - each at its own price.
- */
 export function ComicDetail({
   issue,
   related,
@@ -49,7 +39,6 @@ export function ComicDetail({
   const left = roomLeft(stock, issue.variants?.[format], lines);
   const amount = left === null ? quantity : Math.min(quantity, Math.max(left, 1));
 
-  // A refusal is about what was chosen: it goes with the choice, and doesn't follow to another comic.
   useEffect(() => clearFailed(), [clearFailed, format, quantity]);
 
   return (
@@ -68,11 +57,6 @@ export function ComicDetail({
             {copy.meta}
           </p>
 
-          {/* The frame's rule carries a serif at each end, which is the same
-              footer stroke the site already uses. */}
-          {/* Stretched rather than fitted: the artwork carries no
-              preserveAspectRatio, the same reason SiteFooter uses object-fill on
-              this stroke. */}
           <Image
             src="/assets/ornaments/Arrow-border-footer.svg"
             alt=""
@@ -88,10 +72,6 @@ export function ComicDetail({
             </p>
           ) : null}
 
-          {/* CHAPTER SALES (the team, 2026-10-01): a chapter is bought online,
-              in print, or both, each at its own price. The frame draws one price;
-              it now shows the chosen format's, with the choice above it. A chapter
-              sold in one format only shows that one, already chosen. */}
           <fieldset className="mt-12">
             <legend className="text-menu-fg/70 font-body text-body-sm leading-none">{c.chooseFormat}</legend>
             <div className="mt-3.5 flex flex-col gap-3 sm:flex-row">
@@ -133,8 +113,6 @@ export function ComicDetail({
           </p>
 
           <div className="mt-7.5 flex flex-wrap items-stretch gap-6.25">
-            {/* One copy of an online chapter is all anyone needs - it unlocks in
-                the reader - so only print has a quantity. */}
             {format === "physical" ? (
               <div className="border-menu-fg/30 flex h-13.75 w-40 items-center justify-between border px-5">
                 <Step
@@ -155,9 +133,6 @@ export function ComicDetail({
               </div>
             ) : null}
 
-            {/* A comic has no colourway or size; its line carries the format in
-                `colourId` (see `lineFormat`), so the online and printed copies of
-                a chapter are separate lines. */}
             <button
               type="button"
               onClick={() =>
@@ -170,11 +145,9 @@ export function ComicDetail({
               {stock === 0 ? t.detail.soldOut : left === 0 ? t.detail.allInCart : t.detail.addToCart}
             </button>
           </div>
-          {/* Says why + has stopped. */}
           {left !== null && left > 0 && amount >= left ? (
             <p className="text-menu-fg/70 font-body text-body-sm mt-3 leading-snug">{t.detail.onlyLeft.replace("{count}", String(left))}</p>
           ) : null}
-          {/* An add the API refused. Always here, so a screen reader hears it; empty, it takes no room. */}
           <p role="alert" className={`text-signal font-body text-body-sm leading-snug ${failed ? "mt-4" : ""}`}>
             {failed ? messages.auth.errors[failed] : null}
           </p>

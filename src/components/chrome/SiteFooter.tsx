@@ -43,7 +43,6 @@ export function SiteFooter({ messages, locale }: { messages: Messages; locale: s
                 ["terms", `/${locale}/terms`],
                 ["privacy", `/${locale}/privacy`],
                 ["about", `/${locale}/about`],
-                // No contact page: support is an inbox (`new-updates`, 2026-09-26).
                 ["contact", `mailto:${messages.support.email}`],
               ] as const
             ).map(([key, href]) => (
@@ -81,7 +80,6 @@ export function SiteFooter({ messages, locale }: { messages: Messages; locale: s
 
           <div className="mt-[4.5625rem] md:mt-0 md:pt-3 md:text-right">
             <p className="text-menu-fg/70 font-body text-body-sm">{t.createdBy}</p>
-            {/* The studio's own site, in a new tab so the visitor keeps their place here. */}
             <a
               href="https://goondu.games"
               target="_blank"

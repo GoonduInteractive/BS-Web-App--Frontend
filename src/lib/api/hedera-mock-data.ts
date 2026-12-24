@@ -1,21 +1,7 @@
 import type { FiatPrice, HederaAsset, HederaBundle, HederaFamily, HederaPrize, HederaSeason, OwnedAsset, TournamentPrizeType } from "@/types/hedera";
 
-/**
- * THE MOCK'S FIXED DATA - NOT REAL, and only ever read while the Hedera
- * section runs on mocks (`lib/hedera/mode.ts`). Safe on the server: no
- * browser storage here, so the store's public pages are still built static.
- *
- * The exclusives are drawn from the cast the site already shows, with the
- * character art already in `public/assets/characters`; their names, prices
- * and editions are invented to exercise every state the doc asks for (on
- * sale, limited, limited time, sold out, free on wallet link). Leslie's asset
- * management doc replaces them.
- */
-
-/** One collection per asset family (the doc), on testnet. */
 export const MOCK_COLLECTIONS = { skin: "0.0.5104201", weapon: "0.0.5104202", character: "0.0.5104203", trophy: "0.0.5104204" } as const;
 
-/** The families, as the admin's collections name them. Trophies are earned in the game, never sold. */
 export const MOCK_FAMILIES: readonly HederaFamily[] = [
   { id: "skin", name: "Skins", purchasable: true },
   { id: "weapon", name: "Weapons", purchasable: true },
@@ -23,20 +9,16 @@ export const MOCK_FAMILIES: readonly HederaFamily[] = [
   { id: "trophy", name: "Trophies", purchasable: false },
 ];
 
-/** The account mints and prizes come from. */
 export const MOCK_TREASURY = "0.0.5104100";
 
-/** A fixed rate for the estimates. Live, NOWPayments works out the HBAR on its page. */
 export const MOCK_RATE = { NGN: 260, USD: 0.18 } as const;
 
-/** A store price in HBAR, to two places. */
 export function quoteHbar(price: FiatPrice): number {
   return Math.round((price.amount / MOCK_RATE[price.currency]) * 100) / 100;
 }
 
 const GAME = "Beyond Service: Trial of the Gods";
 
-/** The season tags, newest first, as the admin's list keeps them. */
 export const MOCK_SEASONS = {
   christmas: { id: "christmas-2026", name: "Christmas 2026" },
   newYam: { id: "new-yam-2026", name: "New Yam Festival 2026" },
@@ -45,11 +27,6 @@ export const MOCK_SEASONS = {
 
 export const MOCK_SEASON_ORDER: readonly HederaSeason[] = [MOCK_SEASONS.christmas, MOCK_SEASONS.newYam, MOCK_SEASONS.seasonOne];
 
-/**
- * In every linked mock wallet: an exclusive bought during New Yam that the
- * store no longer lists, the way an item from a season that has ended drops
- * off the live store. My Hedera Assets draws it from the wallet's own record.
- */
 export const MOCK_PAST_HOLDING: OwnedAsset = {
   assetId: "bs-skin-kaira-yam-queen",
   tokenId: MOCK_COLLECTIONS.skin,
@@ -199,7 +176,6 @@ export const MOCK_CATALOGUE: readonly HederaAsset[] = [
   },
 ];
 
-/** Awarded to the mock player by the game, waiting to be claimed. One came with the reason, one without. */
 export const MOCK_TROPHIES: readonly HederaAsset[] = [
   {
     id: "bs-trophy-lagos-champion",
@@ -239,11 +215,6 @@ export const MOCK_TROPHIES: readonly HederaAsset[] = [
   },
 ];
 
-/**
- * Bundles, made up like the rest: one with no cover of its own (the items'
- * pictures stand in), one with a cover, and one holding a sold-out item, so
- * it can't be bought.
- */
 export const MOCK_BUNDLES: readonly HederaBundle[] = [
   {
     id: "bundle-christmas-2026",
@@ -280,10 +251,6 @@ export const MOCK_BUNDLES: readonly HederaBundle[] = [
   },
 ];
 
-/**
- * Prizes the mock player has won: one waiting for their identity check, one
- * the team sent back, one below the threshold waiting for approval, one paid.
- */
 export const MOCK_PRIZES: readonly HederaPrize[] = [
   {
     id: "prz-eastern-cup-2",
@@ -348,19 +315,10 @@ export const MOCK_PRIZES: readonly HederaPrize[] = [
   },
 ];
 
-/**
- * Percent off a merch order paid in HBAR rather than by card or bank. The
- * admin sets it on Treasury (2.5% to start: ₦20,000 by card, ₦19,500 in HBAR).
- */
 export const MOCK_HBAR_DISCOUNT_PCT = 2.5;
 
-/** HBAR per place on a tournament that pays in HBAR. */
 export const MOCK_HBAR_PRIZES = [5000, 2500, 1000] as const;
 
-/**
- * How a tournament pays. The API doesn't say yet, so the mock decides from the
- * slug - the same answer every build - and some live tournaments show HBAR.
- */
 export function mockPrizeType(slug: string): TournamentPrizeType {
   let hash = 0;
   for (const c of slug) hash = (hash * 31 + c.charCodeAt(0)) >>> 0;

@@ -5,14 +5,6 @@ import { partnerFrontmatter, type PartnerFrontmatter } from "@/lib/schemas/partn
 import type { Locale } from "@/lib/utils/locales";
 import type { Partner } from "@/types/partner";
 
-/**
- * The About page's partner logos, from the CMS.
- *
- * `src/content/partners/<locale>/<slug>.md`, read through `lib/content.ts`
- * like the team, checked against `lib/schemas/partner.ts`. Logos switched off
- * in the editor are left out here. Order is the editor's `order`, then the name.
- */
-
 const COLLECTION = "partners";
 
 function toPartner(locale: Locale, { slug, data }: Entry<PartnerFrontmatter>): Partner {

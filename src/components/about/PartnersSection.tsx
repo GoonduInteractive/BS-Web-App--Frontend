@@ -4,18 +4,6 @@ import { Reveal } from "@/components/motion/Reveal";
 import type { Messages } from "@/lib/utils/messages";
 import type { Partner } from "@/types/partner";
 
-/**
- * PARTNERS, the logo row under the team on the About page.
- * Figma: `context/design/new-updates/ABOUT GOONDU GAMES.png`.
- *
- * Its own band and its own CMS collection since 2026-09-28 (`lib/api/partners.ts`)
- * - partners were a third tab of THE TEAM before. Every logo is drawn at one
- * height and its own width, so wordmarks and square marks sit on one line, and
- * the row wraps and stays centred for any number of them.
- *
- * NOTHING PUBLISHED, NOTHING DRAWN: unlike the team there is no Coming Soon
- * here - an empty PARTNERS heading over the footer says nothing useful.
- */
 export function PartnersSection({ partners, messages }: { partners: readonly Partner[]; messages: Messages }) {
   if (partners.length === 0) return null;
   const t = messages.about.partners;

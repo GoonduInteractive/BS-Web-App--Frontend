@@ -70,7 +70,6 @@ export function StudioStory({ messages }: { messages: Messages }) {
   );
 }
 
-/*Chip */
 const storyScene: SceneBuilder = (gsap, q, section) => {
   const head = q("[data-story-head]");
   const photo = q("[data-story-photo]");
@@ -101,7 +100,6 @@ const storyScene: SceneBuilder = (gsap, q, section) => {
         .from(copy, { y: 22, opacity: 0, duration: 0.7, stagger: 0.09 }, 0.32)
         .from(cta, { y: 18, opacity: 0, duration: 0.6 }, 0.6);
 
-      // The rise. Tied to scroll, not to time.
       gsap.fromTo(
         photo,
         { y: 38 },

@@ -8,11 +8,6 @@ import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 import type { HederaAsset, HederaBundle } from "@/types/hedera";
 
-/**
- * One bundle on the shelf, in `AssetCard`'s anatomy: its stack of cards (one
- * item on top, two behind), the name, how many items, the price, and what the
- * items come to one by one. The card is a link to the bundle, where the rest are.
- */
 export function BundleCard({
   bundle,
   assets,
@@ -22,11 +17,9 @@ export function BundleCard({
   priority = false,
 }: {
   bundle: HederaBundle;
-  /** The shelf's exclusives, to find the bundle's own. */
   assets: readonly HederaAsset[];
   messages: Messages;
   locale: Locale;
-  /** A word on the art: SOLD OUT, OWNED. */
   badge?: string | null;
   priority?: boolean;
 }) {

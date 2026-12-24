@@ -15,14 +15,6 @@ import { useAuthSubmit } from "@/hooks/useAuthSubmit";
 import { resetPassword } from "@/lib/api/auth";
 import type { Messages } from "@/lib/utils/messages";
 
-/**
- * Reset Password (`auth-flow/Reset password.png`), reached from Forgot
- * Password with `?email=`. Since 2026-10-28 the email carries a 6-digit code
- * rather than a link, so the code is entered here above the new password; the
- * frame predates it. FLAGGED. Without `?email` it asks for the address too.
- * Success goes to Sign In with `?reset=1`. A wrong or spent code says so, with
- * the way to a new one.
- */
 export function ResetPasswordForm({ messages, locale }: { messages: Messages; locale: string }) {
   const t = messages.auth;
   const params = useSearchParams();

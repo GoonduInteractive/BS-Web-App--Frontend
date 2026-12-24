@@ -16,13 +16,8 @@ export function TagPills({
   className = "",
   outline = "menu",
 }: {
-  /** Named already: the categories are the CMS's (`lib/api/categories.ts`). */
   tags: readonly ArticleTag[];
   className?: string;
-  /**
-   * The ring. The index frame draws it in the page's white at 40%; the two
-   * article frames (2026-09-15) draw it in --color-linen, exactly.
-   */
   outline?: "menu" | "linen";
 }) {
   return (

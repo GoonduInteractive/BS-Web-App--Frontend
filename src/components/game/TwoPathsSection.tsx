@@ -17,14 +17,6 @@ export function TwoPathsSection({ messages }: { messages: Messages }) {
 
   return (
     <section ref={root} className="relative overflow-x-clip">
-      {/* `overflow-x-clip`, NOT `overflow-hidden`. Master Your Chi lays its fighter and
-        weapons at up to 140% of the section and pulls them left of it, which is
-        the designed composition on a phone - but unclipped it let the whole page
-        scroll sideways, 99px at 380. `overflow-hidden` would have fixed that and
-        broken something else: hidden on one axis forces the other to become a
-        scroll container, and this art is meant to bleed vertically. `clip` is the
-        one value that stops the horizontal bleed and leaves the vertical alone. */}
-
       <Image
         src="/assets/ornaments/nsibidi-glyphs-2.svg"
         alt=""
@@ -57,12 +49,6 @@ export function TwoPathsSection({ messages }: { messages: Messages }) {
             </p>
           </Reveal>
 
-          {/* THE THREE-COLUMN SPLIT STARTS AT `lg`, AND ITS GUTTER IS A
-              PROPORTION. Two 328 and 348 columns either side of a 15px rule with
-              the frame own 115 gutters is 921 of content; `md` offered 660 at 768,
-              so the right-hand column ran 250px past the viewport and took the
-              page with it. 9.4% is 115 over the frame 1224 content box - 115 at
-              1440, 86 at 1024, which is what makes it fit. */}
           <div className="mt-35.75 lg:mt-43.75 lg:grid lg:translate-x-1.25 lg:grid-cols-[1fr_auto_1fr] lg:items-start lg:gap-x-[9.4%]">
             <Reveal className="text-center lg:w-82 lg:justify-self-end lg:text-left">
               <h3 className="font-display text-menu-fg text-[2.24375rem] leading-none font-semibold tracking-[-0.021em] uppercase lg:text-[2.9296875rem] lg:tracking-[-0.062em]">
@@ -84,7 +70,6 @@ export function TwoPathsSection({ messages }: { messages: Messages }) {
               />
             </div>
 
-            {/* The frame drops this column 99px below the other one. */}
             <Reveal
               delay={160}
               className="mt-17.5 text-center lg:mt-0 lg:w-87 lg:justify-self-start lg:pt-24.75 lg:text-left"
@@ -99,7 +84,6 @@ export function TwoPathsSection({ messages }: { messages: Messages }) {
           </div>
         </div>
 
-        {/* ---- Master Your Chi ---- */}
         <div className="mt-32 flex flex-col-reverse gap-y-23.5 md:mt-26.25 md:flex-col md:gap-y-4">
           <div className="mx-auto max-w-344 px-6 md:px-13.5">
             <Reveal className="flex flex-col items-center text-center">
@@ -122,17 +106,6 @@ export function TwoPathsSection({ messages }: { messages: Messages }) {
               delay={80}
               className="absolute top-[-93.8%] left-[6.2%] w-[119.9%] md:top-[-53.7%] md:left-[2.65%] md:w-[32.7%]"
             >
-              {/* THE WEAPONS TURN ON A LARGE SCREEN. Two files per weapon, per the
-                  human: the delivered still below `lg`, the delivered GIF from it.
-                  Each is its own element and both are lazy, so the one that is
-                  `display: none` is never fetched - a hidden lazy image never
-                  intersects. The GIFs are animated, which Next's optimiser
-                  passes through untouched; `unoptimized` says so out loud. A GIF
-                  cannot be paused, so under reduced motion the still stays even
-                  on a large screen - the one way to honour the preference.
-                  `Sword.gif` frames its blade where `weapon-machete.png` does
-                  (alpha 0.29..0.65 x 0.56..0.84 of the box in both), so it takes
-                  the same box. */}
               <div data-chi-machete>
                 <Image
                   src="/assets/game/weapon-machete.png"
@@ -173,11 +146,6 @@ export function TwoPathsSection({ messages }: { messages: Messages }) {
               delay={120}
               className="absolute top-[-26.1%] left-[-26.1%] z-20 w-[97.8%] md:top-[-60.4%] md:left-[60.2%] md:w-[39.6%]"
             >
-              {/* `Spear.gif` is a wider canvas than `weapon-spear.png` (616:844
-                  against 1156:1688) with the spear drawn 7% smaller in it, so it
-                  is set 107% wide in the same box - that puts its spear on the
-                  still's spear to within half a percent, and leaves the box (and
-                  the drift's 54% / 70.4% pivot) exactly where the still had it. */}
               <div data-chi-spear>
                 <Image
                   src="/assets/game/weapon-spear.png"
@@ -205,10 +173,8 @@ export function TwoPathsSection({ messages }: { messages: Messages }) {
 }
 
 
-/** Extra travel against the page, in px, at the section's scroll extremes. */
 const DRIFT = { fighter: 19, machete: 49, spear: 68 } as const;
 
-/** Counter-rotation, in degrees, split either side of the frame's angle. */
 const TURN = { machete: 2.5, spear: -2.5 } as const;
 
 const chiScene: SceneBuilder = (gsap, q, section) => {

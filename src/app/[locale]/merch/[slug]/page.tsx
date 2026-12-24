@@ -14,18 +14,8 @@ import { LOCALES, isLocale } from "@/lib/utils/locales";
 import { getMessages } from "@/lib/utils/messages";
 import { localePath, pageMetadata, SITE_URL, STUDIO_NAME } from "@/lib/seo";
 
-/**
- * The catalogue is the API's (`lib/api/merch.ts`): rebuilt in the
- * background at most hourly, so what an admin publishes shows without a
- * redeploy. A failed refresh keeps the last good page.
- */
 export const revalidate = 3600;
 
-/**
- * One product. Figma: `context/design/10-merch/Merch Store- Merch Details.png`.
- *
- * Fully static: every locale x slug is enumerated at build time.
- */
 export async function generateStaticParams() {
   const products = await pathsOrNone("merch/[slug]", getProducts);
   return LOCALES.flatMap((locale) => products.map((p) => ({ locale, slug: p.slug })));
@@ -64,18 +54,13 @@ export default async function Page({
 
   const messages = getMessages(locale);
 
-  // The adapter throws a typed MerchNotFoundError for an unknown slug; a bad URL
-  // is a 404 rather than a crash.
   const product = await getProduct(slug).catch(nullIfMissing);
   if (!product) notFound();
-  // Not public yet - the Coming Soon page stands in. See `lib/hidden-sections.ts`.
   if (isHidden("merch")) return <HiddenSection section="merch" locale={locale} messages={messages} />;
 
   const related = await getRelated(slug);
   const copy = product.copy;
 
-  // The product for search engines. Naira, as the page prices it; no
-  // availability is claimed, because nothing here can be bought yet.
   const structured = {
     "@context": "https://schema.org",
     "@type": "Product",

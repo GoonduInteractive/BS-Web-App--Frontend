@@ -8,21 +8,6 @@ import { Chip } from "@/components/ui/Chip";
 import type { HederaArtKey } from "@/lib/hedera/art";
 import type { Messages } from "@/lib/utils/messages";
 
-/**
- * Every Hedera page but the explainer: the profile's ground and container
- * (`profile/page.tsx`), the gate chip over a display title, the section's own
- * pages under it. No frame draws it.
- *
- * `art` puts the screen's picture to the right of the title, from `lg` up
- * (`HederaArt`; stand-ins until Sophia's art arrives). The title block then
- * keeps at least the art's height, so the art never runs into the content.
- *
- * ONE PICTURE PER SCREEN. From `xl` an `ArtPanel` carries the picture in the
- * panel's empty right side, and the title's steps aside: always with
- * `panelArt` (the page's panel always has it: no picture flashing up top
- * while the panel loads), or whenever an `ArtPanel` is on the page (a step of
- * the wallet link, after the player picks a door), through `data-panel-art`.
- */
 export function HederaFrame({
   messages,
   locale,
@@ -37,11 +22,8 @@ export function HederaFrame({
   locale: string;
   title: string;
   intro?: string;
-  /** The section's links; off on the steps of a flow (linking, paying). */
   nav?: boolean;
-  /** The picture beside the title; none on a page that has its own (an exclusive's). */
   art?: HederaArtKey;
-  /** The page's content is an `ArtPanel`, which takes the picture from `xl`. */
   panelArt?: boolean;
   children: ReactNode;
 }) {

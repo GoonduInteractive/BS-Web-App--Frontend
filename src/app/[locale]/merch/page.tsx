@@ -20,21 +20,6 @@ import { comicLabel } from "@/lib/utils/comic-sales";
 import { getMessages } from "@/lib/utils/messages";
 import { pageMetadata } from "@/lib/seo";
 
-/**
- * The merch store index. Figma:
- * `context/design/10-merch/Merch Store- Not logged in.png`, 1440 x 3319.
- *
- * A plain page like About - not a gate, so no rail and no curtain. Data comes
- * from `src/lib/api/merch.ts`.
- *
- * THE CONTAINER IS 80px, not the 108 of The Game or the 90 of About. Measured:
- * the featured tile starts at x 80 and the grid's right edge lands on 1360.
- */
-/**
- * The catalogue is the API's (`lib/api/merch.ts`): rebuilt in the
- * background at most hourly, so what an admin publishes shows without a
- * redeploy. A failed refresh keeps the last good page.
- */
 export const revalidate = 3600;
 
 export function generateStaticParams() {
@@ -57,15 +42,12 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   if (!isLocale(locale)) notFound();
 
   const messages = getMessages(locale);
-  // Not public yet - the Coming Soon page stands in. See `lib/hidden-sections.ts`.
   if (isHidden("merch")) return <HiddenSection section="merch" locale={locale} messages={messages} />;
 
   const [featured, listing, comics] = await orOnRequest("merch", () =>
     Promise.all([getFeaturedProduct(), getListing(), getComics()]),
   );
 
-  // Nothing on sale - or the API closed to anyone not signed in -
-  // the store says COMING SOON, as the Hall of Ascension does. No frame draws it.
   const empty = !featured && !listing.length && !comics.length;
 
   return (
@@ -82,9 +64,6 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           product={featured}
           messages={messages}
           locale={locale}
-          // In the Hedera build, a plain shop (the team, 2026-11-23): no login offer or Seeds beside
-          // it; the Seeds are at checkout. HEDERA BUILD ONLY (the human, 2026-11-26): off, the store
-          // is as it was - signed out the login offer, signed in their points (`StoreAside`).
           aside={HEDERA_ON ? undefined : <StoreAside messages={messages} locale={locale} />}
         />
         ) : null}
@@ -120,7 +99,6 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
               {messages.merch.sections.comics}
             </h2>
 
-            {/* Each chapter once. */}
             <ul className="mt-9 grid grid-cols-1 gap-x-7 gap-y-12 sm:grid-cols-2 lg:mt-5.25 lg:grid-cols-4">
               {comics.map((issue, i) => {
                 const copy = issue.copy;

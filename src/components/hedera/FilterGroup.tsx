@@ -1,7 +1,3 @@
-/**
- * A row of filter chips with an ALL first: the store's season, type and rarity
- * rows, and My Hedera Assets' season row. Pressed chips are `aria-pressed`.
- */
 export function FilterGroup<V extends string>({
   label,
   all,

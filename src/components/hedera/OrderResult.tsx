@@ -18,15 +18,6 @@ import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 import type { HederaOrder, OrderRefund } from "@/types/hedera";
 
-/**
- * The order result (the doc's screen 12), and where NOWPayments sends the
- * player back to. Its word reaches the backend a little after the player
- * does, so an unpaid order is watched: it may be paid and not confirmed yet,
- * or never paid, and the page can't tell which, so it says both and offers the
- * payment again. Then the receipt: each NFT with its serial and HashScan link
- * as it mints, or, paid but never minted, that the team has it in hand. A
- * refunded order is over: what was sent back, when, why, and the transfer.
- */
 export function OrderResult({ messages, locale }: { messages: Messages; locale: Locale }) {
   const t = messages.hedera.order;
   const id = useSearchParams().get("id");
@@ -41,7 +32,6 @@ export function OrderResult({ messages, locale }: { messages: Messages; locale: 
   const receipt = { order: o, messages, locale };
   const name = nameOf(o, messages);
 
-  // Failed with a payment that went through is a mint that failed, dated or not: never offered to be paid again.
   const paid = !!o.paidAt || (o.payment !== null && !o.payment.failed);
   if (o.status === "awaiting" || (o.status === "failed" && !paid)) return <Unpaid {...receipt} />;
   if (o.status === "failed") {
@@ -68,11 +58,6 @@ export function OrderResult({ messages, locale }: { messages: Messages; locale: 
 const nameOf = (o: HederaOrder, messages: Messages) =>
   o.item.kind === "order" ? messages.hedera.checkout.order.replace("{id}", o.item.name) : o.item.name;
 
-/**
- * Not paid, or not confirmed yet. As at the checkout, the wallet allows the
- * collection before the payment is offered. A merch order is paid from its own
- * checkout, so only the mock ever shows one here.
- */
 function Unpaid({ order: o, messages, locale }: { order: HederaOrder; messages: Messages; locale: Locale }) {
   const t = messages.hedera.order;
   const { pay, leaving, problem } = usePayHbarOrder(locale);
@@ -154,7 +139,6 @@ function Receipt({
     ...(p && sent !== null ? [{ label: t.paid, value: formatCrypto(sent, p.currency, messages) }] : []),
     { label: t.date, value: formatMoment(o.paidAt ?? o.createdAt) },
   ];
-  // Every NFT the order is for, named, whether or not its mint has been reported yet.
   const nfts = o.item.kind === "asset" ? [{ assetId: o.item.assetId, name: o.item.name }] : o.item.kind === "bundle" ? o.item.items : [];
 
   return (
@@ -213,7 +197,6 @@ function Receipt({
   );
 }
 
-/** HashScan only knows Hedera transactions: a refund sent in another currency shows its ID, unlinked. */
 const HEDERA_TX = /^0\.0\.\d+[@-]\d+[.-]\d+$/;
 
 function Refund({ refund: r, messages }: { refund: OrderRefund; messages: Messages }) {

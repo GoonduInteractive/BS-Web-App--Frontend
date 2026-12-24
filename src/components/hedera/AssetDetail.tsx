@@ -9,12 +9,6 @@ import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 import type { HederaAsset } from "@/types/hedera";
 
-/**
- * One exclusive (the doc's screen 9): its art, family and rarity, which games
- * use it, its collection on HashScan, and what the visitor can do with it.
- * Drawn by the page when the mock builds it ahead, and by `LiveAsset` once the
- * live store has answered in the browser.
- */
 export function AssetDetail({ asset, messages, locale }: { asset: HederaAsset; messages: Messages; locale: Locale }) {
   const t = messages.hedera;
   const soldOut = asset.supply?.remaining === 0;

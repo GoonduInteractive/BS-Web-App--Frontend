@@ -13,10 +13,6 @@ const ITEMS = [
   ["activity", "/hedera/activity"],
 ] as const;
 
-/**
- * The Hedera section's own pages. Drawn like `PanelTab` - the 6px marker and
- * the bracketed underline - but as links, since each is its own page.
- */
 export function HederaNav({ messages, locale, className }: { messages: Messages; locale: string; className?: string }) {
   const t = messages.hedera.nav;
   const pathname = usePathname();

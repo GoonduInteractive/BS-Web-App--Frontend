@@ -11,7 +11,6 @@ import { pageMetadata } from "@/lib/seo";
 import { LOCALES, isLocale } from "@/lib/utils/locales";
 import { getMessages } from "@/lib/utils/messages";
 
-/** An HBAR prize (the doc's screen 13): `?id=`. */
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }

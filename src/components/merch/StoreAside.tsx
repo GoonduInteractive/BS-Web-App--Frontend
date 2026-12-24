@@ -11,16 +11,6 @@ import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 import type { RewardTier } from "@/types/seeds";
 
-/**
- * The store's right column, by who is looking: the login offer when signed
- * out, their Seeds when signed in. Decided in the browser, where the session
- * is - the page is built once for everyone (`revalidate`). Nothing shows while
- * the session is read, so a signed-in player never sees the offer flash.
- *
- * The Seeds are the Calabash, what a player can spend, against the API's
- * rewards; REDEEM opens `RedeemDialog`. Rewards or codes that fail to load
- * leave their part out rather than the balance.
- */
 export function StoreAside({
   messages,
   locale,
@@ -32,7 +22,6 @@ export function StoreAside({
   const seeds = useMySeeds();
   const tiers = useRewardTiers();
   const codes = useMyRewardCodes();
-  // Each opening is one attempt: `key` starts the dialog afresh.
   const [redeeming, setRedeeming] = useState<{ tier: RewardTier; attempt: number } | null>(null);
 
   if (status === "loading") return null;

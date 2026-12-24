@@ -16,20 +16,12 @@ export function StorySection({ messages }: { messages: Messages }) {
 
   return (
     <section ref={root} className="bg-oxblood relative overflow-x-clip">
-      {/* `overflow-x-clip` IS THE ONLY VALUE THAT WORKS HERE, and the reason is in
-        the note above: this section owns BOTH its edges and the top tear hangs
-        ABOVE the box, so the box must not clip vertically. Soma is laid at
-        137.4vw on a phone and overflowed the viewport, letting the page scroll
-        sideways. `overflow-hidden` on one axis forces the other to become a scroll
-        container, which would have cut the tear off; `clip` does not. */}
-      {/* Top edge, hung above the box so its teeth bite into the hero plate. */}
       <TornDivider
         edge="top"
         seed={3120}
         className="text-oxblood absolute inset-x-0 -top-6 z-20"
       />
 
-      {/* Mirrored glyph columns. */}
       <Image
         src="/assets/ornaments/nsibidi-glyphs-1.svg"
         alt=""
@@ -48,9 +40,6 @@ export function StorySection({ messages }: { messages: Messages }) {
         data-story-glyphs
         className="absolute top-44.25 right-24.75 hidden w-19.25 select-none lg:block"
       />
-
-      {/*
-        Soma. Absolute at both widths, because at both widths he is a backdrop. */}
 
       <div className="pointer-events-none absolute -bottom-10 left-1/2 w-[137.4vw] -translate-x-1/2 md:-bottom-10.25 md:w-173">
         <div data-story-figure>
@@ -87,8 +76,6 @@ export function StorySection({ messages }: { messages: Messages }) {
             </p>
           </div>
 
-          {/* Soma's lane. Empty on purpose - he is absolute, and this is the
-              column the frame reserves for him. */}
           <div aria-hidden className="hidden md:block" />
 
           <div data-story-aside className="mt-6.25 md:mt-59.75">
@@ -98,14 +85,12 @@ export function StorySection({ messages }: { messages: Messages }) {
               data-story-cta
               className="absolute inset-x-0 bottom-16.75 flex justify-center pr-8 md:static md:mt-15.25 md:justify-start md:pr-0"
             >
-              {/* JOIN THE TRIAL, for now DOWNLOAD GAME (2026-09-19). */}
               <DownloadGameButton label={messages.site.downloadCta} className="text-body px-4.5 leading-none tracking-[0.04em]" />
             </div>
           </div>
         </div>
       </div>
 
-      {/* Bottom edge, in the next field's colour, laid over Soma's waist. */}
       <TornDivider
         edge="top"
         seed={7714}
@@ -132,22 +117,16 @@ const storyScene: SceneBuilder = (gsap, q, section) => {
     (context) => {
       const { motion } = context.conditions as { motion: boolean };
 
-      // Reduced motion gets the composed result and nothing else. Not a slower
-      // version - no movement at all, per overview section 10.
       if (!motion) {
         gsap.set([figure, figureInner, head, copy, aside, cta, glyphs], { clearProps: "all" });
         return;
       }
 
-      // ---- Entrance. Once, on the way down. ----
       const tl = gsap.timeline({
         defaults: { ease: "power3.out" },
         scrollTrigger: { trigger: section, start: "top 72%", once: true },
       });
 
-      // Soma leads, and he arrives from BELOW the tear - the same direction the
-      // scrub then keeps pushing him. Everything else settles onto a figure that
-      // is already coming up.
       tl.from(figureInner, { yPercent: 9, opacity: 0, duration: 1.2 })
         .from(head, { y: 26, opacity: 0, duration: 0.8 }, 0.1)
         .from(glyphs, { opacity: 0, duration: 1.1 }, 0.2)
@@ -155,7 +134,6 @@ const storyScene: SceneBuilder = (gsap, q, section) => {
         .from(aside, { y: 22, opacity: 0, duration: 0.75 }, 0.52)
         .from(cta, { y: 18, opacity: 0, duration: 0.6 }, 0.66);
 
-      // ---- The rise. Tied to scroll, not to time. ----
       gsap.fromTo(
         figure,
         { y: 65 },

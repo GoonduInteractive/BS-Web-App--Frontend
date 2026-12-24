@@ -5,22 +5,6 @@ import { useId, useState } from "react";
 
 import { cn } from "@/lib/utils/cn";
 
-/**
- * The explainer's GOOD TO KNOW as questions that open (Sophia, 2026-11-23:
- * "converted to an FAQ accordion for better readability").
- *
- * Laid out as the right-hand column beside the section's heading (the page
- * puts the two side by side), so it runs the width of the page rather than
- * leaving a column empty (the human, 2026-11-23). Each question is a numbered
- * row between hairlines - 01 in gild, the question in the display face - and
- * opens under itself, the answer set in line with the question. A plus turns
- * into a cross when open. One open at a time; the first starts open, so the
- * section never reads as a closed list.
- *
- * No frame draws it: the site's display and body faces, its gild and its
- * grid-rows opening (the tournament accordion's). A `button` with
- * `aria-expanded` over the region it controls, inside a heading.
- */
 export function HederaFaq({ items }: { items: readonly { id: string; question: string; answer: string }[] }) {
   const [open, setOpen] = useState<string | null>(items[0]?.id ?? null);
   const base = useId();
@@ -70,8 +54,8 @@ export function HederaFaq({ items }: { items: readonly { id: string; question: s
               className={cn("ease-gate grid transition-[grid-template-rows] duration-400", on ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}
             >
               <div className="min-h-0 overflow-hidden">
-                {/* Not cn(): tailwind-merge reads text-body as a colour and would drop text-menu-fg/85. */}
                 <p
+                  // not cn(): tailwind-merge treats text-body as a color and drops text-menu-fg/85
                   className={`text-menu-fg/85 font-body text-body ease-gate max-w-[40rem] pr-14 pb-7 pl-14 transition-[opacity,translate] duration-400 md:pl-19 ${
                     on ? "translate-y-0 opacity-100 delay-75" : "-translate-y-2 opacity-0"
                   }`}

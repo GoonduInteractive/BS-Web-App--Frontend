@@ -8,11 +8,6 @@ import { useHbarOrders, useHederaActivity } from "@/hooks/useHedera";
 import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 
-/**
- * Hedera activity (the doc's screen 14): the game store orders, each opening
- * its receipt, then every purchase, claim, prize and refund on Hedera itself.
- * States: empty, list.
- */
 export function HederaActivityView({ messages, locale }: { messages: Messages; locale: Locale }) {
   const t = messages.hedera.activity;
   const activity = useHederaActivity();

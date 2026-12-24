@@ -10,13 +10,6 @@ import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 import type { HederaAsset, HederaBundle } from "@/types/hedera";
 
-/**
- * One bundle, in `AssetDetail`'s anatomy: its stack of cards beside its name,
- * description, price (with what it saves on the items one by one) and what the
- * player can do; then every item in it, across the page as shelf cards (the
- * team's sketch, 2026-12-08). Drawn by the page when the mock builds it ahead,
- * and by `LiveBundle` once the live store has answered in the browser.
- */
 export function BundleDetail({
   bundle,
   assets,
@@ -24,7 +17,6 @@ export function BundleDetail({
   locale,
 }: {
   bundle: HederaBundle;
-  /** The shelf's exclusives, to find the bundle's own. */
   assets: readonly HederaAsset[];
   messages: Messages;
   locale: Locale;

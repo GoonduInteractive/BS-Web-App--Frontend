@@ -18,11 +18,6 @@ import { WALLETS_READY, WalletError, walletFor, type Pairing } from "@/lib/walle
 import { said } from "@/lib/wallet/encoding";
 import type { PendingLink } from "@/types/hedera";
 
-/**
- * What actually stopped a step, in the wallet's or the API's own words
- * (2026-12-11): shown small under the message, so a player or the team can
- * say what broke instead of "something went wrong".
- */
 function detailOf(e: unknown): string | null {
   const inner = e instanceof WalletError ? e.cause : e;
   if (inner === undefined || inner === null) return null;
@@ -30,59 +25,26 @@ function detailOf(e: unknown): string | null {
   return text ? text.slice(0, 240) : null;
 }
 
-/** Magic is reached two ways: making a first wallet (door 1), or connecting one the player already has (door 2). */
 type MagicIntent = "create" | "connect";
 
 type Step =
   | { at: "choose" }
   | { at: "provider" }
-  /** `pairing`: the code once WalletConnect has one; `extension`: pairing through the browser extension instead. */
   | { at: "hashpack"; phase: "pairing" | "rejected" | "timeout" | "unreachable" | "error"; pairing: Pairing | null; extension: boolean }
   | { at: "magic"; intent: MagicIntent; phase: "choose" | "working" | "failed" | "error" }
   | { at: "confirm"; account: PendingLink; phase: "ready" | "signing" | "checking" | "rejected" | "mismatch" | "failed" }
   | { at: "done" };
 
-/**
- * Linking a wallet (the doc's screens 3 to 6, flow B): two doors, IN THIS
- * ORDER (the PM, 2026-12-01: "assume they are not experienced users... nudge
- * clueless and new users to use Magic"):
- *
- * 1. NEW WALLET, the big one, marked as the place to start: only for players
- *    with no wallet at all (the human, 2026-12-01). Magic makes one from their
- *    email: no app, no extension, no seed phrase.
- * 2. I HAVE A HEDERA WALLET, the quieter one beside it, for every wallet that
- *    already exists: it asks which provider it's with, then pairs HashPack or
- *    signs in to Magic.
- *
- * (Underneath, a Magic sign-in returns the wallet that email already has, or
- * makes one; door 1 and door 2's Magic differ only in their words.)
- *
- * Either way the player sees the account ID the wallet answered with and
- * confirms it; ONLY THEN is the backend's challenge issued, signed and
- * verified, in one go (the backend dev, 2026-12-04: it expires quickly, and a
- * new one sets an already verified link back to pending, so it's never asked
- * for ahead of time). Done once - after this the player only signs when HBAR
- * leaves the wallet.
- *
- * The wallets are `lib/wallet`'s: HashPack and Magic live, the mock ones in
- * mock mode. Live without both keys (`WALLETS_READY`), the page says linking
- * isn't on yet rather than failing at the first step.
- */
 export function ConnectFlow({ messages, locale }: { messages: Messages; locale: string }) {
   const t = messages.hedera.connect;
   const next = safeNext(useSearchParams().get("next"), locale);
   const link = useWalletLink();
   const refresh = useRefreshHedera();
   const [step, setStep] = useState<Step>({ at: "choose" });
-  // What the wallet or the API said when a step broke (`detailOf`); cleared when the next try starts.
   const [detail, setDetail] = useState<string | null>(null);
   const shownDetail = detail ? <p className={`${QUIET} mt-2 max-w-[36rem] break-words`}>{t.detail.replace("{detail}", detail)}</p> : null;
-  // A flow left part-way (Back) must not land on a later screen when its wallet answers.
   const run = useRef(0);
 
-  // Each wallet's code loads while the player reads the step that leads to it, so pressing
-  // HashPack shows its code at once, and Magic's Google window opens on the press (a popup
-  // opened seconds later is blocked).
   useEffect(() => {
     if (!WALLETS_READY) return;
     if (step.at === "provider") void walletFor("hashpack").prepare().catch(() => undefined);
@@ -121,14 +83,12 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
       if (live()) setStep({ at: "confirm", account: { ...account, provider: "magic" }, phase: "ready" });
     } catch (e) {
       if (!live()) return;
-      // Closing Magic's own code or Google window is a "no": back to the form, nothing to report.
       const reason = e instanceof WalletError ? e.reason : null;
       if (reason !== "rejected") setDetail(detailOf(e));
       setStep({ at: "magic", intent, phase: reason === "rejected" ? "choose" : reason ? "failed" : "error" });
     }
   };
 
-  /** "Yes, link it": the challenge is issued now, signed by the wallet, and verified. */
   const confirm = async (account: PendingLink) => {
     const id = ++run.current;
     const at = (phase: Extract<Step, { at: "confirm" }>["phase"]) => {
@@ -145,17 +105,11 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
       if (run.current === id) setStep({ at: "done" });
     } catch (e) {
       const reason = e instanceof WalletError ? e.reason : "failed";
-      // A refused verify is the API's (ApiError): its own words say why the signature didn't pass.
       if (reason === "failed") setDetail(detailOf(e));
       at(reason === "rejected" ? "rejected" : reason === "mismatch" ? "mismatch" : "failed");
     }
   };
 
-  /**
-   * Leaves a step: anything its wallet was doing is dropped. Leaving a pairing
-   * ends it; leaving "is this your wallet?" signs out of that wallet, so the
-   * next try can pick another account.
-   */
   const leave = (to: Step) => {
     run.current++;
     setDetail(null);
@@ -169,7 +123,6 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
   };
   const restart = () => leave({ at: "choose" });
 
-  // Back goes up one level: door 2's wallets to its provider choice, everything else to the doors.
   const up: Step | null =
     step.at === "hashpack" || (step.at === "magic" && step.intent === "connect")
       ? { at: "provider" }
@@ -187,8 +140,6 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
     return (
       <div className="flex flex-col gap-6">
         {link.data ? <p className="text-menu-fg/85 font-body text-body max-w-[44rem]">{t.replaces.replace("{account}", link.data.accountId)}</p> : null}
-        {/* A new wallet leads, marked as the place to start; an existing one is the quieter way in
-            beside it (the PM, 2026-12-01). On a phone they stack in the same order. */}
         <div className="grid grid-cols-1 gap-6 md:grid-cols-[1.45fr_1fr] md:gap-8">
           <Door
             primary
@@ -234,8 +185,6 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
         {back}
         <h2 className="font-display text-menu-fg mt-6 text-[2rem] leading-none font-semibold tracking-[-0.03em] uppercase">{p.title}</h2>
         <div className="mt-8 flex flex-col gap-8 md:flex-row md:items-start md:gap-12">
-          {/* Desktop: the pairing code to scan (the glyph, faint, until WalletConnect has one).
-              Phone: WalletConnect's own sheet, which opens HashPack on this phone. */}
           <figure className="hidden shrink-0 md:block">
             <div aria-label={p.code} role="img" className="bg-menu-fg grid size-56 place-items-center rounded-lg">
               {pairing ? (
@@ -255,7 +204,6 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
 
           <div className="min-w-0 flex-1 md:pt-2">
             {step.phase === "pairing" ? <Busy>{step.extension ? p.extensionWaiting : p.waiting}</Busy> : null}
-            {/* HashPack's extension in this browser: pair there instead of scanning. */}
             {step.phase === "pairing" && pairing?.extension ? (
               <div className="mt-5 hidden md:block">
                 <button type="button" onClick={() => void startHashpack("extension")} className={OUTLINE_BUTTON}>
@@ -282,7 +230,6 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
   }
 
   if (step.at === "magic") {
-    // The same sign-in either way; the words follow the door the player came in by.
     const { intent } = step;
     const m = intent === "create" ? { ...t.create, busy: t.create.creating } : { ...t.magic, busy: t.magic.signingIn };
     return (
@@ -306,7 +253,6 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
   if (step.at === "confirm") {
     const c = t.confirm;
     const { phase } = step;
-    // Signing waits on the player in HashPack, so they may still start again; checking is the backend's.
     const signing = phase === "signing";
     const checking = phase === "checking";
     return (
@@ -359,11 +305,6 @@ export function ConnectFlow({ messages, locale }: { messages: Messages; locale: 
   );
 }
 
-/**
- * One provider on door 2's "which wallet do you use?" step: the whole row is
- * the button. Square and outlined, like the checkout's delivery choices; the
- * two are equal, so both carry the gold mark.
- */
 function ProviderOption({ icon: Icon, name, body, onClick }: { icon: typeof Wallet; name: string; body: string; onClick: () => void }) {
   return (
     <button
@@ -387,16 +328,6 @@ function ProviderOption({ icon: Icon, name, body, onClick }: { icon: typeof Wall
   );
 }
 
-/**
- * One way in. The `primary` one (a new wallet, with Magic) carries the red
- * bracket button, the gold mark and the "start here" tag; the other (a wallet
- * you already have) is quieter: an outline button and a plain mark, so the
- * two never read as equal choices.
- * Lucide stands in for each provider's logo until the logos are delivered.
- *
- * Template strings, not `cn()`: tailwind-merge reads `text-body` as a colour
- * and would drop the body's own colour beside it.
- */
 function Door({
   icon: Icon,
   tag,
@@ -407,7 +338,6 @@ function Door({
   primary = false,
 }: {
   icon: typeof Wallet;
-  /** A short label beside the mark, saying who this door is for. */
   tag?: string;
   title: string;
   body: string;
@@ -448,17 +378,6 @@ function Door({
   );
 }
 
-/**
- * Magic's sign-in, in one box (the human, 2026-12-01: "come up with a better
- * ui for it"). No frame draws it; it borrows the sign-in frame's order and
- * fills: the email first, its red button joined to the field; an "or" rule;
- * then Google in the frame's coal social-button fill. Square throughout, like
- * the site's buttons. Busy, the box holds the status line in place of the
- * form; a failure sits at its top, the email still filled in.
- *
- * The sign-in frame's Google "G" is not in the repo, so the button is words
- * only until the mark is delivered. FLAGGED.
- */
 function MagicSignIn({
   messages,
   busy,
@@ -468,11 +387,8 @@ function MagicSignIn({
   onEmail,
 }: {
   messages: Messages;
-  /** The status line while Magic works, or null. */
   busy: string | null;
-  /** Why the last try stopped, or null. */
   stopped: string | null;
-  /** What Magic itself said, shown under it (`detailOf`). */
   detail: string | null;
   onGoogle: () => void;
   onEmail: (email: string) => void;

@@ -10,7 +10,6 @@ import { pageMetadata } from "@/lib/seo";
 import { LOCALES, isLocale } from "@/lib/utils/locales";
 import { getMessages } from "@/lib/utils/messages";
 
-/** My exclusives (the doc's screen 8). */
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }

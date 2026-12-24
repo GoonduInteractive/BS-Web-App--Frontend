@@ -1,9 +1,3 @@
-/**
- * Places the checkout's selects offer: Nigeria's states, by their names. The
- * store ships Nigeria-first (overview section 2), so that is the only country
- * listed until Goondu says otherwise.
- */
-
 export type Place = { code: string; name: string };
 
 const NIGERIA_STATES: readonly Place[] = [

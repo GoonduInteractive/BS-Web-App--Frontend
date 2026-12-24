@@ -14,19 +14,8 @@ import { useAuthSubmit } from "@/hooks/useAuthSubmit";
 import { resendVerification, verifyEmail } from "@/lib/api/auth";
 import type { Messages } from "@/lib/utils/messages";
 
-/** The frame's countdown: "Resend email in 0:60secs". */
 const RESEND_AFTER_S = 60;
 
-/**
- * Confirm Your Email (`auth-flow/confirm email.png`), after Create Account or
- * a sign-in to an unconfirmed account. Since 2026-10-28 the email carries a
- * 6-digit code, entered here; the frame predates it, so the code field and
- * CONFIRM sit between its paragraphs and the resend countdown. FLAGGED.
- * Confirming signs the player in and moves on, as the old link did. RESEND
- * EMAIL is the frame's outlined, dimmed button while the countdown runs and
- * lights up when it ends; a resend starts the count again. Reached without
- * `?email` (an old link), it asks for the address too.
- */
 export function ConfirmEmail({ messages, locale }: { messages: Messages; locale: string }) {
   const t = messages.auth;
   const params = useSearchParams();
@@ -49,7 +38,6 @@ export function ConfirmEmail({ messages, locale }: { messages: Messages; locale:
     event.preventDefault();
     const result = await confirm.run(() => verifyEmail(email, code));
     if (!result.ok) return;
-    // Confirmed on another device than the one that signed up: there is no session to open here.
     if (!result.value) return navigate(`/${locale}/sign-in?verified=1`);
     setUser(result.value);
     navigate(`/${locale}/the-game`);

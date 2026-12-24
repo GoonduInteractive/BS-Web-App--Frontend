@@ -56,17 +56,17 @@
     },
     "competition": {
       "chip": "ỌNỤ ỤZỌ 4",
-      "title": "COMPETITION",
-      "rail": "Competition",
+      "title": "TOURNAMENT",
+      "rail": "Tournament",
       "menu": "TOURNAMENTS",
-      "cta": "DISCOVER THE COMPETITION",
+      "cta": "DISCOVER THE TOURNAMENT",
       "plateAlt": "The pillars of the arena at dusk"
     },
     "cue": {
       "theGame": "DISCOVER THE GAME",
       "characters": "DISCOVER CHARACTERS",
       "community": "DISCOVER COMMUNITY",
-      "competition": "DISCOVER COMPETITION"
+      "competition": "DISCOVER THE TOURNAMENT"
     },
     "characterAlt": "Soma"
   },
@@ -181,13 +181,13 @@
     "backToGate": "BACK TO ỤZỌ",
     "hero": {
       "overline": "RISE THROUGH THE TRIAL",
-      "title": "COMPETITION",
+      "title": "TOURNAMENT",
       "body": "The Tournament of the Gods is where ascendants prove their worth.\nCompete in seasonal events, conquer divine challenges, climb the rankings, and earn rewards worthy of legends.\nEvery battle shapes your legacy.",
       "frontAlt": "Soma facing forward, chi flaring along his arm",
       "rearAlt": "Soma turned away, mid-strike"
     },
     "tabs": {
-      "label": "Competition views",
+      "label": "Tournament views",
       "tournaments": "Tournaments",
       "leaderboards": "Leaderboards"
     },
@@ -374,7 +374,7 @@
       "backToTournaments": "BACK TO TOURNAMENTS",
       "register": "REGISTER FOR TOURNAMENT",
       "registerNow": "REGISTER NOW",
-      "metaTitle": "{name} | Competition | Beyond Service: Trial of the Gods",
+      "metaTitle": "{name} | Tournament | Beyond Service: Trial of the Gods",
       "facts": {
         "status": "STATUS",
         "timeRemaining": "TIME REMAINING",
@@ -522,7 +522,13 @@
       "hoursAgo": "{n} hours ago",
       "daysAgo": "{n} days ago",
       "you": "You",
-      "posted": "Your note is posted."
+      "posted": "Your note is posted.",
+      "empty": {
+        "chip": "COMMUNITY CHALLENGE",
+        "title": "FILL THE WALL",
+        "body": "{n} spaces and not one note yet. Pin an idea, a theory or a shout-out for your region, and be the first name on the wall.",
+        "cta": "PIN THE FIRST NOTE"
+      }
     },
     "map": {
       "title": "ACTIVE PLAYER MAP",

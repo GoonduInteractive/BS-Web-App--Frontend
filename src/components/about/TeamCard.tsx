@@ -5,26 +5,6 @@ import { useId, useState } from "react";
 
 import { TornPanel } from "@/components/ui/TornPanel";
 
-/**
- * One person on the About page's team band: portrait, name, role.
- *
- * WITH A BIO, A TORN NOTE (the human, 2026-11-26: "a little bit of pizzazz" -
- * a cute line on who built what). Not a modal: nothing covers the page, and a
- * visitor can read one card after another. The note is the community wall's
- * own paper - `TornPanel` in `note-cream`, the bio in the wall's hand face -
- * so it reads as someone pinned a note on their photo.
- *
- * - At rest, a small "Psst…" note peeks from the portrait's corner, so there
- *   is visibly more to see. It tucks away when the note comes up.
- * - A mouse over the portrait, a tap, or Enter/Space on it (the portrait is
- *   the button) slides the note up from the portrait's foot and tips it a few
- *   degrees, as if dropped there. A second tap, or the mouse leaving, puts it back.
- * - Reduced motion: the note fades in place, no slide or tilt.
- *
- * The bio is in the page either way, so it is read with the card and indexed;
- * the button only says whether it is showing (`aria-expanded`). A card with no
- * bio is the portrait, name and role, exactly as before.
- */
 export function TeamCard({
   name,
   role,
@@ -38,20 +18,16 @@ export function TeamCard({
 }: {
   name: string;
   role: string;
-  /** A line or two of personality; absent, no note and no button. */
   bio?: string;
   image: string;
   imageAlt: string;
   portraitClass: string;
-  /** The peeking note's word, "Psst…". */
   noteHint: string;
-  /** The button's name, "About {name}". */
   noteLabel: string;
   priority?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const noteId = useId();
-  // A stable tear per person, so every note rips a little differently.
   const seed = [...name].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7);
 
   return (
@@ -69,7 +45,6 @@ export function TeamCard({
 
         {bio ? (
           <>
-            {/* The peeking note: there's more here. Tucks away while the note is up. */}
             <div
               aria-hidden
               className={`pointer-events-none absolute right-[5%] bottom-[4%] rotate-6 transition-[opacity,translate] duration-300 ease-gate ${
@@ -81,7 +56,6 @@ export function TeamCard({
               </TornPanel>
             </div>
 
-            {/* The note itself, slid up from the portrait's foot and tipped as if dropped there. */}
             <div
               id={noteId}
               className={`pointer-events-none absolute inset-x-[7%] bottom-[6%] origin-bottom-left transition-[translate,rotate,opacity] duration-500 ease-gate motion-reduce:transition-opacity ${
@@ -90,14 +64,12 @@ export function TeamCard({
             >
               <TornPanel seed={seed} depth={12} frequency={0.075} bleed={6} className="text-note-cream drop-shadow-[0_14px_22px_rgb(0_0_0/0.35)]">
                 <div className="relative px-5.5 pt-6 pb-5.5">
-                  {/* A strip of tape holding it on. */}
                   <span aria-hidden className="bg-gild/80 absolute -top-2 left-1/2 h-4.5 w-16 -translate-x-1/2 -rotate-3" />
                   <p className="font-hand text-ink line-clamp-6 text-[1.0625rem] leading-[1.5625rem]">{bio}</p>
                 </div>
               </TornPanel>
             </div>
 
-            {/* The portrait is the button: a mouse shows the note on hover, a tap or the keyboard toggles it. */}
             <button
               type="button"
               aria-label={noteLabel}

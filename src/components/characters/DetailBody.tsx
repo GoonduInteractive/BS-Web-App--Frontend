@@ -18,7 +18,6 @@ export function DetailBody({
   locale,
 }: {
   character: Character;
-  /** Everyone else on the roster, in roster order; the row takes the first three. */
   others: readonly Character[];
   messages: Messages;
   locale: string;
@@ -32,12 +31,6 @@ export function DetailBody({
 
   return (
     <section ref={root} className="bg-roster relative">
-      {/* THE PADDING IS A PERCENTAGE INSIDE THE CAP, NOT OUTSIDE IT. The frame
-          insets this content 190 of 1440, which is 13.19%. Put on the capped
-          element the percentage would resolve against the VIEWPORT above 1440
-          and keep growing, squeezing the content narrower the wider the screen
-          got. Capping first and padding within holds 190 from 1440 up and scales
-          it down below. */}
       <div className="mx-auto w-full max-w-360">
        <div className="px-6 lg:px-[13.19%]">
         <Block heading={withName(t.loreHeading, character.name)} className="pt-28 lg:pt-58">
@@ -50,9 +43,6 @@ export function DetailBody({
           </div>
         </Block>
 
-        {/* Not drawn when the editor has switched CORE ABILITIES off (the
-            adapter then hands over none), or before any are written - a heading
-            over an empty grid, as Forms below already avoids. */}
         {character.abilities.length ? (
         <Block heading={t.abilitiesHeading} className="pt-28 lg:pt-41.75">
           <ul className="grid grid-cols-1 gap-x-6 gap-y-15 sm:grid-cols-2 lg:grid-cols-3">
@@ -79,8 +69,6 @@ export function DetailBody({
         </Block>
         ) : null}
 
-        {/* Only Nze's document has forms (Staff / Axe). Where there are none the
-            section is not drawn - the frame's slot, empty, rather than filled. */}
         {character.variants.length ? (
           <Block heading={t.variantsHeading} className="pt-28 lg:pt-46">
             <div className="flex flex-col gap-13">
@@ -96,11 +84,9 @@ export function DetailBody({
           </Block>
         ) : null}
 
-        {/* The gallery and OTHER CHAMPIONS break out of the two-column split. */}
         <div className="pt-28 lg:pt-46">
           <Heading>{withName(t.galleryHeading, character.name)}</Heading>
 
-          {/* One plate per delivered picture - two or three, see the manifest. */}
           <ul className="mt-14 grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3 lg:mt-26.25">
             {character.gallery.map((plate, i) => (
               <li key={`${i}-${plate}`} data-gallery className="bg-menu relative aspect-336/453 overflow-hidden">
@@ -153,7 +139,6 @@ export function DetailBody({
   );
 }
 
-/** Heading left, content right - the frame's layout for three of five blocks. */
 function Block({
   heading,
   children,
@@ -165,11 +150,6 @@ function Block({
 }) {
   return (
 
-    // THE SPLIT STARTS AT `lg`, AND THE LEFT TRACK IS A PROPORTION. A literal
-    // 27.125rem behind `md` left 334px of a 768 screen for the copy once the
-    // container padding was taken, so the lore ran hundreds of lines down a
-    // gutter and the page came out 11084 tall against 1024s 6198. 40.94% is the
-    // frame own 434 over its 1060 content box.
     <div className={`grid grid-cols-1 gap-10 lg:grid-cols-[40.94%_minmax(0,1fr)] lg:gap-0 ${className ?? ""}`}>
       <Heading>{heading}</Heading>
       <div>{children}</div>
@@ -179,7 +159,6 @@ function Block({
 
 function Heading({ children }: { children: React.ReactNode }) {
   return (
-    // Cap 30 in the frame, which is --text-h2's cap at 48px.
     <h2
       data-heading
       className="font-display text-menu-fg text-h2 max-w-68 leading-[1.05] font-semibold tracking-[-0.045em] uppercase"
@@ -202,7 +181,6 @@ const bodyScene: SceneBuilder = (gsap, q, section) => {
         return;
       }
 
-      // 1. Heading drift.
       for (const heading of q("[data-heading]")) {
         gsap.fromTo(
           heading,

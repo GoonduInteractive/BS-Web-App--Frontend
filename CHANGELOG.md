@@ -16,6 +16,26 @@ blockers live in local working notes and are deliberately not repeated here.
 
 ## [Unreleased]
 
+### 2026-12-24
+
+#### Added
+
+- An empty Community wall shows where the notes will go, and a COMMUNITY CHALLENGE card pinned in the
+  middle: FILL THE WALL, how many spaces are open, and PIN THE FIRST NOTE, which opens the note sheet
+  (after Sign In for a visitor who is signed out).
+
+#### Changed
+
+- The Competition page is now the Tournament page, at /tournament. Its title, the fourth Ọnụ Ụzọ gate
+  and the gate's button say TOURNAMENT. Old /competition addresses, tournament pages included, open the
+  new ones.
+
+#### Fixed
+
+- On phones the Community wall moves up and down under a finger as well as sideways, and once it
+  reaches its top or bottom the page carries on scrolling. On touch screens the wall is shorter than
+  the screen, so there is always page above or below it to scroll by.
+
 ### 2026-12-18
 
 #### Changed

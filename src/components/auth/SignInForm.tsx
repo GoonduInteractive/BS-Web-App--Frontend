@@ -17,12 +17,6 @@ import { signIn } from "@/lib/api/auth";
 import { afterAuthHref, authHref } from "@/lib/utils/auth-links";
 import type { Messages } from "@/lib/utils/messages";
 
-/**
- * Sign In (`auth-flow/Login page.png`). An unconfirmed account goes to Confirm
- * Email rather than being told off; `?reset=1` is the arrival from Reset
- * Password and says so in a toast; `?verified=1` is a confirmed email opened
- * on another device, which has no session to sign in with, and says so too.
- */
 export function SignInForm({ messages, locale }: { messages: Messages; locale: string }) {
   const t = messages.auth;
   const params = useSearchParams();
@@ -33,7 +27,7 @@ export function SignInForm({ messages, locale }: { messages: Messages; locale: s
   const [form, setForm] = useState({ email: "", password: "" });
   useRedirectIfSignedIn(locale, next);
 
-  // Once per arrival: React runs effects twice in development, and the ref outlives that.
+  // effects run twice in dev, only handle the arrival once
   const arrived = useRef(false);
   useEffect(() => {
     if (arrived.current) return;

@@ -16,21 +16,6 @@ const FIELD: Record<TileField, string> = {
   white: "bg-menu-fg",
 };
 
-/**
- * The store's top row: the featured product on a wide tile, and whatever the
- * viewer's state puts beside it.
- *
- * Frame at 1440 - tile 80..840 x 197..768, right column 903..1356, so 760 and
- * 453 of a 1280 container. The aside is a slot because all three store frames
- * share this row and differ only in what fills it: the login offer when signed
- * out, the points panels when signed in.
- *
- * WITHOUT AN ASIDE, A PLAIN SHOP (the team, 2026-11-23): the store was busy
- * with the Seeds and the login offer, so they went (the Seeds to checkout,
- * `CheckoutSeeds`) and the right column is the product itself: its name,
- * price, description and a way in. The caption under the tile goes, as the
- * column says it. No frame draws this; it is the product page's own type.
- */
 export function StoreHero({
   product,
   messages,
@@ -82,8 +67,6 @@ export function StoreHero({
         ) : null}
       </Link>
 
-      {/* The torn login card overhangs the tile's top by 5px in the frame; the
-          ash panels do not, so the offset belongs to the card and not here. */}
       {aside ? (
         <aside>{aside}</aside>
       ) : (

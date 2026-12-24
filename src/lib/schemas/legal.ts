@@ -1,13 +1,5 @@
 import { z } from "zod";
 
-/**
- * The frontmatter of one `src/content/legal/<locale>/<slug>.md`, as Decap
- * writes it from the `legal` collection in `public/admin/config.yml`.
- *
- * A legal page with no sections is not a legal page, so the list has a
- * minimum: an editor who empties it fails the build rather than publishing a
- * blank Terms page.
- */
 export const legalFrontmatter = z.object({
   title: z.string().trim().min(1),
   lastUpdated: z.string().trim().min(1),

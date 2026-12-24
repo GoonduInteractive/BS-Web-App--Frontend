@@ -7,31 +7,14 @@ import { useEffect, useRef } from "react";
 import { BracketButton } from "@/components/ui/BracketButton";
 import { useScrollLock } from "@/hooks/useScrollLock";
 
-/*
- * THE PHONE SHEET is its own frame, `04-characters/mobile.png` (a 322-wide sheet):
- *
- *   close     glyph 16 x 17 at 279..294 x 23..39
- *   plate     21..242 x 57..273 - 222 x 217, LEFT-aligned at 69% of the sheet,
- *             not full width; the double corner marks inside it
- *   name      cap 40 at 297 → 63px Teko, 24 under the plate
- *   role      cap 10 at 360 → 18px Teko bold, 24 under the name's cap
- *   bio       16 / 25 from 397, in a 22..300 box; runs past the frame's foot,
- *             so the whole sheet scrolls, as it does here
- *
- * The desktop frame's geometry is unchanged from `md`.
- */
 export type RosterEntry = {
   name: string;
   role?: string;
   alt: string;
   image: string;
-  /** Portrait framing override, as literal Tailwind classes. See CharacterCard. */
   portraitClass?: string;
-  /** Extra classes for the fill portrait - Omalicha's mask. See the manifest. */
   figureClass?: string;
-  /** The modal's bio paragraphs. Absent for anyone Content has not written yet. */
   bio?: string[];
-  /** The character's own detail page. SEE FULL DETAILS goes here. */
   href: string;
 };
 
@@ -51,10 +34,6 @@ export function CharacterModal({
   const bio = useRef<HTMLDivElement>(null);
   useScrollLock(true);
 
-  // "There is more below": while the bio can scroll and has not reached its
-  // end, its foot fades. Two facts read off the scroller itself, on layout and
-  // on scroll, written as a data attribute the CSS keys off. No state - a
-  // render for every scroll event is the one thing this must not cost.
   useEffect(() => {
     const el = bio.current;
     if (!el) return;
@@ -76,8 +55,6 @@ export function CharacterModal({
   }, []);
 
   useEffect(() => {
-    // Focus goes to the close control and, when the dialog goes, back to the
-    // card that opened it - the visitor is returned to where they were.
     const opener = document.activeElement as HTMLElement | null;
     closer.current?.focus();
 
@@ -105,8 +82,6 @@ export function CharacterModal({
 
     document.addEventListener("keydown", onKey);
 
-    // The page is held still by `useScrollLock`; the dialog's own scrollers
-    // carry `data-lenis-prevent` so the wheel reaches them.
     return () => {
       document.removeEventListener("keydown", onKey);
       opener?.focus?.();
@@ -181,13 +156,6 @@ export function CharacterModal({
             </div>
           </div>
 
-          {/* THE COPY COLUMN. Some bios run longer than others, so the column is
-              allowed to grow to the viewport before it scrolls (never shorter than
-              the portrait beside it, which is the frame's height), and when it
-              does scroll it is the BIO that scrolls: the name and role stay put
-              above it and SEE FULL DETAILS stays put below, always in reach. The
-              scroller is thin and in the sheet's own red, and `overscroll-contain`
-              keeps the end of the bio from handing the wheel on to the page. */}
           <div className="flex min-w-0 flex-1 flex-col md:min-h-99.75 md:max-h-[calc(100dvh-14rem)]">
             <h2 className="font-display text-ink text-[3.9375rem] leading-none font-semibold tracking-[-0.065em] uppercase md:text-story-title">
               {entry.name}
@@ -198,7 +166,6 @@ export function CharacterModal({
               </p>
             ) : null}
 
-            {/* Absent, not empty, for the eight characters with no copy yet. */}
             {entry.bio?.length ? (
               <div
                 ref={bio}

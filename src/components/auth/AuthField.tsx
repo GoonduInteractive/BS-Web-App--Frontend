@@ -7,12 +7,9 @@ import { Dropdown } from "@/components/ui/Dropdown";
 
 type InputProps = Omit<ComponentPropsWithoutRef<"input">, "id" | "className">;
 
-// A box given rather than asked (an invite's referral code and region) sits on the coal fill. The attribute, not
-// `:read-only`, which a <select> also matches.
 const INPUT =
   "border-smoke text-white font-body placeholder:text-white/60 focus-visible:border-white/70 focus-visible:outline-signal [&[readonly]]:bg-coal [&[readonly]]:text-white/80 [&[readonly]]:cursor-default h-12 w-full rounded-[0.1875rem] border bg-transparent px-4 text-[0.9375rem] focus-visible:outline-2 focus-visible:outline-offset-2";
 
-/** Label over a smoke-bordered box, as every auth frame draws its fields. */
 export function AuthField({ label, ...input }: { label: string } & InputProps) {
   const id = useId();
   return (
@@ -23,7 +20,6 @@ export function AuthField({ label, ...input }: { label: string } & InputProps) {
   );
 }
 
-/** The same field with the frame's eye at its right, which shows the password. */
 export function PasswordField({
   label,
   showLabel,
@@ -53,13 +49,6 @@ export function PasswordField({
   );
 }
 
-/**
- * A choice from a list, in the same box: the site's dropdown (`ui/Dropdown`;
- * the human, 2026-11-23: no browser selects) in this field's border and
- * height. No frame draws one: it follows the fields above it. `required`
- * holds until a real choice is made. `onChange` hands back
- * `{ target: { value } }` as the native one did, so the forms' setters work unchanged.
- */
 export function AuthSelect({
   label,
   placeholder,

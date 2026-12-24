@@ -1,32 +1,8 @@
 import { cn } from "@/lib/utils/cn";
 
-/**
- * The hover rules under the site's links, at the human's direction (2026-09-16):
- * a link under the cursor turns `--color-linen` (#E8DDB7, the colour both files
- * carry) and a hand-drawn rule appears beneath it.
- *
- * Two delivered files, two rules: `ornaments/siteheader-hover-border.svg` (89 x 4,
- * a wavering 0.5 stroke) under the header's Comics / News / Merch Store, and
- * `ornaments/menu-border.svg` (746 x 14, a filled band with flared ends) under
- * the menu overlay's gate links, where it replaces the 2px line that grew from
- * the left.
- *
- * DRAWN INLINE, NOT LOADED, for the reason `TornPlate` gives: as an image an SVG
- * keeps its own aspect ratio inside any box (letterboxing), and these have to
- * span labels of every width - "News" and "Merch Store", THE GAME and THE
- * CHARACTERS. The path data is the file's, untouched; `preserveAspectRatio="none"`
- * stretches it to the label, the height stays the file's. The header rule's
- * stroke keeps its 0.5 through `vector-effect` - thin, as delivered, FLAGGED. The
- * colour is `currentColor` from the parent's `text-linen` rather than a hex here.
- *
- * REVEALED LEFT TO RIGHT with a clip, the way the old underline grew, so the
- * band's ends arrive as drawn rather than squashed by a scale. The global
- * reduced-motion block makes the reveal instant.
- */
 const REVEAL =
   "pointer-events-none absolute left-0 w-full [clip-path:inset(0_100%_0_0)] transition-[clip-path] duration-300 ease-gate group-hover:[clip-path:inset(0)] group-focus-visible:[clip-path:inset(0)]";
 
-/** The header links' rule: 89 x 4 in the file, stretched to the label. */
 export function HeaderRule({ className }: { className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 89 4" preserveAspectRatio="none" fill="none" className={cn(REVEAL, "h-1", className)}>
@@ -41,7 +17,6 @@ export function HeaderRule({ className }: { className?: string }) {
   );
 }
 
-/** The menu links' rule: 746 x 14 in the file, stretched to the label. */
 export function MenuRule({ className }: { className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 746 14" preserveAspectRatio="none" className={cn(REVEAL, "h-3.5 fill-current", className)}>

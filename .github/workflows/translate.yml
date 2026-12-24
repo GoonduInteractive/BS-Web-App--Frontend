@@ -1,11 +1,5 @@
-# Machine-translates the Igbo locale whenever English copy or CMS content lands
-# on main, which is production and where Decap publishes, and commits the result
-# back. dev is covered too, for copy changed in development.
-# Only what is untranslated is sent; hand-edited Igbo is never overwritten.
-# See scripts/translate/translate.mjs and README.md → Igbo translation.
-#
-# Needs the repository secret GOOGLE_TRANSLATE_API_KEY. A push made with the
-# workflow's own token does not trigger workflows, so this cannot loop.
+# Machine-translates missing Igbo strings when English copy or CMS content changes, and commits them back.
+# Needs the GOOGLE_TRANSLATE_API_KEY secret. A push made with the workflow's token doesn't retrigger it.
 name: Translate Igbo
 
 on:

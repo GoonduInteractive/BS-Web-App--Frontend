@@ -2,11 +2,6 @@ import { notFound, redirect } from "next/navigation";
 
 import { isLocale } from "@/lib/utils/locales";
 
-/**
- * Where the confirmation email's link used to land (`?token=`). Since
- * 2026-10-28 the email carries a 6-digit code instead, entered on Confirm
- * Email, so an old link goes there, keeping any address or code it carries.
- */
 export default async function Page({
   params,
   searchParams,

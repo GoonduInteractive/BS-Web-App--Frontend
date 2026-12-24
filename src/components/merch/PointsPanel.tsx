@@ -12,29 +12,12 @@ import type { Messages } from "@/lib/utils/messages";
 import { formatPrice } from "@/lib/utils/price";
 import type { RewardCode, RewardTier, SeedsBalance } from "@/types/seeds";
 
-/** How many codes the panel lists: the ones still to use come first. */
 const CODES_SHOWN = 4;
 
 const count = (n: number) => new Intl.NumberFormat("en-NG").format(n);
 
-/** The cheapest reward the Calabash doesn't reach yet; past the dearest there's none. */
 export const nextRewardAt = (tiers: readonly RewardTier[], points: number) => tiers.find((tier) => tier.cost > points)?.cost;
 
-/**
- * The store's Seeds column for a signed-in player. Figma: `Merch Store-
- * logged in.png` (CLAIMABLE POINTS over POINT PERKS), now in the game's
- * words: the Calabash, what the player can spend, with the bar to the next
- * reward; then every reward, its cost and a REDEEM for the ones the Calabash
- * reaches; then the codes they've bought.
- *
- * Past the frame: the Legacy and on-hold line under the bar, REDEEM and the
- * costs on the reward rows, and YOUR CODES. No frame draws those; they're
- * built from the panel's own type, ground and red arrows.
- *
- * The rewards and the codes are their own pieces (`RewardsList`, `CodesList`,
- * `NextRewardBar`), so the Calabash (`components/calabash/Calabash.tsx`) lays
- * the same rows out its own way.
- */
 export function PointsPanel({
   seeds,
   tiers,
@@ -45,14 +28,11 @@ export function PointsPanel({
   className = "lg:ml-4.5",
 }: {
   seeds: SeedsBalance;
-  /** Cheapest first. */
   tiers: readonly RewardTier[];
-  /** Newest first. */
   codes: readonly RewardCode[];
   messages: Messages;
   locale: Locale;
   onRedeem: (tier: RewardTier) => void;
-  /** Its outer spacing: the store column's offset by default. */
   className?: string;
 }) {
   const t = messages.merch.points;
@@ -61,7 +41,6 @@ export function PointsPanel({
 
   return (
     <div className={className}>
-      {/* ---- The usable Seeds, what's in the Calabash (the wallet) ---- */}
       <section className="bg-ash relative px-6.5 pt-8.75 pb-9">
         <h2 className="text-menu-fg/85 font-body text-[1.1875rem] leading-none tracking-wider">{t.claimable}</h2>
 
@@ -88,13 +67,11 @@ export function PointsPanel({
         ) : null}
       </section>
 
-      {/* ---- The rewards ---- */}
       <section className="bg-ash mt-11 px-6.5 pt-8.75 pb-8.5 lg:min-h-71.25">
         <h2 className="text-menu-fg/85 font-body text-[1.1875rem] leading-none tracking-wider">{t.perksTitle}</h2>
         <RewardsList tiers={tiers} points={points} messages={messages} locale={locale} onRedeem={onRedeem} className="mt-6" />
       </section>
 
-      {/* ---- The codes bought ---- */}
       {hasCodes ? (
         <section className="bg-ash mt-11 px-6.5 pt-8.75 pb-8">
           <h2 className="text-menu-fg/85 font-body text-[1.1875rem] leading-none tracking-wider">{t.codesTitle}</h2>
@@ -105,7 +82,6 @@ export function PointsPanel({
   );
 }
 
-/** The bar to the next reward and the Seeds still to go. Past the dearest reward there is no next one: nothing. */
 export function NextRewardBar({
   tiers,
   points,
@@ -131,7 +107,6 @@ export function NextRewardBar({
   );
 }
 
-/** Every reward, its cost and cap, with REDEEM on the ones the Calabash reaches. */
 export function RewardsList({
   tiers,
   points,
@@ -184,7 +159,6 @@ export function RewardsList({
   );
 }
 
-/** The codes bought, the ones still to use first, each with a copy button. */
 export function CodesList({ codes, messages, className }: { codes: readonly RewardCode[]; messages: Messages; className?: string }) {
   const t = messages.merch.points;
   const shown = [...codes.filter((c) => c.usable), ...codes.filter((c) => !c.usable)].slice(0, CODES_SHOWN);
