@@ -1,49 +1,17 @@
 import type { SceneBuilder } from "@/hooks/useGsapScene";
 
-/**
- * The Competition page's GSAP choreography - the tournament page's sections
- * and the leaderboard - in one place, keyed by name so a Server Component can
- * ask for a scene with a string (see `Scene`).
- *
- * Every scene is built through `useGsapScene`, so it is lazy, scoped, reverted
- * on unmount, and never built on an element without a box. Every scene has its
- * own reduced-motion branch, which is the rule: the global CSS block cannot
- * touch what GSAP writes inline (see `useReducedMotion`).
- *
- * Two conventions, both load-bearing:
- *
- *  - TWEEN WRAPPERS, NOT THE ELEMENT THAT HOVERS. Tailwind's `translate-*`
- *    and `scale-*` are the individual CSS transform properties, which GSAP
- *    folds into `transform` and then zeroes inline, killing the hover for good
- *    (the warning on `useGsapScene`). So every tweened target is a plain
- *    wrapper, and hover lifts sit on the element inside it.
- *  - CLEAR PROPS ON COMPLETE. Scenes rebuild on relayout; without clearing,
- *    GSAP's inline opacity and transform would survive into the next build.
- *    Only THOSE props, never `clearProps: "all"`: the bracket's cards and
- *    lines are positioned by inline `top`/`height` that React writes, and
- *    "all" wiped them - under reduced motion every card sat at the top of its
- *    column until this was caught.
- */
-
 type Media = { motion: boolean; reduced: boolean; wide: boolean };
 
 const CONDITIONS = {
   motion: "(prefers-reduced-motion: no-preference)",
   reduced: "(prefers-reduced-motion: reduce)",
-  /** Tailwind's `lg` - where the bracket tree and the podium grid appear. */
   wide: "(min-width: 64rem)",
 };
 
-/** Tailwind's `xl` - where the journey stepper turns horizontal. */
 const STEPPER_CONDITIONS = { ...CONDITIONS, wide: "(min-width: 80rem)" };
 
 const REST = { clearProps: "opacity,transform,transformOrigin" };
 
-/**
- * The tournament hero's render: arrives from the right and settles, as the
- * character heroes' figures do. Not scroll-triggered - the hero is in view on
- * arrival, so it plays once on mount.
- */
 const heroFigure: SceneBuilder = (gsap, _q, root) => {
   gsap.matchMedia().add(CONDITIONS, (ctx) => {
     if ((ctx.conditions as Media).reduced) {
@@ -54,7 +22,6 @@ const heroFigure: SceneBuilder = (gsap, _q, root) => {
   });
 };
 
-/** The facts strip: each fact rises in turn as the strip comes up. */
 const facts: SceneBuilder = (gsap, q, root) => {
   const items = q("[data-fact]");
   gsap.matchMedia().add(CONDITIONS, (ctx) => {
@@ -74,11 +41,6 @@ const facts: SceneBuilder = (gsap, q, root) => {
   });
 };
 
-/**
- * The journey: stages rise one after another and the link between each pair
- * draws itself from the stage before - along the row at `xl`, down the column
- * below it.
- */
 const stepper: SceneBuilder = (gsap, q, root) => {
   const stages = q("[data-stage]");
   const links = q("[data-link]");
@@ -102,7 +64,6 @@ const stepper: SceneBuilder = (gsap, q, root) => {
   });
 };
 
-/** CURRENT MATCHUPS: the cards rise in turn. */
 const matchups: SceneBuilder = (gsap, q, root) => {
   const cards = q("[data-match]");
   gsap.matchMedia().add(CONDITIONS, (ctx) => {
@@ -122,12 +83,6 @@ const matchups: SceneBuilder = (gsap, q, root) => {
   });
 };
 
-/**
- * The four figures: the cards rise and each number counts up to its value -
- * a figure that arrives at 128 reads as a figure, one that is simply printed
- * reads as a label. Counted through a proxy so the text can be grouped the
- * way the page groups every other number.
- */
 const stats: SceneBuilder = (gsap, q, root) => {
   const cards = q("[data-stat]");
   const counts = q("[data-count]") as HTMLElement[];
@@ -162,13 +117,6 @@ const stats: SceneBuilder = (gsap, q, root) => {
   });
 };
 
-/**
- * The bracket, round by round: a round's cards rise, then the lines out of
- * them draw across the gutter, meet, and run on into the round they decide -
- * so the tree grows the way a tournament does. The same tree at every width;
- * on a phone only the first round is in view and the rest plays into the
- * scroll.
- */
 const bracket: SceneBuilder = (gsap, q, root) => {
   gsap.matchMedia().add(CONDITIONS, (ctx) => {
     const { reduced } = ctx.conditions as Media;
@@ -195,11 +143,6 @@ const bracket: SceneBuilder = (gsap, q, root) => {
   });
 };
 
-/**
- * The podium: the three blocks rise from the ground - the edges first, the
- * gold in the middle last and highest - the portraits drop onto them and the
- * points chips snap in. The phone's stacked cards rise in rank order.
- */
 const podium: SceneBuilder = (gsap, q, root) => {
   gsap.matchMedia().add(CONDITIONS, (ctx) => {
     const { reduced, wide } = ctx.conditions as Media;
@@ -228,7 +171,6 @@ const podium: SceneBuilder = (gsap, q, root) => {
   });
 };
 
-/** The table: rows arrive one after another. */
 const board: SceneBuilder = (gsap, q, root) => {
   const rows = q("[data-row]");
   gsap.matchMedia().add(CONDITIONS, (ctx) => {

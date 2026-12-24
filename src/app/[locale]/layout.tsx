@@ -53,15 +53,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   };
 }
 
-/**
- * Microsoft Clarity records the LIVE site only: Vercel's production deployment,
- * which Vercel marks with `VERCEL_ENV=production` at build. A local dev server,
- * a local production build and Vercel's preview deployments don't load it, so
- * testing never lands in the recordings or the heatmaps.
- */
+// Vercel production deployments only, so previews and local builds don't end up in the recordings
 const CLARITY = process.env.VERCEL_ENV === "production";
 
-/** The browser chrome takes the page's own black - the manifest says the same. */
 export const viewport: Viewport = { themeColor: "#000000" };
 
 export function generateStaticParams() {
@@ -78,8 +72,6 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
 
-  // Who publishes this site and what it is, for search engines - the studio as
-  // the organisation, the site as the work, on every page.
   const site = getMessages(locale).site;
   const structured = {
     "@context": "https://schema.org",
@@ -114,11 +106,7 @@ export default async function LocaleLayout({
           <QueryProvider>
           <AuthProvider>
           <GateEntryProvider>
-            {/* Inside GateEntryProvider: the bed the portal plays is whichever
-                door it is standing at, which is that provider's state. */}
             <SoundProvider>
-            {/* The locale and its copy for the not-found boundary, which Next
-                renders without params. The same messages object SiteChrome takes. */}
             <LocaleProvider locale={locale} messages={getMessages(locale)}>
               {children}
 
@@ -132,9 +120,7 @@ export default async function LocaleLayout({
           </QueryProvider>
         </TransitionProvider>
 
-        {/* Microsoft Clarity - session recordings & heatmaps, on the live site
-            only (`CLARITY`). `lazyOnload` waits for the browser idle time so it
-            never blocks render or competes with your fonts and hydration. */}
+        {/* Microsoft Clarity, production only, loaded when the browser is idle */}
         {CLARITY ? (
           <Script id="ms-clarity" strategy="lazyOnload">
             {`

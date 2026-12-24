@@ -15,11 +15,6 @@ import { formatDay, walletName } from "@/lib/hedera/format";
 import { connectHref } from "@/lib/hedera/links";
 import type { Messages } from "@/lib/utils/messages";
 
-/**
- * Account settings' linked wallet (the doc's changed screens: view, change,
- * unlink - with a warning that exclusives stay in the old wallet). Under the
- * Edit Profile form; no frame draws it.
- */
 export function LinkedWalletSettings({ messages, locale }: { messages: Messages; locale: string }) {
   const t = messages.hedera.settings;
   const link = useWalletLink();

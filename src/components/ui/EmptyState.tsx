@@ -2,22 +2,6 @@ import { BracketButton } from "@/components/ui/BracketButton";
 import { CornerMarks } from "@/components/ui/CornerMarks";
 import { NsibidiGlyph, type GlyphName } from "@/components/ui/NsibidiGlyph";
 
-/**
- * An empty state: the section's mark, a heading, a line under it, and - when
- * the state owns a page - a bracket CTA. Heading, line and CTA keep the empty
- * cart's anatomy (`CartView` → `EmptyCart`, from the frame `Merch Store- Cart
- * (1).png`). No frame exists for the states that use this (the News page before
- * its first article, the team before its first person), so they borrow the
- * cart's shape. Each speaks its own section's lines, "NO NEWS YET" and what
- * will appear there (human, 2026-12-18), never the hidden-section Coming Soon
- * lines, which say nothing about where the visitor is.
- *
- * THE MARK IS THE SECTION'S OWN GLYPH IN THE VIEWFINDER (`EmptyMark`, human,
- * 2026-12-18, the "Viewfinder" option of the preview). It was a 300px Lucide
- * icon in `mist`: the product manager found it generic and the space it left
- * "very ugly". Now the glyph drawn for the section (`NsibidiGlyph`) in `bone`,
- * inside the featured comic's corner marks, about half the old height.
- */
 export function EmptyState({
   glyph,
   title,
@@ -28,7 +12,6 @@ export function EmptyState({
   glyph: GlyphName;
   title: string;
   body: string;
-  /** The page-level states have one; a section inside a page does not. */
   cta?: { href: string; label: string };
   className?: string;
 }) {
@@ -52,11 +35,6 @@ export function EmptyState({
   );
 }
 
-/**
- * The glyph, 80 / 96px, in a 128 / 150 box carrying the corner marks. The
- * marks hang 28px past the box, so whatever follows sits `mt-12` below it: 20px
- * clear of them. Shared with `EmptyCart`, which keeps its own `h1`.
- */
 export function EmptyMark({ glyph }: { glyph: GlyphName }) {
   return (
     <div className="relative grid size-32 shrink-0 place-items-center md:size-37.5">

@@ -1,29 +1,6 @@
 import type { ReactNode } from "react";
 
-/**
- * Line glyphs for the site's empty states, drawn in the hand of the delivered
- * nsibidi rows (`brand/nsibidi-row-*.svg`): one even stroke, round ends,
- * mirror symmetry, a ring or a ball where a stem ends and small ticks at the
- * corners. The product manager asked for marks in the site's own language
- * instead of Lucide's generic icons; the set was previewed on a design canvas
- * and approved whole (human, 2026-12-18).
- *
- * THEY ARE DRAWN IN THE STYLE, NOT TAKEN FROM NSIBIDI. None is a real
- * nsibidi sign or carries one's meaning; a book here is a book.
- *
- * CRISP, NOT ROUGHENED. The chips' turbulence filter was tried on the strokes:
- * at any strength that showed, it broke the lines into dashes, and the nsibidi
- * rows themselves are clean lines.
- *
- * One 120 box for all, stroke 3: 2.4px at the empty states' 96px. Drawn much
- * smaller a glyph needs a heavier stroke to keep its weight (the preview used
- * 5 at 30px), hence `strokeWidth`.
- *
- * `currentColor` throughout, so the colour is a token class on the caller.
- * Decorative: the words next to a glyph say what it means.
- */
 const GLYPHS = {
-  /** Comics: an open book on a stem, a ring at the head, a ball at the foot. */
   book: (
     <>
       <path d="M60 34C46 26 28 23 14 27L14 86C28 82 46 84 60 92" />
@@ -35,7 +12,6 @@ const GLYPHS = {
       <path d="M14 27L8 21M106 27L112 21M14 86L8 92M106 86L112 92" />
     </>
   ),
-  /** News: a talking drum, its lacing, the curved beater and the sound either side. */
   drum: (
     <>
       <ellipse cx="60" cy="32" rx="20" ry="6" />
@@ -48,7 +24,6 @@ const GLYPHS = {
       <path d="M94 52Q101 64 94 76" />
     </>
   ),
-  /** The merch store: a bag with a diamond on its face. */
   bag: (
     <>
       <path d="M30 46H90L98 104H22Z" />
@@ -60,7 +35,6 @@ const GLYPHS = {
       <path d="M22 104L16 110M98 104L104 110" />
     </>
   ),
-  /** The cart: a ring on the handle, a slatted basket, ringed wheels. */
   cart: (
     <>
       <path d="M8 22H22L36 80H92" />
@@ -73,7 +47,6 @@ const GLYPHS = {
       <circle cx="84" cy="96" r="2.4" fill="currentColor" stroke="none" />
     </>
   ),
-  /** Tournaments: two crossed blades, balls at the pommels, a ring above. */
   swords: (
     <>
       <path d="M37 77L102 18L43 83" />
@@ -86,7 +59,6 @@ const GLYPHS = {
       <path d="M60 14V27" />
     </>
   ),
-  /** Characters: a mask with ichi cheek marks under a three-ray crest. */
   mask: (
     <>
       <path d="M60 26C80 26 90 42 90 62C90 84 76 100 60 106C44 100 30 84 30 62C30 42 40 26 60 26Z" />
@@ -101,7 +73,6 @@ const GLYPHS = {
       <circle cx="84" cy="12" r="3.5" fill="currentColor" stroke="none" />
     </>
   ),
-  /** The Hall of Ascension: a two-handled cup under three rays. */
   cup: (
     <>
       <path d="M38 34H82C82 58 72 70 60 70C48 70 38 58 38 34Z" />
@@ -114,7 +85,6 @@ const GLYPHS = {
       <circle cx="83" cy="14" r="3.2" fill="currentColor" stroke="none" />
     </>
   ),
-  /** The team: three figures, arms linked, on one ground line. */
   people: (
     <>
       <circle cx="60" cy="30" r="7" />
@@ -126,7 +96,6 @@ const GLYPHS = {
       <path d="M10 104H110M10 104L6 108M110 104L114 108" />
     </>
   ),
-  /** Hedera activity: a clock whose rim turns back on itself, for history. */
   clock: (
     <>
       <path d="M33 37A36 36 0 1 1 24 58" />
@@ -136,7 +105,6 @@ const GLYPHS = {
       <circle cx="60" cy="62" r="3.5" fill="currentColor" stroke="none" />
     </>
   ),
-  /** Hedera exclusives: a cut gem under three rays. */
   gem: (
     <>
       <path d="M34 48L48 32H72L86 48L60 98Z" />
@@ -149,7 +117,18 @@ const GLYPHS = {
       <path d="M60 98V104" />
     </>
   ),
-  /** No results: a magnifier over a closed eye. */
+  note: (
+    <>
+      <path pathLength={1} d="M30 32H90V90L76 104H30Z" />
+      <path pathLength={1} d="M76 104V90H90" />
+      <path pathLength={1} d="M42 52H78M42 64H78" />
+      <path pathLength={1} d="M42 84H58M50 76V92" />
+      <path pathLength={1} d="M60 32V18" />
+      <circle pathLength={1} cx="60" cy="13" r="5" />
+      <circle cx="60" cy="32" r="3.5" fill="currentColor" stroke="none" />
+      <path pathLength={1} d="M30 32L24 26M90 32L96 26M30 104L24 110" />
+    </>
+  ),
   lens: (
     <>
       <circle cx="50" cy="50" r="30" />

@@ -12,7 +12,6 @@ import { HEDERA_ON } from "@/lib/hedera/mode";
 import type { Messages } from "@/lib/utils/messages";
 import { cn } from "@/lib/utils/cn";
 
-/** Milliseconds between each link's reveal. */
 const STAGGER_MS = 60;
 
 export function MenuOverlay({
@@ -36,11 +35,8 @@ export function MenuOverlay({
 
   }, [pathname]);
 
-  // The page behind holds still; the panel itself scrolls (data-lenis-prevent)
-  // when a screen is too short even for the height-scaled links.
   useScrollLock(open);
 
-  // Escape to close, and the focus trap.
   useEffect(() => {
     if (!open) return;
 
@@ -62,7 +58,6 @@ export function MenuOverlay({
 
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
-      // Wrap in both directions, so focus can never escape the panel.
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
         last.focus();
@@ -79,8 +74,6 @@ export function MenuOverlay({
     };
   }, [open, onClose]);
 
-  // Hedera sits with the gates (human, 2026-12-07), only while the section is
-  // on (`lib/hedera/mode.ts`); About Goondu stays last.
   const links = [
     ...GATES.map((gate) => ({
       href: gateHref(locale, gate),
@@ -110,10 +103,6 @@ export function MenuOverlay({
         )}
       />
 
-      {/* --menu-room is the height the panel can share out (see --text-menu-link
-          in globals.css): the top and bottom paddings and the gap under each link
-          take the frame's share of it with six links, capped at the frame's own
-          values. */}
       <div
         ref={panelRef}
         role="dialog"
@@ -151,16 +140,11 @@ export function MenuOverlay({
               style={{ transitionDelay: open ? `${120 + i * STAGGER_MS}ms` : "0ms" }}
               className={cn(
                 "text-menu-fg font-display text-menu-link focus-visible:outline-signal group w-fit leading-none font-semibold transition-[opacity,transform] duration-400 ease-gate focus-visible:outline-6 focus-visible:outline-offset-4",
-                // The span under this carries 12 of the gap (its rule lives there); these
-                // make up the rest, so the pitch is the frame's.
                 "pb-[min(0.5rem,calc(var(--menu-room)*0.0202))] tracking-tighter md:pb-[min(0.75rem,calc(var(--menu-room)*0.0202))] xl:pb-[min(1.125rem,calc(var(--menu-room)*0.0202))]",
                 open ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0",
               )}
             >
 
-              {/* Under the cursor the label turns linen and the delivered rule
-                  (menu-border.svg) draws in beneath it, left to right - where a
-                  2px line used to grow. See NavRules. */}
               <span className="relative inline-block pb-3 transition-colors duration-300 ease-gate group-hover:text-linen group-focus-visible:text-linen">
                 {link.label}
                 <MenuRule className="bottom-0" />

@@ -12,22 +12,6 @@ import { pageMetadata } from "@/lib/seo";
 import { isLocale } from "@/lib/utils/locales";
 import { getMessages } from "@/lib/utils/messages";
 
-// The wall's handwriting: one definition for every page that draws it (`lib/hand-font.ts`).
-
-/**
- * Ọnụ Ụzọ 3 - Community. Figma: `context/design/02-gates/` for the gate,
- * `context/design/05-community/` for the page behind it: `Community Wall.png`
- * and `MOBILE-WALL.png` (2026-09-14), the sheet in `Community wall form.png`.
- * `Active player map.png` and `mobile-active-map/home/game.png` are the second tab.
- *
- * Same arrangement as the other gate pages: `GatePage` owns the gate and these
- * are the page behind it. No pull-up - the frame ends on the footer.
- */
-/**
- * Still prerendered, but rebuilt in the background at most every five
- * minutes: the wall's notes come from the game backend, and one an admin
- * approves should show without a redeploy.
- */
 export const revalidate = 300;
 
 export function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {

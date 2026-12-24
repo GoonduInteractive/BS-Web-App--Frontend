@@ -11,7 +11,6 @@ export function ComingSoon({
 }: {
   messages: Messages;
   locale: Locale;
-  /** The name of the page that is not here yet - goes on the chip. */
   pageTitle: string;
 }) {
   const t = messages.comingSoon;

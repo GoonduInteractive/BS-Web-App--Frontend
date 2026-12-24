@@ -1,18 +1,3 @@
-/**
- * The two currencies' marks (the human, 2026-11-23: "an actual seed icon",
- * and an HBAR mark that looks like HBAR).
- *
- * SEEDS: a seed - pointed at the top, full at the foot, its seam curving
- * down the middle - drawn as an outline in `currentColor`, so it sits on the
- * gild tiles in ink and anywhere else in that ground's text colour. It
- * replaces the Nsibidi glyph that stood in for Seeds.
- *
- * HBAR: the HBAR token's own mark, the Hedera "H" - two uprights and two
- * crossbars - in a circle: white disc, ink letter, as the token is shown on
- * a dark ground. It replaces the "ℏ" typed into a square.
- *
- * Both are decorative wherever they sit next to their name (`aria-hidden`).
- */
 export function SeedIcon({ className = "size-5" }: { className?: string }) {
   return (
     <svg

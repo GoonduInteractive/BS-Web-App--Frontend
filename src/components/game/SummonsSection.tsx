@@ -22,10 +22,6 @@ export function SummonsSection({
   nextHref?: string;
 
   variant?: "game" | "comics";
-  /**
-   * The site footer, on a gate page: drawn after the section and above the scroll
-   * cue, so the page ends content, footer, cue, then the pull-up to the next gate.
-   */
   footer?: ReactNode;
 }) {
   const comics = variant === "comics";
@@ -94,7 +90,6 @@ export function SummonsSection({
           </p>
 
           <div data-summons-cta className="mt-12">
-            {/* JOIN THE TRIAL, for now DOWNLOAD GAME (2026-09-19). */}
             <DownloadGameButton label={messages.site.downloadCta} className="inline-flex items-center gap-3 px-4.5 py-[1.15rem] leading-none tracking-normal" />
           </div>
         </div>
@@ -115,7 +110,6 @@ export function SummonsSection({
   );
 }
 
-/* The section's entrance and its parallax. */
 const summonsScene: SceneBuilder = (gsap, q, section) => {
   const figure = q("[data-summons-figure]");
   const figureInner = q("[data-summons-figure-inner]");
@@ -139,7 +133,6 @@ const summonsScene: SceneBuilder = (gsap, q, section) => {
         return;
       }
 
-      // ---- Entrance. Once, on the way down. ----
       const tl = gsap.timeline({
         defaults: { ease: "power3.out" },
         scrollTrigger: {
@@ -155,7 +148,6 @@ const summonsScene: SceneBuilder = (gsap, q, section) => {
         .from(cta, { y: 18, opacity: 0, duration: 0.6 }, 0.58)
         .from(cue, { y: 14, opacity: 0, duration: 0.5 }, 0.82);
 
-      // ---- Parallax. Tied to scroll, not to time. ----
       gsap.fromTo(
         figure,
         { y: -45 },

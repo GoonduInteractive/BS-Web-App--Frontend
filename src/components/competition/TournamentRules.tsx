@@ -2,26 +2,6 @@ import { TournamentAccordion } from "@/components/competition/TournamentAccordio
 import { Reveal } from "@/components/motion/Reveal";
 import type { Messages } from "@/lib/utils/messages";
 
-/**
- * The two accordions under the journey - TOURNAMENT RULES, then REWARDS.
- * Figma: `Tournament (upcoming).png`, y 1456..2200 at 1440.
- *
- * WHAT THE FRAME MEASURES:
- *
- *   rules     group heading cap 1557, Host Grotesk 16 semibold at 92%; items at
- *             a 25 pitch, 80%, bullet at 126 and text at 143; 50 between groups
- *   rewards   intro cap 2062 at 80%; three columns from 116 / 330 / 598 with
- *             Teko 20 headings and 14px items at a 23 pitch, ~60 apart
- *   bars      58 between the rules' last line and the REWARDS bar
- *
- * OPEN WHEN THE TOURNAMENT HAS NOT BEGUN, CLOSED ONCE IT RUNS - which is what
- * the two frames draw: the upcoming page opens both, the ongoing page closes
- * both above its bracket.
- *
- * The copy is shared by every tournament (the frame writes one rule sheet, with
- * the tournament's name in the rewards intro), so it lives once under
- * `messages.competition.detail`.
- */
 export function TournamentRules({
   name,
   running,

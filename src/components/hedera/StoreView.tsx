@@ -20,21 +20,6 @@ import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 import { EXCLUSIVE_RARITIES, type AssetFamily, type AssetRarity, type HederaShelf } from "@/types/hedera";
 
-/**
- * The game store's shelf (the doc's screen 7): the bundles, then every
- * exclusive, filtered by season tag, type and rarity, HBAR first with the
- * naira it's set in. The types are the families the admin sells, read from
- * the API, so a new collection brings its own chip once something in it is on
- * the shelf. The season row shows only when something on the shelf has a
- * season; the bundles only when there are some. Anyone can browse; buying
- * needs a sign-in and a wallet (the exclusive's own page says which). Signed
- * in with a wallet, what the player already holds says OWNED.
- *
- * LIVE THE SHELF IS ONE PLAYER'S: the API answers the store only to a
- * signed-in player (each item says whether they already claimed it), so the
- * page is built empty and the shelf is read here; signed out, it asks for a
- * sign-in. The mock's shelf comes from the page, built ahead.
- */
 export function StoreView({ shelf: built, messages, locale }: { shelf: HederaShelf; messages: Messages; locale: Locale }) {
   const t = messages.hedera;
   const { status } = useAuth();
@@ -126,7 +111,6 @@ export function StoreView({ shelf: built, messages, locale }: { shelf: HederaShe
 
       {shown.length ? (
         <section className={bundles.length ? "mt-16" : "mt-10"}>
-          {/* With no bundles above, the items need no heading: the shelf is what it was. */}
           {bundles.length ? <h2 className={PANEL_TITLE}>{t.store.items}</h2> : null}
           <ul className={bundles.length ? `mt-7 ${GRID}` : GRID}>
             {shown.map((asset, i) => (

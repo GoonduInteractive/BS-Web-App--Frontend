@@ -35,7 +35,6 @@ export function ProductDetail({
   const { add, busy, failed, clearFailed, lines } = useCart();
 
   const sizeGroup = useRef<HTMLDivElement>(null);
-  // A product sold in one colour, or one size, has no picker: "" is its only choice.
   const [colourId, setColourId] = useState(product.colours[0]?.id ?? "");
   const [size, setSize] = useState<string | null>(product.sizes.length ? null : "");
   const [quantity, setQuantity] = useState(1);
@@ -44,15 +43,12 @@ export function ProductDetail({
   const chosen = size === null ? undefined : variantOf(colourId, size);
   const stock = chosen?.stock ?? null;
   const left = roomLeft(stock, chosen?.id, lines);
-  // A choice with less stock than the last one holds the quantity down; choosing back restores it.
   const amount = left === null ? quantity : Math.min(quantity, Math.max(left, 1));
 
-  // A refusal is about what was chosen: it goes with the choice, and doesn't follow to another product.
   useEffect(() => clearFailed(), [clearFailed, colourId, size, quantity]);
 
   return (
     <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[49.1%_39.5%] lg:gap-[2.4%]">
-      {/* ---- Plate ---- */}
       <div className={`relative aspect-628/574 w-full overflow-hidden ${FIELD[product.tile]}`}>
         {product.exclusive ? (
           <span className="text-menu-fg font-body absolute top-5 left-5 z-10 inline-grid h-8.25 w-23 place-items-center text-[0.8125rem] font-semibold tracking-[0.02em] select-none">
@@ -72,7 +68,6 @@ export function ProductDetail({
         />
       </div>
 
-      {/* ---- Options ---- */}
       <div className="lg:pt-1.25">
         <h1 className="font-display text-menu-fg text-h2 leading-none font-semibold tracking-[-0.075em] uppercase">
           {copy.name}
@@ -81,7 +76,6 @@ export function ProductDetail({
           {formatPrice(product.price, locale, t.price)}
         </p>
 
-        {/* ---- Colour: no picker for a product sold in one ---- */}
         {product.colours.length ? (
           <>
         <p id="colour-label" className="font-display text-menu-fg text-h7 mt-7.25 leading-none font-bold tracking-[0.02em] uppercase">
@@ -110,7 +104,6 @@ export function ProductDetail({
           </>
         ) : null}
 
-        {/* ---- Size: no picker for a product sold in one ---- */}
         {product.sizes.length ? (
           <>
         <p id="size-label" className="font-display text-menu-fg text-h7 mt-6.25 leading-none font-bold tracking-[0.02em] uppercase">
@@ -133,11 +126,6 @@ export function ProductDetail({
                 aria-checked={selected}
                 disabled={gone}
                 onClick={() => setSize(option)}
-                // The colour lives ONLY in the branches. Left in the base
-                // string as well, `text-menu-fg` and `text-ink` are two
-                // same-property utilities in one class attribute and the
-                // generated stylesheet's order decides the winner, not this
-                // one - which is how the chosen chip came out white on white.
                 className={`font-display h-13 w-14.25 border text-[1.375rem] leading-none font-semibold tracking-[-0.02em] transition-colors duration-150 ease-gate ${
                   gone
                     ? "border-menu-fg/15 text-menu-fg/30 cursor-not-allowed line-through"
@@ -155,7 +143,6 @@ export function ProductDetail({
           </>
         ) : null}
 
-        {/* ---- Description ---- */}
         <p className="font-display text-menu-fg text-h7 mt-6.5 leading-none font-bold tracking-[0.02em] uppercase">
           {d.description}
         </p>
@@ -163,7 +150,6 @@ export function ProductDetail({
           {copy.description}
         </p>
 
-        {/* ---- Quantity and add ---- */}
         <div className="mt-10 flex flex-wrap items-stretch gap-6.25">
           <div className="border-menu-fg/30 flex h-13.75 w-40 items-center justify-between border px-5">
             <Stepper
@@ -201,11 +187,9 @@ export function ProductDetail({
             {stock === 0 ? d.soldOut : left === 0 ? d.allInCart : d.addToCart}
           </button>
         </div>
-        {/* Says why + has stopped. */}
         {left !== null && left > 0 && amount >= left ? (
           <p className="text-menu-fg/70 font-body text-body-sm mt-3 leading-snug">{d.onlyLeft.replace("{count}", String(left))}</p>
         ) : null}
-        {/* An add the API refused. Always here, so a screen reader hears it; empty, it takes no room. */}
         <p role="alert" className={`text-signal font-body text-body-sm leading-snug ${failed ? "mt-4" : ""}`}>
           {failed ? messages.auth.errors[failed] : null}
         </p>

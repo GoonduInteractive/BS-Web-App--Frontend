@@ -56,17 +56,17 @@
     },
     "competition": {
       "chip": "ỌNỤ ỤZỌ 4",
-      "title": "TODO ig: COMPETITION",
-      "rail": "TODO ig: Competition",
+      "title": "TODO ig: TOURNAMENT",
+      "rail": "TODO ig: Tournament",
       "menu": "TODO ig: TOURNAMENTS",
-      "cta": "TODO ig: DISCOVER THE COMPETITION",
+      "cta": "TODO ig: DISCOVER THE TOURNAMENT",
       "plateAlt": "TODO ig: The pillars of the arena at dusk"
     },
     "cue": {
       "theGame": "TODO ig: DISCOVER THE GAME",
       "characters": "TODO ig: DISCOVER CHARACTERS",
       "community": "TODO ig: DISCOVER COMMUNITY",
-      "competition": "TODO ig: DISCOVER COMPETITION"
+      "competition": "TODO ig: DISCOVER THE TOURNAMENT"
     },
     "characterAlt": "Soma"
   },
@@ -181,13 +181,13 @@
     "backToGate": "BACK TO ỤZỌ",
     "hero": {
       "overline": "TODO ig: RISE THROUGH THE TRIAL",
-      "title": "TODO ig: COMPETITION",
+      "title": "TODO ig: TOURNAMENT",
       "body": "TODO ig: The Tournament of the Gods is where ascendants prove their worth.\nCompete in seasonal events, conquer divine challenges, climb the rankings, and earn rewards worthy of legends.\nEvery battle shapes your legacy.",
       "frontAlt": "TODO ig: Soma facing forward, chi flaring along his arm",
       "rearAlt": "TODO ig: Soma turned away, mid-strike"
     },
     "tabs": {
-      "label": "TODO ig: Competition views",
+      "label": "TODO ig: Tournament views",
       "tournaments": "TODO ig: Tournaments",
       "leaderboards": "TODO ig: Leaderboards"
     },
@@ -374,7 +374,7 @@
       "backToTournaments": "TODO ig: BACK TO TOURNAMENTS",
       "register": "TODO ig: REGISTER FOR TOURNAMENT",
       "registerNow": "TODO ig: REGISTER NOW",
-      "metaTitle": "TODO ig: {name} | Competition | Beyond Service: Trial of the Gods",
+      "metaTitle": "TODO ig: {name} | Tournament | Beyond Service: Trial of the Gods",
       "facts": {
         "status": "TODO ig: STATUS",
         "timeRemaining": "TODO ig: TIME REMAINING",
@@ -522,7 +522,13 @@
       "hoursAgo": "TODO ig: {n} hours ago",
       "daysAgo": "TODO ig: {n} days ago",
       "you": "TODO ig: You",
-      "posted": "TODO ig: Your note is posted."
+      "posted": "TODO ig: Your note is posted.",
+      "empty": {
+        "chip": "TODO ig: COMMUNITY CHALLENGE",
+        "title": "TODO ig: FILL THE WALL",
+        "body": "TODO ig: {n} spaces and not one note yet. Pin an idea, a theory or a shout-out for your region, and be the first name on the wall.",
+        "cta": "TODO ig: PIN THE FIRST NOTE"
+      }
     },
     "map": {
       "title": "TODO ig: ACTIVE PLAYER MAP",

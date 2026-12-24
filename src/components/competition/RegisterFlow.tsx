@@ -21,50 +21,6 @@ import type { Messages } from "@/lib/utils/messages";
 import { formatPrice } from "@/lib/utils/price";
 import type { Tournament } from "@/types/tournament";
 
-/**
- * REGISTER NOW: the JOIN TOURNAMENT sheet, then REGISTRATION SUCCESSFUL.
- *
- * It registers the signed-in player (`lib/api/entries.ts`). Signed out,
- * the trigger goes to Sign In and comes back. A PAID tournament's CONFIRM
- * goes to Paystack instead, and back to the tournament's page. FLAGGED: the
- * sheet doesn't show the entry fee - no frame draws one.
- *
- * ONCE THE PLAYER IS IN, THE TRIGGER IS GONE (the team, 2026-12-08: a REGISTER
- * button still showing after registering confused people). In its place is
- * VIEW DETAILS to `registeredHref`, or nothing where a VIEW DETAILS already
- * sits beside it (the featured card). While a signed-in player's entry is
- * still being read, the trigger keeps its room but isn't shown, so it doesn't
- * flash REGISTER before turning into VIEW DETAILS.
- *
- * YOUR REGION (the team, 2026-12-08): a region is the league a player
- * competes in, not where they live, so it's chosen here, not at sign-up. The
- * sheet starts on the player's region, else the tournament's own (when it's
- * for one region), else asks. Picking another moves the player there
- * (`PUT /v1/player/profile`) before the entry is made, so the profile shows it
- * too. Global isn't offered: it's "open to every region", not a league. The
- * list is read in the browser when the sheet opens.
- *
- * I AM 18 OR OLDER is required, beside the frame's two boxes (the team,
- * 2026-12-08). The API has no field for it: the box gates CONFIRM only.
- * FLAGGED: no frame draws the region field or the third box.
- *
- * CONFIRM SENDS NOTHING UNTIL THE SHEET IS RIGHT (the human, 2026-12-08): every
- * box ticked and, for a tournament that's for one region, that region chosen.
- * The first press says what's wrong - a line under the region and one under the
- * boxes, the field and the unticked boxes outlined in signal - and moves focus
- * to the first; each goes as it's put right. The list still starts on the
- * player's own region, so a player from elsewhere changes it themselves, which
- * changes their profile too. A tournament whose region isn't on the list (an
- * inactive one) can't be matched, so it takes any.
- *
- * SOME TOURNAMENTS NEED A HEDERA EXCLUSIVE (the backend, 2026-12-17). The
- * sheet says so before anything is filled in. A player who owns none is
- * turned away by the API and shown where to get one, on the address it gives,
- * in a new tab: this one keeps the sheet, its answers still in, for when they
- * come back. When the API couldn't check, the sheet says to try again and
- * never sends them to the store: they may already own one. FLAGGED: no frame
- * draws either, and Sophia's tutorial isn't delivered yet; it goes on that sheet.
- */
 export function RegisterFlow({
   tournament,
   messages,
@@ -79,14 +35,7 @@ export function RegisterFlow({
   messages: Messages;
   locale: Locale;
   profileHref: string;
-  /** Where VIEW DETAILS goes once the player is in; null draws nothing there. */
   registeredHref: string | null;
-  /**
-   * The trigger's label and dressing. The featured card's is REGISTER NOW on a
-   * black fill with red brackets on the linen; the tournament page's hero is
-   * REGISTER FOR TOURNAMENT in signal with white brackets on the dark ground.
-   * Defaults are the card's.
-   */
   label?: string;
   tone?: "ink" | "signal";
   field?: "light" | "dark";
@@ -96,9 +45,7 @@ export function RegisterFlow({
   const [rules, setRules] = useState(false);
   const [available, setAvailable] = useState(false);
   const [adult, setAdult] = useState(false);
-  // CONFIRM was pressed: from then on the sheet says what's still missing.
   const [tried, setTried] = useState(false);
-  // The region the player picked in the sheet; null until they pick one.
   const [picked, setPicked] = useState<string | null>(null);
   const rulesBox = useRef<HTMLInputElement>(null);
   const availableBox = useRef<HTMLInputElement>(null);
@@ -137,7 +84,6 @@ export function RegisterFlow({
   const suggested = current ?? choices.find((r) => r.slug === tournament.regionSlug);
   const region = picked ?? suggested?.id ?? "";
 
-  // What stops CONFIRM. The tournament's own region, when it's for one.
   const home = choices.find((r) => r.slug === tournament.regionSlug);
   const regionError = !region
     ? t.register.errors.regionMissing
@@ -157,18 +103,14 @@ export function RegisterFlow({
         await setMyRegion(regionId);
         void queries.invalidateQueries({ queryKey: MY_PROFILE });
       };
-      // A gated tournament can turn the player away, so their region only moves once they're in.
-      // The entry carries its own region, so one that won't save doesn't undo it.
       if (tournament.requiresExclusive && !tournament.fee) {
         await enterTournament(tournament.slug, regionId);
         await move().catch(() => {});
         return "joined" as const;
       }
-      // Saved on the profile too, as the tip says: a paid entry goes through the payment,
-      // which has no region of its own, so the profile's is the one that counts there.
       await move();
       if (tournament.fee) {
-        const back = `${window.location.origin}/${locale}/competition/${tournament.slug}`;
+        const back = `${window.location.origin}/${locale}/tournament/${tournament.slug}`;
         window.location.assign(await payEntryFee(tournament.id, back));
         return "paying" as const;
       }
@@ -177,7 +119,6 @@ export function RegisterFlow({
     },
     onSuccess: (outcome) => {
       if (outcome !== "joined") return;
-      // In at once, so the trigger turns into VIEW DETAILS behind the success sheet.
       queries.setQueryData(key, { registered: true });
       void queries.invalidateQueries({ queryKey: key });
       setStep("done");
@@ -186,12 +127,10 @@ export function RegisterFlow({
       if (exclusiveRequired(e)) setStep("exclusive");
     },
   });
-  // Where to get an exclusive: the API's own address; the site's Hedera page only if it sent none.
   const storeUrl = exclusiveRequired(join.error)?.storeUrl ?? `/${locale}/hedera`;
 
   const open = () => {
     if (status === "signed-out") return router.push(authHref(locale, "sign-in", window.location.pathname));
-    // A failure from an earlier try doesn't belong to this one.
     join.reset();
     setStep("form");
   };
@@ -227,7 +166,6 @@ export function RegisterFlow({
         .replace("{total}", String(tournament.slots.total))
     : "";
 
-  // Signed in, but the entry not read yet: REGISTER or VIEW DETAILS isn't known.
   const unknown = status === "loading" || (status === "signed-in" && entry.isPending);
 
   return (
@@ -257,7 +195,6 @@ export function RegisterFlow({
         </span>
       )}
 
-      {/* ---- JOIN TOURNAMENT ---- */}
       <TornDialog
         open={step === "form"}
         onClose={close}
@@ -288,7 +225,6 @@ export function RegisterFlow({
           </p>
         ) : null}
 
-        {/* The player's region: the sheet's facts' label over the site's dropdown, square like its boxes. */}
         <div className="mt-8 max-w-80">
           <InfoTip tone="ink" label={t.register.regionTipLabel} tip={t.register.regionTip}>
             <label id={`${regionField}-label`} htmlFor={regionField} className="text-slate font-body text-body-sm">
@@ -353,14 +289,12 @@ export function RegisterFlow({
           >
             {t.register.confirm}
           </BracketButton>
-          {/* Always in the sheet, so a screen reader hears it; empty, it takes no room. */}
           <p role="alert" className={`text-signal font-body text-body-sm leading-snug ${failed ? "mt-4" : ""}`}>
             {failed}
           </p>
         </div>
       </TornDialog>
 
-      {/* ---- A HEDERA EXCLUSIVE IS NEEDED: the success sheet's anatomy, with a lock for the tick ---- */}
       <TornDialog
         open={step === "exclusive"}
         onClose={close}
@@ -395,7 +329,6 @@ export function RegisterFlow({
         </button>
       </TornDialog>
 
-      {/* ---- REGISTRATION SUCCESSFUL ---- */}
       <TornDialog
         open={step === "done"}
         onClose={close}
@@ -404,7 +337,6 @@ export function RegisterFlow({
         maxWidthClassName="max-w-[43.6875rem]"
         className="flex flex-col items-center px-6 pt-16.75 pb-12 text-center"
       >
-        {/* 124 square, signal, white tick - the merch confirmation's disc. */}
         <span aria-hidden className="bg-signal grid size-31 shrink-0 place-items-center rounded-full">
           <svg
             viewBox="0 0 44 34"
@@ -443,7 +375,6 @@ export function RegisterFlow({
   );
 }
 
-/** One label-over-value pair of the sheet's facts. */
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div>
@@ -467,7 +398,6 @@ function Check({
   checked: boolean;
   onChange: (next: boolean) => void;
   label: string;
-  /** Unticked after CONFIRM: outlined in signal. */
   invalid: boolean;
   describedBy?: string;
 }) {

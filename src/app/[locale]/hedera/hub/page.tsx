@@ -10,7 +10,6 @@ import { pageMetadata } from "@/lib/seo";
 import { LOCALES, isLocale } from "@/lib/utils/locales";
 import { getMessages } from "@/lib/utils/messages";
 
-/** The Hedera hub (the doc's screen 2). One player's own: read in the browser. */
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }

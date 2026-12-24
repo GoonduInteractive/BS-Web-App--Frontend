@@ -13,18 +13,8 @@ import type { Messages } from "@/lib/utils/messages";
 import { WalletError, walletFor } from "@/lib/wallet";
 import type { HederaAsset } from "@/types/hedera";
 
-/**
- * `rejected`, `mismatch`, `unassociated`: the approval stopped, and the player stays on it to try again.
- * `unearned`: the API has no award of this trophy left to claim, which trying again won't change.
- */
 type Phase = "intro" | "associate" | "associating" | "rejected" | "mismatch" | "unassociated" | "sending" | "failed" | "unearned";
 
-/**
- * Claiming a free exclusive or an earned trophy (the doc's screen 10, flow C), on the paper sheet
- * SHARE YOUR THOUGHTS uses: claim; approve the collection in the wallet's own
- * provider if it hasn't (a Magic wallet associates by itself); then the mint
- * queue, watched until it's confirmed or failed, with a retry.
- */
 export function ClaimDialog({
   asset,
   open,
@@ -43,10 +33,8 @@ export function ClaimDialog({
   const [claimId, setClaimId] = useState<string | null>(null);
   const job = useClaim(claimId);
   const wallet = link.data;
-  // "HashPack" or "Magic": where the player approves the collection.
   const provider = wallet ? walletName(wallet.provider, messages) : "";
 
-  // The mint's own word decides once it's under way.
   const mint = phase === "sending" && claimId ? job.data?.status : undefined;
   const done = mint === "confirmed";
   const failed = phase === "failed" || mint === "failed";
@@ -62,10 +50,6 @@ export function ClaimDialog({
     }
   };
 
-  // Whether the wallet has the collection is the backend's to say (it reads the chain): asked when
-  // CLAIM is pressed, rather than asking for an approval the wallet already gave. When it can't
-  // say, a wallet made with automatic association (Magic) goes straight to the claim. So does an
-  // exclusive whose collection the API doesn't name (trophies): there's nothing to approve by.
   const [checking, setChecking] = useState(false);
   const claim = async () => {
     if (!wallet || checking) return;

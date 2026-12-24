@@ -8,19 +8,15 @@ import { isAssociated } from "@/lib/api/hedera";
 import type { Collection } from "@/lib/hedera/collections";
 import { WalletError, walletFor, walletReady } from "@/lib/wallet";
 
-/** `unconfirmed`: the wallet said yes, and Hedera still hadn't recorded it when we stopped asking. */
 export type ApprovalStep = "ask" | "approving" | "confirming" | "rejected" | "mismatch" | "failed" | "unconfirmed" | "done";
 
-/** The backend reads approvals from the Mirror Node, which runs a few seconds behind the network. */
 const CHECKS = 8;
 const CHECK_EVERY_MS = 3_000;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Whether each collection is allowed, in order. Null where the backend can't say. */
 const answers = (ids: readonly string[]) => Promise.all(ids.map((id) => isAssociated(id).catch(() => null)));
 
-/** True once none of them reads as refused. One that can't be read, after the wallet said yes, is taken at its word. */
 async function recorded(ids: readonly string[], checks: number): Promise<boolean> {
   for (let left = checks; ; left--) {
     const said = await answers(ids);
@@ -30,12 +26,6 @@ async function recorded(ids: readonly string[], checks: number): Promise<boolean
   }
 }
 
-/**
- * The collections the linked wallet hasn't allowed yet, and the way to allow
- * them, all in one request. Asked before a payment, since an NFT can't be sent
- * to a wallet that hasn't allowed its collection. A Magic wallet allows them by
- * itself, so it is never asked: a new one has no HBAR for the network fee.
- */
 export function useCollectionApproval(collections: readonly Collection[]) {
   const client = useQueryClient();
   const link = useWalletLink();
@@ -57,7 +47,6 @@ export function useCollectionApproval(collections: readonly Collection[]) {
   const missing = applies ? (unapproved.data ?? []) : [];
   const provider = missing.length ? wallet?.provider : undefined;
 
-  // The wallet's code is fetched now, so it opens at once when the player presses.
   useEffect(() => {
     if (provider && walletReady(provider)) void walletFor(provider).prepare().catch(() => undefined);
   }, [provider]);
@@ -74,7 +63,6 @@ export function useCollectionApproval(collections: readonly Collection[]) {
 
   const approve = async () => {
     if (!wallet) return;
-    // Last time the wallet did say yes: it may have been recorded since, and then there's nothing to ask.
     if (step === "unconfirmed" && (await confirm(1))) return;
     setStep("approving");
     try {

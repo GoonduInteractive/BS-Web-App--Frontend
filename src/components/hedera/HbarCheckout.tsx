@@ -27,20 +27,16 @@ import type { FiatPrice, HederaAsset, PaymentItem } from "@/types/hedera";
 
 type Wanted = { kind: "asset" | "bundle" | "order"; id: string };
 
-/** What's being paid for, and how it's drawn. */
 type Buying = {
   item: PaymentItem;
   price: FiatPrice;
   hbarEstimate?: number | null;
   asset?: HederaAsset;
   cards?: BundleCardArt[];
-  /** The collections its NFTs come from, which the wallet has to allow before it's paid for. */
   collections: Collection[];
-  /** A merch order's price before the HBAR discount. */
   before?: { amount: number; pct: number };
 };
 
-/** Null when it can't be bought: off the store, sold out, or never for sale. */
 async function read({ kind, id }: Wanted): Promise<Buying | null> {
   if (kind === "asset") {
     const asset = await getAsset(id);
@@ -65,7 +61,6 @@ async function read({ kind, id }: Wanted): Promise<Buying | null> {
       collections: await collectionsOf(items, shelf.assets),
     };
   }
-  // Paid in HBAR, a merch order costs a little less (the admin's Treasury setting; the team, 2026-11-23).
   const [placed, pct] = await Promise.all([getOrderSummary(id), getHbarDiscountPct()]);
   const off = hbarDiscountOff(placed.total, pct);
   return {
@@ -76,23 +71,6 @@ async function read({ kind, id }: Wanted): Promise<Buying | null> {
   };
 }
 
-/**
- * HBAR checkout (the doc's screen 11, flow D): what's being bought, what it
- * costs and the wallet it goes to, then on to NOWPayments' page to pay, as
- * merch does (2026-12-15: nothing is paid from here any more, and nothing goes
- * to the Treasury). `?asset=` is an exclusive, `?bundle=` a bundle; `?order=`,
- * a merch or comics order, is the mock's alone, since live that checkout goes
- * to NOWPayments itself.
- *
- * A wallet that hasn't allowed the collection yet is asked to first
- * (`ApproveFirst`; the user, 2026-12-17), since it couldn't be sent what was
- * paid for.
- *
- * THE ORDER IS PLACED ON THE PRESS, not on arrival, so looking at this page
- * leaves no unpaid order behind. If the payment page then won't open, the
- * next press pays the same order. The way back is the receipt, which an
- * unpaid order can be paid from too.
- */
 export function HbarCheckout({ messages, locale }: { messages: Messages; locale: Locale }) {
   const t = messages.hedera.checkout;
   const params = useSearchParams();
@@ -146,7 +124,6 @@ export function HbarCheckout({ messages, locale }: { messages: Messages; locale:
           ) : b.cards ? (
             <BundleArt cards={b.cards} alt="" sizes="240px" />
           ) : (
-            // A merch order has no picture of its own: the stand-in art fills the slot (`lib/hedera/art.ts`).
             <HederaArt art="orderItem" variant="tile" />
           )}
         </div>

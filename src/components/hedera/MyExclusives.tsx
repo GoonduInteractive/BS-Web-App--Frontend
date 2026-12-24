@@ -16,20 +16,6 @@ import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 import type { HederaAsset, HederaSeason } from "@/types/hedera";
 
-/**
- * My exclusives (the doc's screen 8): what's in the linked wallet - minting
- * ones say so - the trophies earned in the game and the free exclusives, both
- * waiting to be claimed. States: owned, earned, claimable, empty, and no
- * wallet yet.
- *
- * SEASONS (the team, 2026-12-08: "I can go in my assets ... filter ... which
- * assets I had from XYZ season"): the store's season row, over both lists,
- * when anything here has a season. An exclusive from a season that has ended
- * stays here from the wallet's own record (`splitExclusives`).
- *
- * TYPES (2026-12-15): the same row for families, named and ordered as the API
- * has them, once there are two here to tell apart. Trophies are one of them.
- */
 export function MyExclusives({ messages, locale }: { messages: Messages; locale: Locale }) {
   const t = messages.hedera.exclusives;
   const link = useWalletLink();
@@ -53,11 +39,9 @@ export function MyExclusives({ messages, locale }: { messages: Messages; locale:
     return <EmptyState glyph="gem" title={t.empty.title} body={t.empty.body} cta={{ href: `/${locale}/hedera/store`, label: t.empty.cta }} className="pt-10" />;
   }
 
-  // The seasons anything here is from, in the order they first appear; a pick that has gone counts as none.
   const tagged = everything.map((a) => a.season).filter((s): s is HederaSeason => s !== null);
   const seasons = tagged.filter((s, i) => tagged.findIndex((u) => u.id === s.id) === i);
   const picked = seasons.some((s) => s.id === season) ? season : null;
-  // The same for types. One the API's list hasn't got still gets its chip, after the rest.
   const here = new Map(everything.map((a) => [a.family, a.familyName]));
   const order = [...new Set([...(shelf.data?.families ?? []).map((f) => f.id), ...here.keys()])];
   const families = order.flatMap((id) => {
@@ -69,7 +53,6 @@ export function MyExclusives({ messages, locale }: { messages: Messages; locale:
   const held = all.held.filter((h) => shown(h.asset));
   const earned = all.earned.filter(shown);
   const claimable = all.claimable.filter(shown);
-  // Both wait on a claim: the trophies first, being the player's already.
   const toClaim = [
     { title: t.earned, assets: earned },
     { title: t.claimable, assets: claimable },

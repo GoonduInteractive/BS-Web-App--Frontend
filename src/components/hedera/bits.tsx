@@ -2,6 +2,7 @@ import { ExternalLink, Globe, Loader2, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import type { ReactNode } from "react";
 
+// plain clsx: tailwind-merge doesn't know our text-body sizes and drops the color next to them
 import { clsx as cn } from "clsx";
 
 import { HederaArt } from "@/components/hedera/HederaArt";
@@ -16,14 +17,6 @@ import type { Messages } from "@/lib/utils/messages";
 import { isRemoteImage } from "@/lib/utils/remote-image";
 import type { AssetRarity, HederaAsset } from "@/types/hedera";
 
-/*
- * `clsx`, NOT `cn`, IN THIS SECTION: `cn` is tailwind-merge with no knowledge
- * of the site's own size tokens, so it reads `text-body` and `text-body-sm` as
- * colours and drops whichever colour class sits beside them (the Chip bug of
- * 2026-09-26). Nothing here relies on merging, so plain joining is safe.
- */
-
-/** Something under way: a wallet step, a mint, a payment being confirmed. `light` on the paper sheets. */
 export function Busy({ children, tone = "dark", className }: { children: ReactNode; tone?: "dark" | "light"; className?: string }) {
   return (
     <p role="status" className={cn(tone === "dark" ? "text-menu-fg" : "text-ink", "font-body text-body flex items-center gap-3", className)}>
@@ -33,7 +26,6 @@ export function Busy({ children, tone = "dark", className }: { children: ReactNo
   );
 }
 
-/** A step that stopped: the player said no, or something didn't answer. */
 export function Stopped({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <p role="alert" className={cn("text-signal font-body text-body-sm leading-snug", className)}>
@@ -42,7 +34,6 @@ export function Stopped({ children, className }: { children: ReactNode; classNam
   );
 }
 
-/** The doc's rule for every wallet screen: say what is public on the chain. */
 export function PublicNote({ messages, className }: { messages: Messages; className?: string }) {
   return (
     <p className={cn(QUIET, "flex gap-2.5", className)}>
@@ -62,7 +53,6 @@ export function HashscanLink({
   kind: "transaction" | "account" | "token";
   value: string;
   label: string;
-  /** `light` on the paper sheets. */
   tone?: "dark" | "light";
   className?: string;
 }) {
@@ -79,16 +69,6 @@ export function HashscanLink({
   );
 }
 
-/**
- * A PANEL whose content stops at reading width (a form, a receipt, a wallet
- * step), which left the card's right half empty on a wide screen (the human,
- * 2026-12-01). From `xl` the screen's picture fills that side, out to the
- * card's edges; below `xl` there is no room beside the content, so it is the
- * plain panel.
- *
- * `data-panel-art` tells `HederaFrame` the picture has come down here, so the
- * one beside the title steps aside: one picture per screen.
- */
 export function ArtPanel({ art, children }: { art: HederaArtKey; children: ReactNode }) {
   return (
     <section
@@ -103,7 +83,6 @@ export function ArtPanel({ art, children }: { art: HederaArtKey; children: React
   );
 }
 
-/** A state that interrupts a screen: no wallet, the service down, an order not found. */
 export function Notice({
   icon: Icon,
   title,
@@ -116,7 +95,6 @@ export function Notice({
   title: string;
   body: ReactNode;
   cta?: { href: string; label: string };
-  /** A second action that isn't a link: TRY AGAIN. */
   action?: ReactNode;
   className?: string;
 }) {
@@ -143,10 +121,6 @@ export function Notice({
   );
 }
 
-/**
- * The ground behind an exclusive's art, by rarity, from tokens the site
- * already has. No frame says which colour a rarity is. FLAGGED.
- */
 const RARITY_FIELD: Record<AssetRarity, string> = {
   common: "bg-ash",
   rare: "bg-slate",
@@ -168,13 +142,11 @@ export function AssetArt({
 }) {
   return (
     <div className={cn("relative aspect-[4/5] w-full overflow-hidden rounded-lg", RARITY_FIELD[asset.rarity], className)}>
-      {/* No picture (an owned exclusive whose record has none): the rarity's ground alone. */}
       {asset.image ? (
         <Image
           src={asset.image}
           alt={asset.imageAlt}
           fill
-          // An admin's upload is a link to the backend's storage, which next.config doesn't list.
           unoptimized={isRemoteImage(asset.image)}
           priority={priority}
           sizes={sizes}
@@ -185,25 +157,13 @@ export function AssetArt({
   );
 }
 
-/** Every card in a bundle's stack has the same box: inset in the art's 4:5, so the cards behind can turn out without leaving it. */
 const STACK_CARD = "absolute inset-x-[8%] top-[4%] bottom-[4%] overflow-hidden rounded-lg ring-1";
 
-/**
- * The cards behind the top one, the farthest first: turned out to either side
- * and fanned a little wider on hover. The angles keep a fanned card inside the
- * shelf's gutter. Under reduced motion they don't fan.
- */
 const BEHIND = [
   "rotate-[5deg] translate-x-[4%] -translate-y-[1%] motion-safe:group-hover:rotate-[8deg] motion-safe:group-hover:translate-x-[7%]",
   "-rotate-[5deg] -translate-x-[4%] -translate-y-[1%] motion-safe:group-hover:-rotate-[8deg] motion-safe:group-hover:-translate-x-[7%]",
 ];
 
-/**
- * A bundle's art: a small stack of cards (the team, 2026-12-08). The top card
- * is the bundle's cover, or its first item; up to two more items lie behind
- * it. The bundle's page shows every item. `children` sit on the top card (a
- * badge). No frame draws a bundle.
- */
 export function BundleArt({
   cards,
   alt,
@@ -212,7 +172,6 @@ export function BundleArt({
   className,
   children,
 }: {
-  /** Top card first. */
   cards: readonly BundleCardArt[];
   alt: string;
   sizes: string;
@@ -243,7 +202,6 @@ export function BundleArt({
           className={cn(
             STACK_CARD,
             ground(card),
-            // A lighter rim than the top card's: the art is on black, so the edge is what shows the card is there.
             "ring-menu-fg/25 transition-[rotate,translate] duration-500 ease-out motion-reduce:transition-none",
             BEHIND[behind.length === 1 ? 1 : i],
           )}
@@ -266,7 +224,6 @@ export function BundleArt({
   );
 }
 
-/** "Epic · Skins": the family in the admin's own words. */
 export function AssetKind({ asset, messages, className }: { asset: HederaAsset; messages: Messages; className?: string }) {
   return (
     <p className={cn("text-menu-fg/70 font-body text-body-sm leading-none", className)}>
@@ -275,17 +232,12 @@ export function AssetKind({ asset, messages, className }: { asset: HederaAsset; 
   );
 }
 
-/**
- * A price on the shelf: the HBAR estimate first, the naira it's set in after.
- * The payment page has the exact HBAR. A free exclusive says FREE.
- */
 export function AssetPrice({
   asset,
   messages,
   locale,
   size = "md",
 }: {
-  /** An exclusive, or a bundle. */
   asset: Pick<HederaAsset, "price" | "hbarEstimate">;
   messages: Messages;
   locale: Locale;
@@ -301,7 +253,6 @@ export function AssetPrice({
       </div>
     );
   }
-  // No estimate from the backend: the price it's set in is the figure, and the payment page has the HBAR.
   const hbar = estimateHbar(asset);
   if (hbar === null) {
     return <p className={cn("font-display text-menu-fg leading-none font-semibold", big)}>{formatFiat(asset.price, locale, messages)}</p>;

@@ -1,35 +1,9 @@
 import type { CommunityNote } from "@/types/community";
 
-/**
- * Where a new note goes on the wall, and how the wall makes room for it.
- *
- * THE RULE, from the human: a new note must never cover another. It goes where
- * the visitor is looking - the middle of their view - and if a note is already
- * there, that note is pushed aside to make room, and whatever it bumps into is
- * pushed in turn, until nothing overlaps. The reference wall (Frame
- * 1984078901.png) packs cards edge to edge, so "room" is a card's box plus a
- * small gap, not a clearing.
- *
- * HOW. The new card is placed and pinned. Then, for a bounded number of
- * passes, every overlap that involves a DISTURBED card - the new one, or one
- * already pushed - is separated along the axis that needs the smaller move,
- * the card further from the new one moving (so the push radiates outward from
- * the visitor's note), by the overlap plus GAP; the moved card becomes
- * disturbed in turn. Overlaps elsewhere on the wall are the frame's own - it
- * lets cards touch and lap by a few pixels - and are left exactly as they are:
- * only the corner the visitor is working in rearranges. Moves are clamped to
- * the canvas. A handful of passes settles it; the cap is there so a
- * pathological board cannot spin.
- */
-
 export const CARD_WIDTH = 416;
 export const GAP = 12;
 
-/**
- * A card's height, from its copy: the frame's short note (two lines) is 232
- * and its long one (eight lines) is 384 - 182 of chrome and 25 a line, at the
- * ~48 characters a line the handwriting fits in the card's 352px of text.
- */
+// 232px for a short note, 384 for a long one: 182px of chrome plus 25px a line, ~48 characters a line.
 export function noteHeight(body: string): number {
   const lines = Math.max(1, Math.ceil(body.length / 48));
   return 182 + lines * 25;
@@ -46,7 +20,6 @@ export function placeNote(
   bounds: { width: number; height: number },
 ): readonly CommunityNote[] {
   const h = noteHeight(fresh.body);
-  // Centred in the view, kept on the canvas.
   const x = Math.round(Math.max(0, Math.min(bounds.width - CARD_WIDTH, view.x + view.w / 2 - CARD_WIDTH / 2)));
   const y = Math.round(Math.max(0, Math.min(bounds.height - h, view.y + view.h / 2 - h / 2)));
   const placed: CommunityNote = { ...fresh, x, y };
@@ -69,7 +42,6 @@ export function placeNote(
         const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) + GAP;
         const oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) + GAP;
         if (ox <= 0 || oy <= 0) continue;
-        // The one to move: never the pinned card; otherwise the further one.
         const mover = i === pinned ? j : j === pinned ? i : dist(a) >= dist(b) ? i : j;
         const other = mover === i ? j : i;
         const m = boxes[mover];

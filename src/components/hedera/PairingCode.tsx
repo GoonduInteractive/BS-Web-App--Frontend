@@ -2,12 +2,6 @@
 
 import { useEffect, useState } from "react";
 
-/**
- * The HashPack pairing code: WalletConnect's pairing URI as a QR code, one SVG
- * path in the current text colour, with a two-module quiet zone. The encoder
- * (`qrcode`) is fetched when there's a code to draw, not with the page.
- * Decorative here: the box around it carries the label.
- */
 export function PairingCode({ uri, className }: { uri: string; className?: string }) {
   const [code, setCode] = useState<{ uri: string; size: number; path: string } | null>(null);
 
@@ -24,7 +18,6 @@ export function PairingCode({ uri, className }: { uri: string; className?: strin
     };
   }, [uri]);
 
-  // A code drawn for an earlier pairing is never shown for this one.
   if (!code || code.uri !== uri) return null;
   return (
     <svg aria-hidden viewBox={`-2 -2 ${code.size + 4} ${code.size + 4}`} shapeRendering="crispEdges" className={className}>

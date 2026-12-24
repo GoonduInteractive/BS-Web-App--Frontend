@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { LogOutGlyph } from "@/components/profile/ProfileGlyphs";
 
-/** The profile card's Log Out. Ends the session and leaves the profile for The Game. */
 export function LogOutButton({ label, locale }: { label: string; locale: string }) {
   const { signOut } = useAuth();
   const router = useRouter();

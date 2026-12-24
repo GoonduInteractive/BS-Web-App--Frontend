@@ -27,8 +27,6 @@ export function AccountMenu({
   const pathname = usePathname();
   const router = useRouter();
 
-  // A signed-out visitor cannot stay on a profile page; everywhere else they
-  // stay where they are and the header simply shows JOIN again.
   const logOut = async () => {
     setOpen(false);
     await signOut();
@@ -47,8 +45,7 @@ export function AccountMenu({
       setOpen(false);
       trigger.current?.focus();
     };
-    // Pointer rather than click: a mousedown outside should dismiss before the
-    // click lands, so the menu never eats the first interaction elsewhere.
+    // pointerdown, not click, so an outside press closes the menu before its click lands
     const onPointerDown = (event: PointerEvent) => {
       if (root.current?.contains(event.target as Node)) return;
       setOpen(false);
@@ -142,7 +139,6 @@ export function AccountMenu({
                 </span>
               </Link>
 
-              {/* The Hedera hub, only while the section is on (`lib/hedera/mode.ts`). */}
               {HEDERA_ON ? (
                 <Link
                   href={`/${locale}/hedera/hub`}

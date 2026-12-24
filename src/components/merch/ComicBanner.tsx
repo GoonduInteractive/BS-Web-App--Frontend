@@ -2,16 +2,6 @@ import { TornBanner } from "@/components/ui/TornBanner";
 import type { Messages } from "@/lib/utils/messages";
 import type { ComicIssue } from "@/types/merch";
 
-/**
- * A comic issue as a LANDSCAPE banner - `TornBanner` fed from the issue's
- * cover parts and its copy in `messages.merch.comics`. The composition itself
- * (band, vertical tear, figure) lives in `TornBanner`, which the news cards
- * also draw from CMS fields; this is only the mapping.
- *
- * The render carries transparent padding, so contain leaves the figure short
- * of the banner's height. The scale closes that; it rides on the `scale`
- * property, which is separate from `transform` in v4.
- */
 export function ComicBanner({
   issue,
   messages,

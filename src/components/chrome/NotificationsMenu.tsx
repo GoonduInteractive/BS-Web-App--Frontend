@@ -13,7 +13,6 @@ import { isLocale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 import type { PlayerNotification } from "@/types/seeds";
 
-/** "3 min ago", in the page's language where the browser has it. */
 function ago(iso: string, locale: string, justNow: string): string {
   const seconds = (Date.parse(iso) - Date.now()) / 1000;
   if (!Number.isFinite(seconds)) return "";
@@ -34,16 +33,8 @@ function ago(iso: string, locale: string, justNow: string): string {
   return format.format(Math.round(seconds / size), unit);
 }
 
-/** The website's own sections a notification may open. */
-const SITE_SECTIONS = new Set(["the-game", "characters", "community", "competition", "about", "news", "comics", "merch", "profile", "terms", "privacy", "hedera"]);
+const SITE_SECTIONS = new Set(["the-game", "characters", "community", "tournament", "competition", "about", "news", "comics", "merch", "profile", "terms", "privacy", "hedera"]);
 
-/**
- * Where a notification leads ON THIS WEBSITE, in the page's language, or null.
- * A player stays on the site: a link to the admin, another site, or a path
- * that isn't one of the site's sections isn't followed (clicking it only
- * marks it read). The API's `cta_url` has led to the admin (the human,
- * 2026-11-18). FLAGGED: ask the backend for website paths on player notifications.
- */
 function destination(href: string | undefined, locale: string): string | null {
   if (!href) return null;
   let url: URL;
@@ -61,22 +52,6 @@ function destination(href: string | undefined, locale: string): string | null {
   return `/${locale}/${parts.join("/")}${url.search}${url.hash}`;
 }
 
-/**
- * The signed-in player's notifications: a bell beside their avatar, with
- * the unread count on it, opening the latest under it in the account menu's
- * dark panel. Opening one marks it read and, when it leads somewhere on the
- * website, goes there; "Mark all as read" clears the count.
- *
- * READ STAYS READ. What the player marks is held here (`readHere`,
- * `allReadUpTo`) and shown read whatever the list says meanwhile: the API
- * is slow to wake on Render, and a re-read of the list (every minute, or
- * coming back to the tab) that lands before it has saved the mark used to
- * put the unread dot back. Once the API answers, the list is read again;
- * if it refused, the mark is taken back and the player told.
- *
- * No frame draws this. Built from the header's own pieces: the bell sits in
- * the avatar's circle, the panel is the account menu's.
- */
 export function NotificationsMenu({ messages, locale }: { messages: Messages; locale: string }) {
   const t = messages.notifications;
   const feed = useMyNotifications();
@@ -87,14 +62,11 @@ export function NotificationsMenu({ messages, locale }: { messages: Messages; lo
   const trigger = useRef<HTMLButtonElement>(null);
 
   const [readHere, setReadHere] = useState<ReadonlySet<string>>(() => new Set());
-  // "Mark all as read" covers everything up to the newest notification then shown; newer ones stay unread.
   const [allReadUpTo, setAllReadUpTo] = useState<number | null>(null);
   const isRead = (n: PlayerNotification) =>
     n.read || readHere.has(n.id) || (allReadUpTo !== null && Date.parse(n.sentAt) <= allReadUpTo);
 
   const items = feed.data?.items ?? [];
-  // With everything marked, what's left unread is in the list (the newest come first);
-  // otherwise the API's count, less what was marked here and it hasn't caught up with.
   const unread = !feed.data
     ? 0
     : allReadUpTo !== null
@@ -144,7 +116,7 @@ export function NotificationsMenu({ messages, locale }: { messages: Messages; lo
       setOpen(false);
       trigger.current?.focus();
     };
-    // As the account menu: a press outside dismisses before its click lands.
+    // same as AccountMenu: close on pointerdown outside
     const onPointerDown = (event: PointerEvent) => {
       if (!root.current?.contains(event.target as Node)) setOpen(false);
     };
@@ -182,7 +154,6 @@ export function NotificationsMenu({ messages, locale }: { messages: Messages; lo
         <div
           role="dialog"
           aria-label={t.title}
-          // The phone's header leaves no room to hang it off the bell: it spans the screen under the bar.
           className="bg-menu fixed inset-x-4 top-19 z-50 rounded-md shadow-lg sm:absolute sm:inset-x-auto sm:top-[calc(100%+0.75rem)] sm:right-0 sm:w-[22.5rem]"
         >
           <div className="flex items-center justify-between gap-4 px-4 pt-4 pb-3.5">

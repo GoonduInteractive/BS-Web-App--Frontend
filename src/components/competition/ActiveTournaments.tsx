@@ -14,7 +14,6 @@ export async function ActiveTournaments({
 }) {
   const tournaments = await orOnRequest("competition (active tournaments)", () => getActiveTournaments(locale));
   const t = messages.competition.active;
-  // Nothing beside the featured one: the section has nothing to browse.
   if (!tournaments.length) return null;
 
   return (

@@ -8,23 +8,8 @@ import { MY_SEEDS } from "@/hooks/useSeeds";
 import { ApiError } from "@/lib/api/client";
 import { reportReading, reportReadingOnLeave } from "@/lib/api/library";
 
-/** The API's heartbeat is about thirty seconds. */
 const REPORT_EVERY = 30_000;
 
-/**
- * Reports a chapter being read, which is what earns Seeds for it: the
- * furthest page reached and the seconds actually spent reading, every thirty
- * seconds and when the tab is hidden or the reader left.
- *
- * - A page is an element under `container` carrying `data-page` (1-based). It
- *   counts as reached once its top passes the middle of the screen.
- * - A second counts while the tab is in view and focused and the pages aren't
- *   covered (`paused`, the capture shield): an open tab nobody reads earns nothing.
- *
- * Once the API says the chapter is completed there is nothing left to report.
- * A refusal (not their chapter, the session over) stops the reports too; a
- * failed connection keeps its seconds for the next one.
- */
 export function useReadingProgress({
   chapterId,
   container,
@@ -72,7 +57,6 @@ export function useReadingProgress({
       const progress = { page, seconds };
       seconds = 0;
       if (leaving) {
-        // The tab is hidden or closing: a request that outlives the page, and no answer to wait for.
         reportedPage = page;
         reportReadingOnLeave(chapterId, progress);
         return;
@@ -97,8 +81,6 @@ export function useReadingProgress({
     };
 
     const every = window.setInterval(report, REPORT_EVERY);
-    // A hidden tab, or a page being left (`pagehide` is the one every browser fires on the way
-    // out). Whichever comes first reports; the other finds nothing new to say.
     const onHide = () => {
       if (document.visibilityState === "hidden") report(true);
     };

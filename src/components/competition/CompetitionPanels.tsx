@@ -7,30 +7,6 @@ import { TornDivider } from "@/components/ui/TornDivider";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import type { Messages } from "@/lib/utils/messages";
 
-/**
- * The torn edge, the tabs, and the two panels they switch between.
- *
- * The tournaments panel is the page the Competition frame draws; the
- * leaderboard panel is `leaderboard.png`. Both are Server Components rendered by
- * the page and handed here as nodes, so this client component holds one piece
- * of state and nothing about either panel's content.
- *
- * BOTH PANELS ARE IN THE DOCUMENT, the inactive one `hidden` - the same
- * arrangement `GateView` uses for a gate and its page. Static generation
- * ships both, so a crawler reads the leaderboard too; `hidden` takes the other
- * out of layout without taking it out of the tree, and every `Reveal` inside
- * it fires when it is shown.
- *
- * The tear used to be the FeaturedTournament section's first child, because it
- * is the top of what follows the hero. With two panels it heads both, so it
- * moved up one level with the tabs; nothing about its geometry changed.
- *
- * SWITCHING SETTLES THE NEW PANEL IN - a short rise and fade on the panel
- * itself, every time, because the `Reveal`s inside it fire once and would leave
- * the second switch abrupt. GSAP is on this page already (the gate curtain
- * loads it), so the import is a cache hit; nothing runs on the first render or
- * under reduced motion.
- */
 export function CompetitionPanels({
   messages,
   tournaments,
@@ -67,8 +43,6 @@ export function CompetitionPanels({
     };
   }, [view, reduced]);
 
-  // A link to the tournament list on this page (the foot's REGISTER FOR A TOURNAMENT)
-  // brings the tournaments back if the leaderboard is up. The link scrolls; this switches.
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
       const link = event.target instanceof Element ? event.target.closest("a[href]") : null;

@@ -12,7 +12,6 @@ import { authHref } from "@/lib/utils/auth-links";
 import type { Locale } from "@/lib/utils/locales";
 import type { CartLine } from "@/types/merch";
 
-/** The cart's cache key. */
 export const CART = ["store", "cart"] as const;
 
 type Identity = Pick<CartLine, "slug" | "colourId" | "size">;
@@ -21,18 +20,13 @@ const sameLine = (a: CartLine, b: Identity) => a.slug === b.slug && a.colourId =
 
 type CartValue = {
   lines: readonly CartLine[];
-  /** Total number of items, which is what the cart badge shows. */
   count: number;
-  /** Resolves true once the line is in the cart (the caller says so); false if it isn't, or sign-in comes first. */
   add: (line: CartLine) => Promise<boolean>;
   setQuantity: (slug: string, colourId: string, size: string, quantity: number) => void;
   remove: (slug: string, colourId: string, size: string) => void;
   clear: () => void;
-  /** A change is on its way to the API. */
   busy: boolean;
-  /** Why the last change didn't land - the components word it. */
   failed: "network" | "stock" | "unknown" | null;
-  /** Forgets `failed`. It is about one item, and this context outlives the page: it goes when the choice does. */
   clearFailed: () => void;
 };
 
@@ -44,18 +38,15 @@ export function CartProvider({
   locale,
 }: {
   children: ReactNode;
-  /** Every variant the cart can hold, as a line (`getCartIndex`). */
   index?: readonly CartIndexEntry[];
   locale: Locale;
 }) {
   const { status } = useAuth();
   const router = useRouter();
   const queries = useQueryClient();
-  // Read again on coming back to the tab: an order placed elsewhere (a phone, another tab) empties this cart too.
   const server = useQuery({ queryKey: CART, queryFn: getCart, enabled: status === "signed-in", refetchOnWindowFocus: true });
   const change = useMutation({
     mutationFn: (send: () => Promise<void>) => send(),
-    // The shopper sees `failed`, worded; in development the console says what the API said.
     onError: (e) => {
       if (process.env.NODE_ENV !== "production") console.error("[cart] the change didn't land:", e instanceof ApiError ? `${e.status} ${e.message}` : e);
     },
@@ -78,8 +69,6 @@ export function CartProvider({
     [index],
   );
 
-  /* ---- The verbs ---- */
-
   const { mutate, mutateAsync, reset: clearFailed } = change;
   const add = useCallback(
     async (line: CartLine) => {
@@ -88,7 +77,6 @@ export function CartProvider({
         return false;
       }
       const variant = variantFor(line);
-      // A failure is also `failed`, which the page words under the button.
       return mutateAsync(() => (variant ? addToCart(variant, line.quantity) : Promise.reject(new Error(`No variant for ${line.slug}`)))).then(
         () => true,
         () => false,
@@ -114,7 +102,6 @@ export function CartProvider({
     },
     [lines, remove, mutate],
   );
-  // Placing an order empties the API's cart; this just reads it again.
   const clear = useCallback(() => {
     void queries.invalidateQueries({ queryKey: CART });
   }, [queries]);

@@ -8,7 +8,6 @@ import { pageMetadata, SITE_NAME } from "@/lib/seo";
 import { LOCALES, isLocale } from "@/lib/utils/locales";
 import { getMessages } from "@/lib/utils/messages";
 
-/** Figma: `context/design/auth-flow/`. One visitor's own page, so `noindex`. */
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }

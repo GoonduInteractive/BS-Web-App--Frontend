@@ -21,12 +21,6 @@ import { splitExclusives } from "@/lib/hedera/exclusives";
 import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 
-/**
- * The Hedera hub (the doc's screen 2): the Calabash - the same as on the
- * profile, its HBAR tab holding the linked wallet - then the exclusives,
- * prizes and the latest activity. Three states: no wallet, wallet linked, and the Hedera
- * service down (the link is the website's and still shows; balances aren't).
- */
 export function Hub({ messages, locale }: { messages: Messages; locale: Locale }) {
   const t = messages.hedera.hub;
   const access = useHederaAccess();
@@ -41,7 +35,6 @@ export function Hub({ messages, locale }: { messages: Messages; locale: Locale }
     ...held.map((h) => ({ asset: h.asset, owned: true, listed: h.listed })),
     ...[...earned, ...claimable].map((asset) => ({ asset, owned: false, listed: true })),
   ].slice(0, 4);
-  // The first prize waiting on the player: an identity check to send, or to send again.
   const waiting = prizes.data?.find((p) => p.status === "resubmit") ?? prizes.data?.find((p) => p.status === "verify");
 
   return (
@@ -66,7 +59,6 @@ export function Hub({ messages, locale }: { messages: Messages; locale: Locale }
         />
       ) : null}
 
-      {/* A prize waiting on the player's identity check: said first, and in the bell and by email too. */}
       {waiting ? (
         <Notice
           icon={ShieldAlert}
@@ -80,11 +72,8 @@ export function Hub({ messages, locale }: { messages: Messages; locale: Locale }
         />
       ) : null}
 
-      {/* ---- The Calabash: Usable Seeds, Legacy Seeds and HBAR on tabs, the same as on the profile
-          (the human, 2026-11-23). The HBAR tab carries the linked wallet. ---- */}
       <Calabash messages={messages} locale={locale} framed hbar={<CalabashHbar messages={messages} locale={locale} />} />
 
-      {/* ---- Exclusives ---- */}
       <section className={PANEL}>
         <div className="flex flex-wrap items-baseline justify-between gap-4">
           <h2 className={PANEL_TITLE}>{t.exclusives}</h2>
@@ -113,7 +102,6 @@ export function Hub({ messages, locale }: { messages: Messages; locale: Locale }
       </section>
 
       <div className="grid grid-cols-1 gap-6 md:gap-8 lg:grid-cols-2">
-        {/* ---- Prizes ---- */}
         <section className={PANEL}>
           <h2 className={PANEL_TITLE}>{t.prizes}</h2>
           {prizes.data?.length ? (
@@ -128,7 +116,6 @@ export function Hub({ messages, locale }: { messages: Messages; locale: Locale }
                       <span className="text-menu-fg font-body text-body block leading-snug group-hover:underline">{p.tournament}</span>
                       <span className={`${QUIET} mt-1 block`}>
                         {messages.hedera.prize.place.replace("{n}", String(p.place))} ·{" "}
-                        {/* The player's move: said in red, so it isn't read as more waiting. */}
                         <span className={p.status === "verify" || p.status === "resubmit" ? "text-signal font-semibold" : undefined}>
                           {messages.hedera.prize.status[p.status]}
                         </span>
@@ -146,7 +133,6 @@ export function Hub({ messages, locale }: { messages: Messages; locale: Locale }
           )}
         </section>
 
-        {/* ---- Recent activity ---- */}
         <section className={PANEL}>
           <div className="flex flex-wrap items-baseline justify-between gap-4">
             <h2 className={PANEL_TITLE}>{t.activity}</h2>

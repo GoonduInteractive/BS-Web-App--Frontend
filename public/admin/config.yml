@@ -1,29 +1,12 @@
-# Decap CMS configuration. Read by /admin/index.html.
-#
-# The site is on Vercel, so Decap's default Netlify Identity login is not
-# available. Editors log in with GitHub instead, and the token exchange runs on
-# a small OAuth gateway deployed as its own Vercel project, see README.md →
-# Content editing for the setup. This repo carries no server code for it.
-#
-# WHAT DECAP OWNS: News, the About page's team and partners, the Characters and
-# the legal pages. Everything
-# game-side (leaderboards, tournaments, community, merch, players) comes
-# through the adapters in src/lib/api/ and, later, the game backend. Not here.
 
+# Decap CMS, served at /admin. Editors sign in with GitHub through the OAuth gateway (see README).
 backend:
-  # NOT git-gateway. That backend is Netlify Identity, which this site has no
-  # access to; on Vercel it fails at login with "Your Git Gateway backend is
-  # not returning valid settings".
+  # not git-gateway, that needs Netlify Identity
   name: github
   repo: GoonduInteractive/BS-Web-App--Frontend
-  # PRODUCTION. main is production and dev is staging, and this is the branch
-  # Decap lists entries from a  nd commits publishes to, so it has to be the one
-  # Vercel serves the live site from or nothing an editor publishes appears.
+  # the branch Vercel deploys production from
   branch: main
-  # The OAuth gateway (daresaydigital/decap-cms-oauth), its own Vercel project.
-  # Decap sends editors to <base_url>/auth and takes the token back from
-  # <base_url>/callback. NO TRAILING SLASH: Decap joins the path onto this, so
-  # a slash here asks the gateway for //auth and the popup dies on a 404.
+  # no trailing slash, Decap appends /auth and /callback
   base_url: https://content.beyondservicegame.com/
   
   commit_messages:
@@ -33,30 +16,17 @@ backend:
     uploadMedia: 'content(media): upload {{path}}'
     deleteMedia: 'content(media): delete {{path}}'
 
-# Draft → In review → Ready. Publishing merges the pull request Decap opened
-# against main, so nothing reaches the live site unreviewed.
+# publishing merges the PR Decap opened
 publish_mode: editorial_workflow
 
-# On localhost with `npm run cms` running, the admin offers to work against the
-# local checkout instead of GitHub. No login, and files land in the working tree.
+# with `npm run cms` running, edit the local checkout without logging in
 local_backend: true
 
-# The default upload folder. News uses it; the other two collections point at
-# the folders their pictures already live in.
 media_folder: public/assets/news
 public_folder: /assets/news
 
-# Every entry is written in both locales. One entry, two tabs in the editor:
-# src/content/<collection>/en/<slug>.md and src/content/<collection>/ig/<slug>.md.
-# A field marked `i18n: true` is translated; `i18n: duplicate` is the same in
-# both and greyed out on the Igbo tab.
-#
-# THE IGBO TAB DOES NOT HAVE TO BE WRITTEN BY HAND. Decap insists both tabs are
-# filled before publishing, so the editor clicks "Fill in from another locale"
-# on the Igbo tab, which copies the English across, and publishes. After the
-# publish lands on main, scripts/translate/translate.mjs (run by the Translate
-# Igbo workflow) sees Igbo that is identical to the English and machine-
-# translates it. Igbo an editor writes or corrects by hand is never overwritten.
+# On the Igbo tab use "Fill in from another locale" to copy the English across. The Translate Igbo
+# workflow machine-translates it after the publish and never overwrites Igbo written by hand.
 i18n:
   structure: multiple_folders
   locales: [en, ig]
@@ -68,10 +38,7 @@ slug:
   sanitize_replacement: '-'
 
 collections:
-  # ---------------------------------------------------------------------------
-  # NEWS, the News & Updates page. Mirrors `Article` in src/types/news.ts;
-  # src/lib/api/news.ts reads these files at build (lib/schemas/news.ts checks them).
-  # ---------------------------------------------------------------------------
+  # News
   - name: news
     label: News
     label_singular: Article
@@ -109,9 +76,6 @@ collections:
         date_format: YYYY-MM-DD
         time_format: false
         i18n: duplicate
-      # Picked from the News categories collection (below), so an editor who
-      # needs a new one adds it there - no developer. Stored as the category's
-      # slug; the site prints its name (src/lib/api/categories.ts).
       - label: Categories
         name: tags
         widget: relation
@@ -124,9 +88,6 @@ collections:
         default: [news]
         hint: One or more. Missing the one you need? Add it under News categories in the sidebar and publish it, then pick it here.
         i18n: duplicate
-      # The cover: the picture full bleed, or the torn banner. The banner is a
-      # coloured band on the left with a volume tag, a title and an author
-      # line, torn down its edge, with the picture beside it. Per article.
       - label: Cover style
         name: coverStyle
         widget: select
@@ -201,13 +162,7 @@ collections:
         widget: markdown
         i18n: true
 
-  # ---------------------------------------------------------------------------
-  # NEWS CATEGORIES, the pills on each article (2026-11-26). Editors add their
-  # own here; an article picks from them (its Categories field above).
-  # src/lib/api/categories.ts reads these files at build. Only the name is
-  # translated; the slug, taken from the English name, is what articles store,
-  # so renaming a category later keeps every article that uses it.
-  # ---------------------------------------------------------------------------
+  # News categories
   - name: categories
     label: News categories
     label_singular: Category
@@ -229,15 +184,7 @@ collections:
         hint: As readers see it on the pill, e.g. Patch notes. It is set in capitals on the page.
         i18n: true
 
-  # ---------------------------------------------------------------------------
-  # CHARACTERS, the roster on The Characters page and each character's detail
-  # page. src/lib/api/characters.ts reads these files at build
-  # (lib/schemas/character.ts checks them). Per-file framing (how a render is
-  # cropped into a card, a tile or a plate) is NOT here: it is solved for each
-  # picture file and stays in code (lib/characters.ts), keyed by the file.
-  # The paragraph fields are plain text, the pages draw paragraphs, not
-  # markdown, so a blank line is a paragraph break and nothing else is styled.
-  # ---------------------------------------------------------------------------
+  # Characters
   - name: characters
     label: Characters
     label_singular: Character
@@ -344,10 +291,7 @@ collections:
           - { label: Name, name: name, widget: string }
           - { label: Action shot, name: image, widget: image, required: false, hint: "The pose on this ability's tile. Leave it empty and the portrait stands in." }
           - { label: Description, name: text, widget: text }
-      # A SELECT, NOT A BOOLEAN. As a boolean with `default: true` Decap never
-      # wrote `false`: switched off and published, the file still said true
-      # (kaira, 2026-09-24). A string it saves as chosen. Entries that still
-      # carry the old `showAbilities` are read by lib/schemas/character.ts.
+      # a select, not a boolean: Decap never saved false for a boolean defaulting to true
       - label: Core abilities section
         name: abilitiesSection
         widget: select
@@ -368,9 +312,7 @@ collections:
         fields:
           - { label: Name, name: name, widget: string }
           - { label: Description, name: text, widget: text }
-      # A list cannot be `duplicate` in Decap, so this one is per locale like the
-      # abilities: fill it on the English tab, then "Fill in from another
-      # locale" on the Igbo tab copies it across.
+      # lists can't be i18n: duplicate, so fill it in English and copy it to the Igbo tab
       - label: Gallery
         name: gallery
         widget: list
@@ -378,15 +320,7 @@ collections:
         i18n: true
         field: { label: Picture, name: src, widget: image }
 
-  # ---------------------------------------------------------------------------
-  # LEGAL. Terms & Conditions and Privacy Policy. src/lib/api/legal.ts reads
-  # these at build (lib/schemas/legal.ts checks them).
-  #
-  # `create: false` and `delete: false`: there are exactly two legal pages and
-  # each has a route, so the team rewrites them but cannot add a third or
-  # delete one out from under /terms or /privacy. A section is one nav item and
-  # one block of the document, add, remove or reorder them and the nav follows.
-  # ---------------------------------------------------------------------------
+  # Legal pages: a fixed pair, they can be edited but not added or deleted
   - name: legal
     label: Legal pages
     label_singular: Legal page
@@ -440,10 +374,7 @@ collections:
             widget: markdown
             hint: Paragraphs, bullet lists, links. Leave a blank line between paragraphs.
 
-  # ---------------------------------------------------------------------------
-  # TEAM, the people on the About page. Mirrors src/lib/team.ts plus the copy
-  # under messages.about.team.members. Card framing stays in code, as above.
-  # ---------------------------------------------------------------------------
+  # Team
   - name: team
     label: Team
     label_singular: Team member
@@ -471,9 +402,6 @@ collections:
         widget: string
         hint: e.g. Lead Technical Environment Artist.
         i18n: true
-      # The personality line (2026-11-26): a torn note that slides up over the portrait
-      # when someone hovers, taps or tabs to the card. Optional; without it the card
-      # is just the portrait, name and role.
       - label: A little about them
         name: bio
         widget: text
@@ -512,12 +440,7 @@ collections:
         hint: e.g. Portrait of Michael Apeli.
         i18n: true
 
-  # ---------------------------------------------------------------------------
-  # PARTNERS, the logo row under the team on the About page. Its own collection
-  # since 2026-09-28 (it was a tab of the team before); src/lib/api/partners.ts
-  # reads these files at build (lib/schemas/partner.ts checks them). A logo is
-  # the same in both locales, so nothing here is translated.
-  # ---------------------------------------------------------------------------
+  # Partners
   - name: partners
     label: Partners
     label_singular: Partner
@@ -564,12 +487,7 @@ collections:
         widget: boolean
         default: true
         i18n: duplicate
-  # ---------------------------------------------------------------------------
-  # HALL OF ASCENSION, the season champions on the Competition page. Since
-  # 2026-10-15; src/lib/api/hall.ts reads these files at build
-  # (lib/schemas/hall.ts checks them). Only the tournament name is translated:
-  # a handle, a season number and a portrait are the same in both locales.
-  # ---------------------------------------------------------------------------
+  # Hall of Ascension
   - name: hall
     label: Hall of Ascension
     label_singular: Champion

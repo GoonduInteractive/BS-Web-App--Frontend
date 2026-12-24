@@ -21,9 +21,6 @@ const AUTH_ROUTES = new Set([
   "verify-email",
 ]);
 
-/**
- * Global chrome - header, menu overlay, sound toggle and gate rail.
- */
 export function SiteChrome({ messages }: { messages: Messages }) {
   const pathname = usePathname();
   const { shown } = useGateEntry();
@@ -34,20 +31,11 @@ export function SiteChrome({ messages }: { messages: Messages }) {
 
   const segments = pathname.split("/").filter(Boolean);
   const locale = segments[0] ?? "en";
-  // One segment means `/en`, the portal - the entry screen until a door is
-  // shown, and the entry screen alone goes without the chrome.
   const isEntry = segments.length <= 1 && !shown;
 
-  // THE COMIC READER REPLACES THE SITE CHROME WITH ITS OWN BAR. The frame draws
-  // no menu, no wordmark and no account there - just BACK, the issue's title and
-  // the share row, fixed to the top so it stays with the reader down the page.
-  // Rendering both would put two bars over each other. While comics is not
-  // public (`lib/hidden-sections.ts`) that address is the Coming Soon page,
-  // which has no bar of its own and keeps the chrome.
+  // the comic reader has its own top bar
   const isReader = segments.length === 3 && segments[1] === "comics" && !isHidden("comics");
 
-  // The auth frames are the card alone on its ground: no header, rail or sound
-  // toggle. The card's wordmark is the way back.
   const isAuth = AUTH_ROUTES.has(segments[1] ?? "");
 
   if (isEntry || isReader || isAuth) return null;
@@ -62,7 +50,6 @@ export function SiteChrome({ messages }: { messages: Messages }) {
       <MenuOverlay messages={messages} locale={locale} open={menuOpen} onClose={closeMenu} />
       <GateRail railLabel={messages.gates.railLabel} labels={railLabels} />
 
-      {/* Bottom-left, matching the gate frames. */}
       <div className="fixed bottom-4 left-4 z-30 md:bottom-10 md:left-24">
         <SoundToggle onLabel={messages.entry.soundOn} offLabel={messages.entry.soundOff} />
       </div>

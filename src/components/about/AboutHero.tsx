@@ -22,10 +22,6 @@ export function AboutHero({ messages }: { messages: Messages }) {
         className="absolute inset-0 scale-105 md:scale-[1.208]"
       >
         <div className="ken-burns absolute inset-0" style={{ "--kb-origin": "50% 40%" } as React.CSSProperties}>
-          {/* HERO.jpg (3600 x 2400, the team on a sofa, faces across the middle
-              band) replaces story.png here per the human (2026-09-19); the
-              story section keeps story.png. Positioned on the faces at 40% down
- - no frame, read off the file. */}
           <Image
             src="/assets/about/HERO.jpeg"
             alt={t.plateAlt}
@@ -40,12 +36,7 @@ export function AboutHero({ messages }: { messages: Messages }) {
       <div aria-hidden className="bg-ink/70 absolute inset-0" />
 
       <div className="relative z-10 mx-auto grid w-full max-w-360 flex-1 grid-cols-1 px-6 pb-28 md:px-27 lg:grid-cols-[minmax(0,1fr)_18.5rem] lg:pb-24">
-        {/* ---- Left column: title, tagline, body ---- */}
         <div className="pt-32 md:pt-40 lg:pt-72.75">
-          {/* The page indicator (`new-updates/about.png`, 2026-09-26): the
-              back-to-Ọnụ-Ụzọ chip's plate and type (`GateReturn`), without its
-              arrow or action - it names the page, it goes nowhere. It takes the
-              title's old top and the title drops below it. */}
           <Reveal>
             <span className="text-ink font-body relative isolate inline-flex h-7.5 items-center px-4 text-caption leading-none font-semibold select-none">
               <TornPlate className="text-gild" />
@@ -70,7 +61,6 @@ export function AboutHero({ messages }: { messages: Messages }) {
           </Reveal>
         </div>
 
-        {/* ---- Right column: aside, then the CTA ---- */}
         <Reveal delay={160} className="mt-12 lg:mt-0 lg:pt-104">
           <p className="text-menu-fg font-body text-body">{t.aside}</p>
 
@@ -80,7 +70,6 @@ export function AboutHero({ messages }: { messages: Messages }) {
         </Reveal>
       </div>
 
-      {/* The ground below, biting up into the plate. */}
       <TornDivider edge="top" seed={4821} className="text-ink absolute inset-x-0 bottom-0 z-20" />
     </section>
   );

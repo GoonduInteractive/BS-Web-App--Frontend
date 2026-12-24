@@ -8,10 +8,8 @@ import type { DeliveryMethod, Lga } from "@/lib/api/shipping";
 import type { Messages } from "@/lib/utils/messages";
 import type { SavedAddress } from "@/types/profile";
 
-/** Where the order is going, as far as pricing it needs: method, state, local government. */
 export type DeliveryChoice = { method: DeliveryMethod; state: string; lgaId: string };
 
-/** Everything the form holds: what a live order sends as where it goes. */
 export type CheckoutDetails = DeliveryChoice & {
   firstName: string;
   lastName: string;
@@ -22,24 +20,6 @@ export type CheckoutDetails = DeliveryChoice & {
   country: string;
 };
 
-/**
- * Shipping details. Figma: `Merch Store- Checkout-New User.png`, re-ordered by
- * the team's checkout decisions (2026-09-29):
- *
- * - DELIVERY METHOD COMES FIRST, Home Delivery first and chosen by default,
- *   because it decides which address fields follow.
- * - PICKUP ASKS ONLY FOR STATE AND LOCAL GOVERNMENT. The parcel goes to a
- *   transport company's collection centre there; a customer who'd rather not
- *   share a home address doesn't have to (NDPR). Name and phone stay, to collect.
- * - A signed-in player's saved details pre-fill every field, and every field
- *   stays editable so they can order for someone else.
- * - NO PAYMENT SECTION. Every payment goes through Paystack, whose window offers
- *   card, transfer and USSD itself; PLACE ORDER opens it.
- *
- * WHERE IT GOES: every change is reported (`onDetailsChange`), and the order
- * sends them as its delivery details - the API saves them as the player's for
- * next time, which is where `saved` comes from.
- */
 export function CheckoutForm({
   messages,
   countries,
@@ -53,13 +33,10 @@ export function CheckoutForm({
   messages: Messages;
   countries: readonly Place[];
   states: readonly Place[];
-  /** Local governments by state name, from `nigeria-lga-data`. */
   lgasByState: Record<string, readonly Lga[]>;
   saved: SavedAddress | null;
-  /** False when nothing in the cart ships (online chapters only): no delivery method or address is asked for. */
   shipping?: boolean;
   onDeliveryChange: (choice: DeliveryChoice) => void;
-  /** Every field, on first draw and after each change. */
   onDetailsChange?: (details: CheckoutDetails) => void;
 }) {
   const t = messages.merch.checkout;
@@ -87,7 +64,6 @@ export function CheckoutForm({
     setMethod(m);
     report({ method: m });
   };
-  // A new state empties the local government: the old one belongs to another state.
   const chooseState = (name: string) => {
     setValues((v) => ({ ...v, state: name, lgaId: "" }));
     report({ state: name, lgaId: "" });
@@ -136,7 +112,6 @@ export function CheckoutForm({
           </div>
         </>
       ) : (
-        // Online chapters only: they open in the reader, so there is nowhere to send anything.
         <p className="text-menu-fg/70 font-body text-body-sm mt-5 leading-snug">{t.nothingToShip}</p>
       )}
 
@@ -193,7 +168,6 @@ export function CheckoutForm({
   );
 }
 
-/** Label above a bordered input, which is the frame's shape for every text field. */
 function Field({
   label,
   placeholder,
@@ -226,12 +200,6 @@ function Field({
   );
 }
 
-/**
- * The dial code sits inside the field, divided from the number by a hairline.
- * It is the site's dropdown too (the human, 2026-11-23: every dropdown the
- * same), so the frame's caret opens a list rather than nothing. Delivery is
- * Nigeria only, so +234 is the one choice for now.
- */
 function PhoneField({ messages, value, onChange }: { messages: Messages; value: string; onChange: (value: string) => void }) {
   const t = messages.merch.checkout;
   const id = useId();
@@ -269,14 +237,6 @@ function PhoneField({ messages, value, onChange }: { messages: Messages; value: 
   );
 }
 
-/**
- * A select, with the frame's caret.
- *
- * THE FRAME'S "Warning text" UNDER THESE IS NOT COPY - it is a placeholder for a
- * validation message, so the slot exists and stays empty until there is
- * something true to put in it. Printing the words themselves would be shipping
- * a designer's note.
- */
 function SelectField({
   label,
   placeholder,
@@ -291,7 +251,6 @@ function SelectField({
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
-  /** Kept for the callers; the site dropdown takes no autofill. */
   autoComplete?: string;
 }) {
   const id = useId();
@@ -300,7 +259,6 @@ function SelectField({
       <label htmlFor={id} id={`${id}-label`} className="text-menu-fg/70 font-body block text-[0.8125rem] leading-none">
         {label}
       </label>
-      {/* The site's dropdown (`ui/Dropdown`) in this form's border: no browser select (the human, 2026-11-23). */}
       <div className="mt-3.25">
         <Dropdown
           id={id}
@@ -320,7 +278,6 @@ function SelectField({
   );
 }
 
-/** One bordered radio row: a Delivery Method option. */
 function Choice({
   checked,
   onSelect,

@@ -14,21 +14,6 @@ import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 import type { Character } from "@/types/character";
 
-/**
- * SOULS OF THE ARENA - three of the roster on The Game page.
- *
- * THIS SECTION IS THE ROSTER'S WINDOW, NOT A LIST OF ITS OWN (the human,
- * 2026-09-22: "it is supposed to be connected to the character page … it seems
- * like it is independent"). The page hands it the same characters The
- * Characters page draws, and it shows the FIRST THREE in roster order - so
- * which three appear is the editor's `order`, set in /admin, and a character
- * switched off is never here either.
- *
- * Everything on a card is that character's own: portrait, framing, name and
- * alias, through the same `rosterEntry` the roster page uses. The card opens
- * the Characters page's own `CharacterModal`, and SEE FULL DETAILS in it goes
- * to `/characters/[slug]`.
- */
 export function SoulsSection({
   characters,
   messages,
@@ -43,9 +28,6 @@ export function SoulsSection({
   const root = useRef<HTMLElement>(null);
   const [open, setOpen] = useState<RosterEntry | null>(null);
 
-  // The frame draws three cards, so the row takes the first three of the
-  // roster. Fewer on the roster, fewer here; none, and the carousel is not
-  // drawn at all and the section is its title, its line and the CTA.
   const cards = characters.slice(0, 3).map((character) => rosterEntry(character, locale));
 
   useGsapScene(root, (gsap, q, section) => {
@@ -62,8 +44,6 @@ export function SoulsSection({
       (context) => {
         const { motion } = context.conditions as { motion: boolean };
 
-        // Reduced motion gets the composed result and nothing else. Not a
-        // faster version - no movement at all, per overview section 10.
         if (!motion) {
           gsap.set([title, intro, ...cardEls, cta], { clearProps: "all" });
           return;
@@ -79,13 +59,8 @@ export function SoulsSection({
         });
 
         tl
-          // Masked by its overflow-hidden parent, so it rises INTO the frame
-          // rather than sliding over it. Same gesture as Answer the Summons.
           .from(title, { yPercent: 115, duration: 0.85, ease: "power4.out" })
           .from(intro, { y: 20, opacity: 0, duration: 0.6 }, 0.12)
-          // The roster deals itself out left to right. The cards rise a little
-          // further than the copy and overlap by two thirds, so it reads as one
-          // movement with three beats rather than three separate animations.
           .from(
             cardEls,
             {
@@ -104,11 +79,6 @@ export function SoulsSection({
 
   return (
     <section ref={root} className="relative overflow-x-clip">
-      {/* The carousel track scrolls horizontally by design, inside its own
-        scroller. This clips what sits OUTSIDE that - a card whose
-        `w-[calc(100vw-3.4375rem)]` ran past the viewport at 768 and let the whole
-        page scroll with it. `clip` rather than `hidden` for the same reason as the
-        other two sections: it leaves the vertical axis alone. */}
       <TornDivider
         edge="top"
         seed={2274}
@@ -137,19 +107,6 @@ export function SoulsSection({
             </p>
           </div>
 
-          {/*
-            A CAROUSEL AT EVERY WIDTH, which is what the 361 frame shows: one
-            card at 306 with the next peeking 15px past the right edge, not a
-            stack. At `lg` the same track holds all three at the frame's 411 and
-            simply has nothing left to scroll, so it reads as the designed row.
-
-            THE TRACK BREAKS OUT OF THE PAGE GUTTER on mobile (`-mx-6 px-6`) so
-            the peek can reach the viewport edge, and `scroll-px-6` puts the
-            snap line back on the gutter rather than on the breakout.
-
-            Slide width is the frame's arithmetic, not a round number:
-            100vw less the 24px gutter, the 16px gap and the 15px peek.
-          */}
           {cards.length ? (
           <Carousel
             label={t.title}
@@ -178,15 +135,6 @@ export function SoulsSection({
             data-souls-cta
             className="mt-12 flex justify-center md:mt-11 md:justify-end"
           >
-            {/* Inverted for the light field: graphite fill, bone text, and the
-                red brackets that come with `field="light"`.
-
-                EXPLORE CHARACTERS → The Characters page, the frame's own CTA.
-                It stood in as DOWNLOAD GAME from 2026-09-19 until the human
-                asked for it back (2026-09-22): "the button shouldn't be
-                download games, it should be explore characters which now takes
-                you to the character page itself." The other CTAs on this page
-                are unchanged. */}
             <BracketButton
               href={`/${locale}/characters`}
               field="light"

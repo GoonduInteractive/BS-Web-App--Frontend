@@ -7,38 +7,8 @@ import { getLenis } from "@/lib/animation/lenis";
 import { cn } from "@/lib/utils/cn";
 import type { ActiveRegion } from "@/types/region";
 
-/**
- * ACTIVE REGIONS, folded (human, 2026-12-18: "the list is too long"). The
- * backend runs a league in every state and Abuja, 37 rows of 50px: 1850px of
- * list beside a left column a fifth of that. No frame draws a folded list; the
- * rows are the section's own and the control is the site's Load More, its
- * arrow and its Teko label, set in the rows' arrow column so it reads as the
- * list's last line. Six rows end level with VIEW ACTIVE PLAYER MAP at 1440.
- *
- * ONE LIST, EVERY NAME IN THE PAGE. The folded rows stay in the `ul`, `hidden`,
- * so a crawler reads all 37 and a screen reader hears one list. Opening, they
- * rise in with the map readout's `panel-in`, the first eight past the fold one
- * after another (RISE). Growing the rows' height instead was tried: mid-way
- * every name showed as a clipped sliver, stacked like blinds.
- *
- * FOLDING BACK KEEPS THE CONTROL WHERE IT WAS ON SCREEN. The 31 rows above it
- * go at once, so without help the page would jump to the next section and the
- * control would be gone from under the pointer. The scroll moves up by exactly
- * what the control moved (through Lenis where it runs), so it stays put with
- * the six rows above it.
- *
- * A list with at most one row past the fold is shown whole: a control the
- * height of a row, to show one row, is no saving.
- */
-
-/** Rows shown before VIEW ALL. */
 const SHOWN = 6;
 
-/**
- * The rise, delay included, as whole classes so Tailwind finds them: the
- * first eight rows past the fold 30ms apart, every row after them with the
- * eighth. The delay is in the shorthand so nothing can reset it.
- */
 const RISE = [
   "animate-[panel-in_450ms_var(--ease-gate)_both]",
   "animate-[panel-in_450ms_var(--ease-gate)_30ms_both]",
@@ -56,14 +26,12 @@ export function RegionList({
   fewerLabel,
 }: {
   regions: readonly ActiveRegion[];
-  /** "VIEW ALL {n} REGIONS". */
   moreLabel: string;
   fewerLabel: string;
 }) {
   const [open, setOpen] = useState(false);
   const listId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
-  /** Where the control was on screen when folding began. */
   const anchor = useRef<number | null>(null);
   const folds = regions.length > SHOWN + 1;
 
@@ -72,7 +40,6 @@ export function RegionList({
     setOpen((o) => !o);
   };
 
-  // Before paint, so the jump and its correction are never seen.
   useLayoutEffect(() => {
     const was = anchor.current;
     anchor.current = null;

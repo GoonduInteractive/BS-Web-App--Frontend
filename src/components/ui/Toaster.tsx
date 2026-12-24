@@ -3,15 +3,6 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 
-/**
- * A short confirmation that something happened - "Added to cart" - with an
- * optional link onward. No frame draws one; it borrows the store's dark panels
- * (`bg-ash`) and the signal red as its edge.
- *
- * `toast()` can be called from anywhere in the browser; `Toaster`, mounted
- * once in the locale layout, draws what's showing. Each one leaves after a few
- * seconds, the newest three at most. Announced politely to screen readers.
- */
 type Toast = { id: number; message: string; action?: { label: string; href: string } };
 
 const SHOWN_FOR = 4000;

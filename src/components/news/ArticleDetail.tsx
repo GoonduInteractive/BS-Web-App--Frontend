@@ -10,7 +10,6 @@ import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 import type { Article } from "@/types/news";
 
-/** The frame draws its second picture after the third paragraph. */
 const BLOCKS_ABOVE_IMAGE = 3;
 
 export function ArticleDetail({
@@ -26,7 +25,6 @@ export function ArticleDetail({
 }) {
   const t = messages.news;
   const blocks = splitBlocks(article.body);
-  // Without a body image the whole body is one run; with one, it splits around it.
   const above = article.bodyImage ? blocks.slice(0, BLOCKS_ABOVE_IMAGE) : blocks;
   const below = article.bodyImage ? blocks.slice(BLOCKS_ABOVE_IMAGE) : [];
 
@@ -41,18 +39,15 @@ export function ArticleDetail({
       </Link>
 
       <div className="mx-auto grid w-full max-w-[66.9375rem] grid-cols-1 lg:mt-15 lg:grid-cols-[26%_68.8%] lg:justify-between">
-        {/* ---- The header: first on the phone; the sticky left column from lg ---- */}
         <header className="mt-[3.875rem] lg:sticky lg:top-[8.5rem] lg:col-start-1 lg:row-start-2 lg:mt-[3.3125rem] lg:self-start">
           <h1 className="font-display text-menu-fg text-[1.9375rem] leading-[1.15] font-semibold tracking-[-0.03em] uppercase">
             {article.title}
           </h1>
 
-          {/* One row on the phone, stacked from lg - as the two frames draw them. */}
           <div className="mt-5.5 flex flex-wrap items-baseline gap-x-7 gap-y-1.5 lg:block">
             <p className="text-menu-fg/85 font-body text-[0.6875rem] leading-none tracking-[0.06em] uppercase">
               {relativeDate(article.published, messages)}
             </p>
-            {/* The editor's author, or the studio's own line when they left it empty. */}
             <p className="text-menu-fg/85 font-body text-body-sm leading-none lg:mt-1.5">
               {article.author ?? t.byline}
             </p>
@@ -61,7 +56,6 @@ export function ArticleDetail({
           <TagPills tags={article.tags} outline="linen" className="mt-[1.9375rem] lg:mt-5" />
         </header>
 
-        {/* ---- The cover: under the header on the phone; the full-width first row from lg ---- */}
         <div className="relative mt-11.5 aspect-[1071/578] w-full overflow-hidden lg:col-span-2 lg:row-start-1 lg:mt-0">
           <CoverView
             cover={article.cover}
@@ -72,7 +66,6 @@ export function ArticleDetail({
           />
         </div>
 
-        {/* ---- The body ---- */}
         <div className="mt-9.5 lg:col-start-2 lg:row-start-2 lg:mt-[3.3125rem]">
           <ArticleBody blocks={above} />
 

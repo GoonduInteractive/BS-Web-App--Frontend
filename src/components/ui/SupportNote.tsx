@@ -1,20 +1,5 @@
 import type { Messages } from "@/lib/utils/messages";
 
-/**
- * "Need support?" - where to write for payment disputes, account issues and
- * the rest. Added across the account and store screens in
- * `context/design/new-updates` (2026-09-26), in two arrangements:
- *
- * - `stacked`: the title, the sentence, and the address on a line of its own,
- *   under the checkout's order summary.
- * - `plain`: the sentence and address only, no title, on the profile card.
- *
- * (A third, `inline`, sat under the bank transfer sheet, which went with the
- * manual transfer route on 2026-09-30.)
- *
- * Measured off the 1440 frames: the title Teko 17 on its own line; the sentence
- * Host Grotesk 14 on a 23 pitch, wrapping at about 400.
- */
 export function SupportNote({
   messages,
   layout,

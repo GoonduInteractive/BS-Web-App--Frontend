@@ -19,12 +19,6 @@ import type { HederaAsset, HederaBundle } from "@/types/hedera";
 
 type Props = { bundle: HederaBundle; assets: readonly HederaAsset[]; messages: Messages; locale: Locale };
 
-/**
- * What the player can do with a bundle, decided in the browser as an item's
- * is: sign in, link a wallet, buy it, or not - one of its items is gone, or
- * the wallet already holds some of them. A bundle is bought whole (the team,
- * 2026-12-08), so a player who owns part of it is sent to the rest one by one.
- */
 export function BundleActions({ bundle, assets, messages, locale }: Props) {
   const t = messages.hedera.bundle;
   const pathname = usePathname();
@@ -33,7 +27,6 @@ export function BundleActions({ bundle, assets, messages, locale }: Props) {
   const holdings = useHoldings();
 
   const checkout = `/${locale}/hedera/checkout?bundle=${encodeURIComponent(bundle.id)}`;
-  // Before anyone signs in: whether it can be bought at all doesn't depend on the wallet.
   if (bundleStanding(bundle, assets, undefined).state === "unavailable") return <p className="text-menu-fg/85 font-body text-body">{t.unavailable}</p>;
 
   if (status === "signed-out") {
@@ -89,12 +82,6 @@ export function BundleActions({ bundle, assets, messages, locale }: Props) {
   );
 }
 
-/**
- * Every item in the bundle, laid out as the shelf lays out items (the team,
- * 2026-12-08: the stack shows one, the bundle's page shows the rest): each card
- * links to the item, prices it alone, and says OWNED on what the wallet holds.
- * Two across on a phone, so the bundle still reads as one row.
- */
 export function BundleItems({
   items,
   listed,
@@ -102,7 +89,6 @@ export function BundleItems({
   locale,
 }: {
   items: readonly HederaAsset[];
-  /** The shelf's exclusives: an item not among them (sold only in the bundle) has no page to link to. */
   listed: readonly HederaAsset[];
   messages: Messages;
   locale: Locale;

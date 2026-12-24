@@ -6,25 +6,6 @@ import { toast } from "@/components/ui/Toaster";
 import { cn } from "@/lib/utils/cn";
 import { openShare, type ShareNetwork } from "@/lib/utils/share";
 
-/**
- * The five share marks - Facebook, WhatsApp, X, Instagram, a link - in a row,
- * as the article page and the comic reader draw them (2026-09-15 frames). The
- * marks are the delivered SVGs in `public/assets/social/`, white strokes,
- * drawn through `next/image` at the slot's size the caller sets (24 in the
- * reader's bar, 32 → 40 under the comic, 22 → 40 under an article); the X
- * draws at three quarters of its slot, as every frame has it.
- *
- * Facebook, WhatsApp and X open the service's own share page with this
- * address (`lib/utils/share.ts` - no SDK, no pixel). The link mark copies the
- * address. INSTAGRAM HAS NO SHARE URL - no web endpoint takes a link into a
- * post or a story - so its mark copies the address too and its label says so.
- * FLAGGED: Design may prefer it to open Goondu's profile once there is a
- * handle.
- *
- * A copy the clipboard refuses says nothing rather than claiming a copy that
- * did not happen. One that lands says so in a toast (`Toaster`), as every
- * confirmation on the site does.
- */
 export type ShareLabels = {
   facebook: string;
   whatsapp: string;
@@ -43,14 +24,10 @@ export function ShareMarks({
   className,
   markClassName = "size-10",
 }: {
-  /** What the share is about - the post's text where a service takes one. */
   title: string;
   labels: ShareLabels;
-  /** The address to share. Absent: the page's own (a player's comic link is set by `ComicShareMarks`). */
   url?: string;
-  /** The row: gap and alignment. */
   className?: string;
-  /** Each mark's slot. */
   markClassName?: string;
 }) {
   const copy = () => {

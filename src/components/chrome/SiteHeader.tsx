@@ -26,7 +26,6 @@ export function SiteHeader({
   return (
     <header className="pointer-events-none fixed inset-x-0 top-3 z-40 px-0 md:px-7">
       <div className="bg-nav pointer-events-auto flex h-16 items-center justify-between px-6 backdrop-blur-xs md:h-23 md:px-13.5">
-        {/* ---- Left: menu trigger ---- */}
         <button
           type="button"
           onClick={onOpenMenu}
@@ -45,7 +44,6 @@ export function SiteHeader({
           <span className="text-menu-fg font-body text-body-sm font-medium">{t.menu}</span>
         </button>
 
-        {/* ---- Centre: wordmark ---- */}
         <Link
           href={`/${locale}/the-game`}
           className="focus-visible:outline-signal absolute left-1/2 -translate-x-1/2 focus-visible:outline-2 focus-visible:outline-offset-4"
@@ -61,7 +59,6 @@ export function SiteHeader({
           />
         </Link>
 
-        {/* ---- Right: utility links, then JOIN or the signed-in player's avatar ---- */}
         <div className="flex items-center gap-6 md:gap-11">
 
           <nav className="hidden items-center gap-6 lg:flex">
@@ -70,8 +67,6 @@ export function SiteHeader({
             <UtilityLink href={`/${locale}/merch`}>{t.merch}</UtilityLink>
           </nav>
 
-          {/* Until the session is read, JOIN holds its place invisibly, so the
-              row does not jump and a signed-in player never sees it flash. */}
           {user ? (
             <div className="flex items-center gap-3 md:gap-4">
               <NotificationsMenu messages={messages} locale={locale} />
@@ -92,7 +87,6 @@ function toAccount(user: AuthUser) {
   return { name: `${user.firstName} ${user.lastName}`.trim(), handle: user.handle, avatar: user.avatar };
 }
 
-/** Under the cursor: linen, and the hand-drawn rule beneath - see NavRules. */
 function UtilityLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <Link

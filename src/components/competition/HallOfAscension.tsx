@@ -8,11 +8,6 @@ import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 import type { HallEntry } from "@/types/hall";
 
-/**
- * HALL OF ASCENSION, written in the CMS (`hall` collection). Before the first
- * champion is published the heading stands over the empty state the team and
- * the roster use: its own lines and the cup glyph, no CTA mid-page.
- */
 export async function HallOfAscension({ messages, locale }: { messages: Messages; locale: Locale }) {
   const entries = await getHallOfAscension(locale);
   const t = messages.competition.hall;
@@ -62,8 +57,6 @@ function HallCard({ entry, messages }: { entry: HallEntry; messages: Messages })
           sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw"
           className="object-cover object-top"
         />
-        {/* The frame draws the render 92.6% of the card wide, from the top, cropped at the foot.
-            Cover in a box that wide keeps that for the frame's 375x442 render and fits any upload. */}
         <div className="absolute top-0 left-1/2 h-full w-[92.6cqw] -translate-x-1/2">
           <Image
             src={entry.portrait}

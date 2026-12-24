@@ -11,7 +11,6 @@ import { pageMetadata } from "@/lib/seo";
 import { LOCALES, isLocale } from "@/lib/utils/locales";
 import { getMessages } from "@/lib/utils/messages";
 
-/** The order result (the doc's screen 12): `?id=`. */
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }

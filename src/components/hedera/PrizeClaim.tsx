@@ -20,21 +20,6 @@ import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 import type { HederaPrize, IdentityCheck, PrizeStatus } from "@/types/hedera";
 
-/**
- * An HBAR tournament prize (the doc's screen 13, flow E): the amount, the
- * identity check when it's above the threshold, then an admin's approval and
- * the payout to the verified wallet - never anywhere else.
- *
- * THE KYC FLOW (the team, 2026-11-23): a prize over the threshold asks the
- * player, in the bell, by email and on their hub, to confirm it's them; they
- * send the form, with pictures of the ID since 2026-12-08 (the team: typed
- * details alone aren't enough); the team checks it (reviewing); it passes on to approval, or
- * comes back with the team's note (resubmit) and the form again. The steps
- * across the top say where it stands.
- *
- * And the whole tournament, not just the receipt (the team, 2026-11-23):
- * where and when it was played, how many played, and the player's place.
- */
 export function PrizeClaim({ messages, locale }: { messages: Messages; locale: Locale }) {
   const t = messages.hedera.prize;
   const params = useSearchParams();
@@ -105,7 +90,6 @@ export function PrizeClaim({ messages, locale }: { messages: Messages; locale: L
   );
 }
 
-/** Where the identity check stands: send it, we check it, approval, sent. */
 function Steps({ status, messages }: { status: PrizeStatus; messages: Messages }) {
   const s = messages.hedera.prize.steps;
   const steps = [s.send, s.check, s.approve, s.sent];
@@ -137,7 +121,6 @@ function Steps({ status, messages }: { status: PrizeStatus; messages: Messages }
 
 function TournamentDetails({ prize, messages, locale }: { prize: HederaPrize; messages: Messages; locale: Locale }) {
   const d = messages.hedera.prize.details;
-  // Live, the backend may leave a fact out: a dash, as the Calabash shows a figure it doesn't have.
   const none = "—";
   const played = [prize.startedAt, prize.endedAt].filter((at): at is string => !!at).map(formatDay).join(" – ") || none;
   const facts: [string, string][] = [
@@ -155,9 +138,8 @@ function TournamentDetails({ prize, messages, locale }: { prize: HederaPrize; me
           <h2 className={PANEL_TITLE}>{d.title}</h2>
           <p className="font-display text-menu-fg mt-5 text-[2rem] leading-none font-semibold tracking-[-0.03em] uppercase">{prize.tournament}</p>
         </div>
-        {/* To the tournament itself: its bracket, its rules, how it played out (the human, 2026-11-23). */}
         {prize.tournamentSlug ? (
-          <Link href={`/${locale}/competition/${prize.tournamentSlug}`} className={`${OUTLINE_BUTTON} group`}>
+          <Link href={`/${locale}/tournament/${prize.tournamentSlug}`} className={`${OUTLINE_BUTTON} group`}>
             {d.view}
             <ArrowRight aria-hidden className="ease-gate size-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0" strokeWidth={1.75} />
           </Link>
@@ -186,7 +168,6 @@ function State({ icon: Icon, title, body, children }: { icon: typeof Clock; titl
   );
 }
 
-/** The typed half of the identity check; the pictures are held beside it. */
 type Details = Omit<IdentityCheck, "front" | "back">;
 
 function IdentityForm({
@@ -200,7 +181,6 @@ function IdentityForm({
   title: string;
   intro: string;
   messages: Messages;
-  /** The team's note, when the check came back. */
   children?: React.ReactNode;
 }) {
   const t = messages.hedera.prize.verify;
@@ -211,7 +191,6 @@ function IdentityForm({
   const [state, setState] = useState<"idle" | "busy" | "missing" | "pictures" | "error">("idle");
   const set = (key: keyof Details) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [key]: e.target.value }));
   const backRule = ID_BACK[form.idType];
-  // A picture added after "add the pictures" clears the warning; SUBMIT checks again.
   const picked = (keep: (p: PickedPicture) => void) => (p: PickedPicture) => {
     keep(p);
     setState((s) => (s === "pictures" ? "idle" : s));
@@ -223,7 +202,6 @@ function IdentityForm({
     if (!front || (backRule === "required" && !back)) return setState("pictures");
     setState("busy");
     try {
-      // A back picked for another ID type before the switch to a passport stays behind.
       await submitPrizeIdentity(prizeId, { ...form, front: front.file, back: backRule === "none" ? null : (back?.file ?? null) });
       await refresh();
     } catch {

@@ -12,13 +12,6 @@ import { formatDay, formatHbar, walletName } from "@/lib/hedera/format";
 import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 
-/**
- * The Calabash's HBAR tab (`components/calabash/Calabash.tsx`): the balance in
- * the linked wallet and what HBAR is, then the wallet itself - what the hub's
- * LINKED WALLET panel was, so the hub and the profile show the same thing.
- * Two grid children, the tab's two halves. Hedera code: the profile loads it
- * lazily (`lazy.tsx`), only while the section runs.
- */
 export function CalabashHbar({ messages, locale }: { messages: Messages; locale: Locale }) {
   const t = messages.hedera.hub;
   const link = useWalletLink();

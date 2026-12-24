@@ -21,18 +21,10 @@ import type { RewardTier } from "@/types/seeds";
 
 const count = (n: number) => new Intl.NumberFormat("en-NG").format(n);
 
-/** A key for one redeem the player means: retrying it can't pay twice. */
+// one key per redeem, so a retry can't pay twice
 const newAttempt = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
-/**
- * Redeeming a reward, on the order confirmation's torn white sheet
- * (`Success modal.png`): first what it costs and what it gives, then the
- * code, to copy, and what's left in the Calabash. The disc is the points
- * tile's gold Nsibidi while asking, the signal tick once it's done.
- *
- * Render it with `key` per opening, so each opening is one attempt.
- */
 export function RedeemDialog({
   tier,
   messages,

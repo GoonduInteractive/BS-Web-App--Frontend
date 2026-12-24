@@ -4,31 +4,6 @@ import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 import type { Match } from "@/types/tournament";
 
-/**
- * One match: a white time plate over two player rows, each a linen name plate
- * with a red score plate beside it. Figma: `Tournament details page
- * ongoing.png`, the CURRENT MATCHUPS cards at 1598 and every bracket card.
- *
- * WHAT THE FRAME MEASURES, on a 271-wide card:
- *
- *   time    270 x 32, white, Teko 16 black at 21 in - "ENDS 24 :00:00" live,
- *           "SAT, 21 JULY 8:00 AM" scheduled, and the same form for the date a
- *           decided match was played (the frame counts those down too, which
- *           is the comp's clock pasted over finished games)
- *   rows    12 under the plate and 12 apart; 72 tall
- *   name    166 wide, --color-linen, Teko 32 black at 22 in
- *   score   105 wide, white Teko 24 with a smaller PTS; --color-signal on the
- *           side that leads, --color-ember on the other; "- PTS" and NIL when
- *           the match is not yet set
- *
- * THE COUNTDOWN COUNTS. The frame's "24 :00:00" is a picture of a clock; a
- * live match here carries when it ends and `Countdown` ticks to it. A
- * scheduled match prints its date in the visitor's locale.
- *
- * The card lifts a little under the cursor. That is a CSS `translate` on this
- * root, so the scenes that bring the cards in tween the WRAPPER each card sits
- * in, never the card - see the note on `useGsapScene`.
- */
 export function MatchCard({
   match,
   messages,
@@ -86,10 +61,6 @@ export function MatchCard({
   );
 }
 
-/**
- * "SAT, 21 JULY 8:00 AM" - the frame's order, which no locale's default gives:
- * weekday, a comma, day, month, then the time. Assembled from the parts.
- */
 function matchDate(iso: string, locale: Locale): string {
   const parts = new Intl.DateTimeFormat(locale === "ig" ? "ig" : "en-GB", {
     weekday: "short",
@@ -98,15 +69,13 @@ function matchDate(iso: string, locale: Locale): string {
     hour: "numeric",
     minute: "2-digit",
     hour12: true,
-    // Lagos time, stated: a static build renders on whatever machine builds it,
-    // and 8:00 AM WAT must not become 7:00 AM because that machine keeps UTC.
+    // pinned so a build server on UTC doesn't shift match times
     timeZone: "Africa/Lagos",
   }).formatToParts(new Date(iso));
   const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
   return `${get("weekday")}, ${get("day")} ${get("month")} ${get("hour")}:${get("minute")} ${get("dayPeriod")}`;
 }
 
-/** "2000 PTS" with the unit a step smaller, as the frame sets it. */
 function Points({ value, pattern }: { value: number; pattern: string }) {
   const [before, after] = pattern.split("{n}");
   return (

@@ -48,19 +48,16 @@ export function FeaturedComic({
           </div>
         ) : null}
 
-        {/* START READING for whoever can read it, else GET THIS COMIC (`ReadButton`). */}
         <ReadButton issue={issue} label={t.startReading} getLabel={t.getComic} locale={locale} className="mt-12.75 -ml-0.75" />
       </div>
     </div>
   );
 }
 
-/** Where a cover opens: its store page. Whoever owns the chapter reads it through START READING. */
 function issueHref(issue: ComicIssue, locale: Locale): string {
   return `/${locale}/merch/comics/${issue.slug}`;
 }
 
-/** The EXPLORE MORE COMICS grid, shown only when there is more than one issue. */
 export function ExploreComics({
   issues,
   messages,
@@ -78,8 +75,6 @@ export function ExploreComics({
         {t.explore}
       </h2>
 
-      {/* 1021 wide and centred, not the full 1280 container: the frame draws
-          four 238-wide covers with 23px gutters. */}
       <ul className="mx-auto mt-12 grid max-w-255.25 grid-cols-1 gap-x-5.75 gap-y-37.25 sm:grid-cols-2 lg:mt-15.25 lg:grid-cols-4">
         {issues.map((issue, i) => {
           const copy = issue.copy;

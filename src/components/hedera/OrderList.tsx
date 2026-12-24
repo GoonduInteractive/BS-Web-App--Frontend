@@ -6,10 +6,6 @@ import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 import type { HederaOrderSummary } from "@/types/hedera";
 
-/**
- * The player's game store orders, each a link to its receipt - which is also
- * where one left unpaid can still be paid. The hub's prize rows, for orders.
- */
 export function OrderList({ orders, messages, locale }: { orders: readonly HederaOrderSummary[]; messages: Messages; locale: Locale }) {
   const t = messages.hedera.activity;
   return (
@@ -25,7 +21,6 @@ export function OrderList({ orders, messages, locale }: { orders: readonly Heder
               <span className={`${QUIET} mt-1 block`}>
                 {o.name ? `${o.ref} · ` : ""}
                 {formatMoment(o.createdAt)} ·{" "}
-                {/* The player's move: said in red, as a prize waiting on them is. */}
                 <span className={o.status === "awaiting" ? "text-signal font-semibold" : undefined}>{t.status[o.status]}</span>
               </span>
             </span>

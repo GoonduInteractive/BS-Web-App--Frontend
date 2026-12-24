@@ -18,39 +18,6 @@ import type {
 import { ApiError, apiGet, fromMinor, publicHandle } from "./client";
 import { GLOBAL_REGION } from "./regions";
 
-/**
- * Tournaments, behind a typed contract.
- *
- * They come from the game backend's public `/v1/tournaments`, `/{slug}` and
- * `/{slug}/bracket`, read on the server: at build, and again when the pages
- * revalidate. Admins create them in the admin's Tournaments page.
- *
- * WHAT THE SITE SHOWS OF THE API'S STATUSES: registration open, active and
- * coming soon. Drafts are an admin's; COMPLETED AND CANCELLED ONES ARE LEFT OUT
- * of the lists. A completed one keeps its page (COMPLETED, no registration),
- * since a prize won in it links there (2026-11-23); a cancelled one has none.
- * No frame draws a finished tournament. FLAGGED.
- *
- * WHICH ONE IS FEATURED: the one an admin marked `featured`, else the first
- * with registration open, else the first listed. An open tournament reads
- * REGISTRATION OPEN in that slot and on its page, OPEN on a card - the
- * frames' own labels for the same state.
- *
- * WHAT THE API DOESN'T SAY, and what the site does about it (FLAGGED):
- * - in-game rewards are a yes or no, not a list, so REWARDS POOL prints the
- *   prize pool in naira, or nothing;
- * - qualifiers and a group stage aren't a tree, so the bracket draws the
- *   knockout rounds only; before the draw, a field too big for the bracket
- *   shows the API's qualifier leaderboard instead (`qualifier`, since
- *   2026-11-02), a ranked table no frame draws;
- * - a live match has no end time, so CURRENT MATCHUPS prints when it was
- *   scheduled rather than counting down.
- */
-
-/* ------------------------------------------------------------------------ */
-/* Live                                                                       */
-/* ------------------------------------------------------------------------ */
-
 const apiTournament = z.object({
   id: z.string(),
   title: z.string(),
@@ -68,9 +35,7 @@ const apiTournament = z.object({
   player_slots: z.number().nullish(),
   entries: z.coerce.number().default(0),
   region: z.object({ name: z.string(), slug: z.string() }).nullish(),
-  // How it pays (since 2026-12-05): cash, HBAR or both.
   prize_paid_in: z.enum(["cash", "hbar", "cash_hbar"]).nullish(),
-  // Players must own a Hedera exclusive to register (since 2026-12-17). Not in production's API until it's deployed.
   requires_hedera_exclusive: z.boolean().nullish(),
 });
 type ApiTournament = z.output<typeof apiTournament>;
@@ -100,19 +65,16 @@ const apiDetail = apiTournament.extend({
       registered: z.coerce.number().default(0),
     })
     .nullish(),
-  // A stage's dates since 2026-11-02, ISO strings live; the spec types them loosely, so only a string is taken.
   journey: z
     .array(z.object({ key: z.string(), label: z.string(), state: z.string(), started_at: z.unknown().optional(), ended_at: z.unknown().optional() }))
     .default([]),
   current_matchups: z.array(apiMatch).default([]),
-  // Each place's HBAR share, a decimal string the API works out to the tinybar; null with no HBAR pool.
   prize_splits: z.array(z.object({ position: z.number(), payout_hbar: z.string().nullish() })).default([]),
 });
 
 const apiBracket = z.object({
   drawn: z.boolean().default(false),
   stages: z.array(z.object({ stage: z.string(), label: z.string(), matches: z.array(apiMatch) })).default([]),
-  // Since 2026-11-02: the ranked field, when more entered than the bracket seats.
   qualifier: z
     .object({
       cutoff: z.number(),
@@ -129,7 +91,6 @@ const apiBracket = z.object({
     .nullish(),
 });
 
-/** Where a card, the featured slot or the page shows it; the labels differ. */
 type Slot = "card" | "featured" | "page";
 
 function statusOf(status: string, slot: Slot): TournamentStatus | null {
@@ -140,9 +101,6 @@ function statusOf(status: string, slot: Slot): TournamentStatus | null {
       return "active";
     case "coming_soon":
       return "comingSoon";
-    // A finished one keeps its page, so a prize won in it can lead there (the human,
-    // 2026-11-23); the lists and the featured slot still leave it out.
-    // HEDERA BUILD ONLY (the human, 2026-11-26): off, a finished one has no page, as before.
     case "completed":
       return HEDERA_ON && slot === "page" ? "completed" : null;
     default:
@@ -152,7 +110,6 @@ function statusOf(status: string, slot: Slot): TournamentStatus | null {
 
 const shown = (t: ApiTournament) => statusOf(t.status, "card") !== null;
 
-/** The API's `prize_paid_in` as the site's three words. */
 const PRIZE_TYPE = { cash: "cash", hbar: "hbar", cash_hbar: "both" } as const;
 
 function fromApi(t: ApiTournament, slot: Slot, locale: Locale, messages: Messages): Tournament | null {
@@ -184,10 +141,8 @@ function fromApi(t: ApiTournament, slot: Slot, locale: Locale, messages: Message
   };
 }
 
-/** Read once per render, however many sections ask. */
 const liveList = cache(() => apiGet("/v1/tournaments", z.array(apiTournament)));
 
-/** The API's stage keys, mapped to the site's copy where it has some. */
 const STAGE_COPY: Record<string, keyof Messages["competition"]["detail"]["stages"]> = {
   registration: "registration",
   qualifiers: "qualifiers",
@@ -202,7 +157,6 @@ const ROUND_COPY: Record<string, keyof Messages["competition"]["detail"]["rounds
   semi_finals: "semiFinals",
   finals: "finals",
 };
-/** The rounds the bracket draws, first to last: the knockout ones. */
 const KNOCKOUT = ["round_of_32", "round_of_16", "quarter_finals", "semi_finals", "finals"];
 
 function toSide(player: ApiMatch["player1"], score: number | null | undefined): MatchSide | null {
@@ -238,7 +192,6 @@ async function liveTournament(slug: string, locale: Locale): Promise<Tournament 
   const tournament = fromApi(detail, "page", locale, messages);
   if (!tournament) return undefined;
 
-  // No bracket yet is an error to some APIs and `drawn: false` to this one.
   const bracket = await apiGet(`/v1/tournaments/${encodeURIComponent(slug)}/bracket`, apiBracket).catch(() => null);
   const rounds: BracketRound[] = !bracket?.drawn
     ? []
@@ -268,7 +221,6 @@ async function liveTournament(slug: string, locale: Locale): Promise<Tournament 
       })),
     ...(detail.current_matchups.length > 0 && { matchups: detail.current_matchups.map(toMatch) }),
     ...(rounds.length > 0 && { bracket: rounds }),
-    // Before the draw, a field bigger than the bracket plays qualifiers on a leaderboard.
     ...(rounds.length === 0 &&
       bracket?.qualifier?.entries.length && {
         qualifier: {
@@ -294,7 +246,6 @@ async function liveTournament(slug: string, locale: Locale): Promise<Tournament 
         },
       }),
   };
-  // HBAR per place, 1st first, when it pays any.
   const hbar = [...detail.prize_splits]
     .sort((a, b) => a.position - b.position)
     .flatMap((s) => (s.payout_hbar && Number(s.payout_hbar) > 0 ? [Number(s.payout_hbar)] : []));
@@ -305,11 +256,6 @@ async function liveTournament(slug: string, locale: Locale): Promise<Tournament 
   };
 }
 
-/* ------------------------------------------------------------------------ */
-/* The contract                                                               */
-/* ------------------------------------------------------------------------ */
-
-/** The tournament the FEATURED TOURNAMENT card shows, or null when there is none. */
 export async function getFeaturedTournament(locale: Locale): Promise<Tournament | null> {
   const messages = getMessages(locale);
 
@@ -319,7 +265,6 @@ export async function getFeaturedTournament(locale: Locale): Promise<Tournament 
   return pick ? fromApi(pick, "featured", locale, messages) : null;
 }
 
-/** The ACTIVE TOURNAMENTS row: everything that is not the featured one. */
 export async function getActiveTournaments(locale: Locale): Promise<readonly Tournament[]> {
   const messages = getMessages(locale);
 
@@ -329,23 +274,14 @@ export async function getActiveTournaments(locale: Locale): Promise<readonly Tou
     .flatMap((t) => fromApi(t, "card", locale, messages) ?? []);
 }
 
-/** One tournament by its slug, with what its page needs, for the detail route. */
 export async function getTournament(slug: string, locale: Locale): Promise<Tournament | undefined> {
   return liveTournament(slug, locale);
 }
 
-/** Every tournament that has a detail page, for `generateStaticParams` and the sitemap. */
 export async function getTournamentSlugs(): Promise<readonly string[]> {
   return (await liveList()).filter(shown).map((t) => t.slug);
 }
 
-/**
- * Whole days from now until an ISO date, floored at zero.
- *
- * Shared by TIME REMAINING and anything else that counts down. `Date.now()`
- * runs at build for a static page, so the figure is as fresh as the last
- * deploy - the same trade the news feed's relative dates make.
- */
 export function daysUntil(iso: string, now: number = Date.now()): number {
   const then = new Date(iso).getTime();
   if (Number.isNaN(then)) return 0;

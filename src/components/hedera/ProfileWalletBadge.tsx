@@ -7,15 +7,6 @@ import { TEXT_LINK } from "@/components/hedera/styles";
 import { useWalletLink } from "@/hooks/useHedera";
 import type { Messages } from "@/lib/utils/messages";
 
-/**
- * The profile's Hedera line (the doc's changed screens: "wallet linked badge;
- * link to the Hedera hub"). No frame draws it: the gild plate the profile's
- * own glyphs sit on, and the section's text link.
- *
- * Live, the profile says whether a wallet is linked (`linked`), even for a
- * player with no game account, whom the wallet route turns away; the mock's
- * profile doesn't, so there the badge asks the wallet.
- */
 export function ProfileWalletBadge({ messages, locale, linked }: { messages: Messages; locale: string; linked?: boolean }) {
   const t = messages.hedera.profile;
   const link = useWalletLink({ enabled: linked === undefined });

@@ -10,7 +10,6 @@ import { pageMetadata } from "@/lib/seo";
 import { LOCALES, isLocale } from "@/lib/utils/locales";
 import { getMessages } from "@/lib/utils/messages";
 
-/** The game store (the doc's screen 7): public, so the shelf is built static. */
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }

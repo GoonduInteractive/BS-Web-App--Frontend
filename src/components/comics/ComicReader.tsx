@@ -33,9 +33,6 @@ export function ComicReader({
   const t = messages.comics.reader;
   const shielded = useCaptureShield();
 
-  // The pages are the owner's: read as the signed-in player. Signed out
-  // goes to Sign In and back; a player who doesn't own the chapter goes to
-  // its page in the store, where it is bought.
   const { status } = useAuth();
   const router = useRouter();
   const live = useQuery({
@@ -51,7 +48,6 @@ export function ComicReader({
   }, [status, refused, router, locale, issue.slug]);
   const pages = (live.data ?? []);
 
-  // Reading earns Seeds: the furthest page and the time spent, reported as it happens.
   const pagesRef = useRef<HTMLDivElement>(null);
   useReadingProgress({ chapterId: issue.chapterId, container: pagesRef, pageCount: pages.length, paused: shielded });
 
@@ -77,18 +73,13 @@ export function ComicReader({
             <span className="text-menu-fg font-body text-body-sm leading-none tracking-[0.02em] uppercase">
               {t.shareVia}
             </span>
-            {/* A copied link says so in a toast, as everywhere. */}
             <ComicShareMarks chapterId={issue.chapterId} title={title} labels={t.share} className="gap-4" markClassName="size-6" />
           </div>
         </div>
       </div>
 
-      {/* CAPTURE DETERRENTS (the team, 2026-09-30). A web page cannot stop a
-          screenshot or a screen recording; see `useCaptureShield`. What it can do:
-          no right-click, drag, selection or iOS long-press "Save image"; nothing
-          when printed; and the pages covered while the window is not the one being
-          read, or a capture key is pressed. */}
       <div
+        // deterrents only, a web page can't block screenshots
         onContextMenu={(event) => event.preventDefault()}
         onDragStart={(event) => event.preventDefault()}
         className="relative mx-auto w-full max-w-[65.75rem] px-4.5 pt-42.5 pb-20 select-none [-webkit-touch-callout:none] md:px-0 md:pt-40.25 print:hidden"
@@ -123,7 +114,6 @@ export function ComicReader({
         ) : null}
       </div>
 
-      {/* What a printer or "Save as PDF" gets instead of the pages. */}
       <p className="text-ink font-body hidden p-10 text-center print:block">{t.shielded}</p>
     </>
   );

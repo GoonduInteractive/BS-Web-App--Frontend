@@ -22,29 +22,13 @@ import type { Locale } from "@/lib/utils/locales";
 import type { Messages } from "@/lib/utils/messages";
 import { isRemoteImage } from "@/lib/utils/remote-image";
 
-/** Loaded only while the Hedera section is on: off, the form carries none of its code. */
 const LinkedWalletSettings = dynamic(() => import("@/components/hedera/LinkedWalletSettings").then((m) => m.LinkedWalletSettings));
 
-/**
- * Edit profile. Figma: `context/design/12-player-profile/Edit profile.png`.
- *
- * The form starts from the player's profile (read in the browser, as the
- * profile page does) and `SAVE CHANGES` sends it to `PUT /v1/player/profile`;
- * `UPLOAD NEW AVATAR` picks a picture, uploads it and makes it the avatar.
- * Both refresh the profile and the header's account chip.
- *
- * THE FRAME'S LOCATION IS THE REGION, labelled Region since 2026-12-08 (the
- * user: a region is the league a player competes in, not where they live, so
- * the label says so and an (i) explains it). The API stores a region (the
- * ones admins manage); a player changes it here or when they register for a
- * tournament. It keeps the frame's pin. FLAGGED: the frame draws a text field.
- */
 export function EditProfileForm({
   regions,
   messages,
   locale,
 }: {
-  /** For Region: the regions a player can belong to. */
   regions: readonly PlayerRegion[];
   messages: Messages;
   locale: Locale;
@@ -60,7 +44,6 @@ export function EditProfileForm({
       </p>
     );
   }
-  // The card's own height holds the page still while the profile loads.
   return <div aria-busy className="bg-pitch mx-auto min-h-[66rem] w-full max-w-[56.5rem] rounded-[1.25rem]" />;
 }
 
@@ -71,13 +54,11 @@ function fromProfile(p: PlayerProfile, regions: readonly PlayerRegion[]): Initia
     avatar: p.avatar,
     firstName: p.firstName,
     lastName: p.lastName,
-    // Shown with its @, as the placeholder and the profile card draw it.
     username: p.username ? `@${p.username}` : "",
     regionId: regions.find((r) => r.slug === p.regionSlug)?.id ?? "",
   };
 }
 
-/** What the form says when a save or an upload fails. */
 function failure(error: unknown, messages: Messages, { conflict }: { conflict?: string } = {}): string {
   if (error instanceof ApiError) {
     if (error.status === 0) return messages.auth.errors.network;
@@ -108,7 +89,6 @@ function ProfileForm({
       toast(f.saved);
       void queries.invalidateQueries({ queryKey: MY_PROFILE });
       if (!user) return;
-      // The header's chip, without waiting for the next sign-in to read it.
       const username = changes.username.trim().replace(/^@/, "");
       setUser({
         ...user,
@@ -137,7 +117,6 @@ function ProfileForm({
     regionId: initial.regionId,
   });
   const set = (key: keyof typeof fields) => (value: string) => {
-    // A change after a save means the line under the button no longer holds.
     if (!save.isIdle) save.reset();
     setFields((prev) => ({ ...prev, [key]: value }));
   };
@@ -153,7 +132,6 @@ function ProfileForm({
         href={`/${locale}/profile`}
         className="text-ink font-body focus-visible:outline-signal inline-flex h-8 items-center gap-2.5 bg-[url('/assets/ornaments/onu-uzo-chip.svg')] bg-size-[100%_100%] bg-center bg-no-repeat px-4 text-[0.75rem] leading-none tracking-[0.04em] focus-visible:outline-2 focus-visible:outline-offset-4"
       >
-        {/* The delivered arrow points down; a quarter turn clockwise points left. */}
         <Image
           src="/assets/ornaments/arrow.svg"
           alt=""
@@ -194,7 +172,6 @@ function ProfileForm({
           hidden
           onChange={(event) => {
             const file = event.target.files?.[0];
-            // Cleared, so picking the same file again still uploads it.
             event.target.value = "";
             if (file) upload.mutate(file);
           }}
@@ -227,7 +204,6 @@ function ProfileForm({
             value={fields.username}
             onChange={set("username")}
             autoComplete="username"
-            // The API's rule for a handle: 2 to 32 letters, digits, _ . or -, the @ optional.
             pattern="@?[a-zA-Z0-9_.\-]{2,32}"
             maxLength={33}
           />
@@ -238,7 +214,6 @@ function ProfileForm({
             label={f.regionLabel}
             tip={{ label: f.regionTipLabel, text: f.regionTip }}
             placeholder={messages.auth.placeholders.region}
-            // As the profile card prints a location: "Enugu, Nigeria", but plain "Global".
             options={regions.map((r) => ({ value: r.id, label: r.slug === "global" ? r.name : `${r.name}, Nigeria` }))}
             value={fields.regionId}
             onChange={set("regionId")}
@@ -262,18 +237,11 @@ function ProfileForm({
         </div>
       </form>
 
-      {/* The linked Hedera wallet, only while the section is on (`lib/hedera/mode.ts`). */}
       {HEDERA_ON ? <LinkedWalletSettings messages={messages} locale={locale} /> : null}
     </div>
   );
 }
 
-/**
- * The line under an action when it failed - beside what to fix. (That it
- * worked is a toast.) Always in the page, so a screen reader hears it change;
- * empty, it takes no room (its spacing, `className`, applies only with
- * something to say).
- */
 function Status({ error, className }: { error?: string; className?: string }) {
   return (
     <p role="alert" className={cn("text-signal font-body text-body-sm leading-snug", error && className)}>
@@ -301,10 +269,8 @@ function Field({
   trailing?: ReactNode;
   inputMode?: "numeric" | "text";
   autoComplete?: string;
-  /** Checked by the browser on submit, in its own words. */
   pattern?: string;
   maxLength?: number;
-  /** Shown under the field, which turns its border red. */
   error?: string;
 }) {
   return (
@@ -337,11 +303,6 @@ function Field({
   );
 }
 
-/**
- * The form's field, as a select: same border, radius and height, with a caret
- * (or `trailing` in its place). Unchosen, it reads in the placeholder's grey.
- * Not `required`: an unchosen region mustn't stop the profile saving.
- */
 function SelectField({
   label,
   tip,
@@ -352,7 +313,6 @@ function SelectField({
   trailing,
 }: {
   label: string;
-  /** Beside the label, in an `InfoTip`: what the field means. */
   tip?: { label: string; text: string };
   placeholder: string;
   options: readonly { value: string; label: string }[];
@@ -375,7 +335,6 @@ function SelectField({
       ) : (
         labelEl
       )}
-      {/* The site's dropdown (`ui/Dropdown`) in this form's rounded box: no browser select (the human, 2026-11-23). */}
       <div className="mt-2.5">
         <Dropdown
           id={id}
